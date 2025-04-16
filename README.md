@@ -2,41 +2,45 @@
 
 This repository contains the code and build system for the ENCE464 Fitness
 Monitor project, to run on the
-[Texas Instruments TM4C123G LaunchPad Evaluation Kit](https://www.ti.com/tool/EK-TM4C123GXL). 
+[Texas Instruments TM4C123G LaunchPad Evaluation Kit](https://www.ti.com/tool/EK-TM4C123GXL).
 
 ## Repository structure
 
 The repository is structured as follows:
 
 * `docs`: Instructions for building and running the project code, and installing the
-  development toolchain on your own computer. Also contains Fitness Monitor v1.0 
+  development toolchain on your own computer. Also contains Fitness Monitor v1.0
   documentation and some additional project help.
 * `labs`: Supporting code for your lab sessions.
-* `target`: Code that targets the LaunchPad; contains the main project code,
-  libraries, and a few simple demo programs.
+* `target`: Code that targets the LaunchPad. Contains:
+   * `src`: the main project code
+   * `libs`: FreeRTOS and Tiva Launchpad libraries
+   * `demos`: some simple demo programs showing various features of FreeRTOS and the LaunchPad.
+      Set the `BUILD_DEMOS` option in `target/CMakeLists.txt` to `ON` to enable the demos, then
+      delete the CMake cache and reconfigure.
 * `tests`: Tests targeting the host (development) machine.
 * `.vscode`: Visual Studio Code (VS Code) configuration files.
 
 ## 🚀 Getting started
 
-The project is set up for development using Microsoft _Visual Studio Code_, the 
-_CMake_ build system, the _GCC ARM_ cross-compiler, and _OpenOCD_. 
+The project is set up for development using Microsoft _Visual Studio Code_, the
+_CMake_ build system, the _GCC ARM_ cross-compiler, and _OpenOCD_.
 
 ### Toolchain setup
 
-If you're working on a UC Embedded Systems Lab (ESL) computer then you should find that the 
-necessary toolchain is pre-installed. 
+If you're working on a UC Embedded Systems Lab (ESL) computer then you should find that the
+necessary toolchain is pre-installed.
 
-If you want to build the project on _your personal machine_ you'll need to make sure that you 
+If you want to build the project on _your personal machine_ you'll need to make sure that you
 install all of the necessary tools. Check the toolchain installation guide for your operating system:
 
 * [Windows](docs/toolchain.md#windows)
 * [Linux](docs/toolchain.md#linux)
 * [macOS](docs/toolchain.md#macos)
 
-### Building the code 
+### Building the code
 
-Assuming that you have the [toolchain installed](#toolchain), you can use the command line or _VS Code_ to 
+Assuming that you have the [toolchain installed](#toolchain), you can use the command line or _VS Code_ to
 build the code and program your LaunchPad. Here are instructions on building/programming using each approach:
 
 * [VS Code](docs/vs-code.md)
