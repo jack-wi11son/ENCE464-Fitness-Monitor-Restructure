@@ -4,8 +4,16 @@
 
 ## ⚙️ Configure CMake
 
-After cloning this repository, you need to run the CMake configure command to
-generate the build system:
+After cloning this repository, you need to configure CMake. Since
+later parts of these instructions rely on building demo programs
+a first step is to open `target/CMakeLists.txt`, scroll to the bottom,
+and set the `BUILD_DEMOS` option to `ON`:
+
+```
+option(BUILD_DEMOS "Build demo applications" ON)
+```
+
+Then run the CMake configure command to generate the build system:
 
 ```sh
 # Run this once to configure the project:
@@ -18,8 +26,10 @@ Makefiles for building the project.
 
 **Note**: You should only have to run this command once after cloning the
 repository or if you delete the `build` directory. Subsequent build commands
-will check for any changes to cmake files in the project and automatically
-reconfigure.
+will check for any changes to CMake files in the project and automatically
+reconfigure. In cases where your changes to CMake files don't seem to have
+any impact you can trying re-running the configuration step above with the
+`--fresh` option.
 
 ## 🔧 🚀 Build and upload a demo program
 

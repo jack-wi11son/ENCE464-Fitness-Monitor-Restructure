@@ -98,14 +98,14 @@ for more tips.
 can be triggered just via the build commands (see below). You should only have
 to re-configure if you delete the `build` directory.
 
-## 🔧 🚀 Build and upload a demo program
+## 🔧 🚀 Build and upload the Fitness Tracker program
 
-To start off, build the demo `blinky` program, which just flashes the LED on the
-LaunchPad using FreeRTOS. The code for this demo is located in
-`target/demos/blink/blinky.c`.
+To test your toolchain setup build the `fitness-tracker` program, which is the main
+application program in this repository. The code for this application is located in
+`target/src`.
 
 1. **Set the build target**: From the CMake sidebar, click the pencil icon next
-   to the first item under the **Build** menu and choose the `blinky` build
+   to the first item under the **Build** menu and choose the `fitness-tracker` build
    target. Alternatively, run **CMake: Set build target** via the command
    palette (`Ctrl+Shift+P`).
 
@@ -128,70 +128,103 @@ LaunchPad using FreeRTOS. The code for this demo is located in
 3. To upload the built program to your device, first connect the device to your
    machine using a Micro USB cable. Under the **Project Outline** section of the
    CMake sidebar, you will find a list of build targets. Expand the
+   `FitnessTracker` option and click on the build icon next to
+   the `program` option to upload the program to the device.
+
+   (Alternatively, you can press `Shift+F7` to get a list of all targets, and
+   select the `program` option.)
+
+   If everything goes well, you should see the LaunchPad start to run
+   the Fitness Monitor application.
+
+
+## 🔧 🚀 Build and upload a demo program
+
+The demo programs are located in `target/demos`. There are several programs demonstrating
+different aspects of FreeRTOS or the LaunchPad. Each is in its own subdirectory.
+Building a demo program is similar to building the main application. The instructions here cover
+building the basic `blinky` demo in `target/demos/blinky`, but the same steps apply
+to the other demos. **NOTE**: to build the demos you'll first need to _enable_ them.
+
+1. **Enable the demos**: Open `target/CMakeLists.txt`, scroll to the bottom,
+   and set the `BUILD_DEMOS` option to `ON`:
+
+   ```
+   option(BUILD_DEMOS "Build demo applications" ON)
+   ```
+
+2. **Clear cache and reconfigure**: From the CMake sidebar open the `More Actions...`
+   option for the **Project Outline** section and choose `Clean reconfigure all projects`.
+
+   Alternatively, you can choose to `Delete cache and reconfigure` in the **Project Status**,
+   or run **CMake: Delete Cache and Reconfigure** via the command palette (`Ctrl+Shift+P`).
+
+2. **Set the build target**: From the CMake sidebar,click the pencil icon next
+   to the first item under the **Build** menu and choose the `blinky` build
+   target.
+
+3. **Build the program**: Press `F7` or click the **Build** button in the bottom
+   toolbar.
+
+4. Under the **Project Outline** section of the CMake sidebar expand the
    `FitnessTracker > demos > blinky` option and click on the build icon next to
    the `program-blinky` option to upload the program to the device.
 
    ![Program blinky](screenshots/program-blinky.png)
 
-   (Alternatively, you can press `Shift+F7` to get a list of all targets, and
-   select the `program-blinky` option.)
-
    If everything goes well, you should see the red LED on the LaunchPad flashing
    rapidly.
 
+Follow the above instructions for building, programming, and debugging to run
+other demo programs.
+
 ## 🐞 Debugging on target
 
-From the CMake sidebar, click the pencil icon next to the first item listed
-under the **Debug** menu and change the debug target to `blinky`. Alternatively,
-open the command palette (`Ctrl+Shift+P`) and run the **CMake: Set Debug
-Target**.
+This example of debugging uses the `blinky` demo program, but the same steps
+apply to the other demos and the main Fitness Monitor application.
 
-![Set debug target](screenshots/set-debug-target.png)
+1. From the CMake sidebar, click the pencil icon next to the first item listed
+   under the **Debug** menu and change the debug target to `blinky`. Alternatively,
+   open the command palette (`Ctrl+Shift+P`) and run the **CMake: Set Debug
+   Target**.
 
-Open the **Run and Debug** sidebar (`Ctrl+Shift+D`), select `Debug-target` from
-the drop-down menu next to the green play button and press the play button. This
-will  to upload the `blinky` program to the device and attach the debugger to it.
-Alternatively, pressing `F5` will do the same thing, provided  `Debug-target` is
-selected.
+   ![Set debug target](screenshots/set-debug-target.png)
 
-![Debug sidebar](screenshots/debug-sidebar.png)
+2. Open the **Run and Debug** sidebar (`Ctrl+Shift+D`), select `Debug-target` from
+    the drop-down menu next to the green play button and press the play button. This
+    will  to upload the `blinky` program to the device and attach the debugger to it.
+    Alternatively, pressing `F5` will do the same thing, provided  `Debug-target` is
+    selected.
 
-A breakpoint will be automatically placed at `main`, so the program will break
-here once the debugger has started.
+    ![Debug sidebar](screenshots/debug-sidebar.png)
 
-![Debugging](screenshots/debug-main-breakpoint.png)
+    A breakpoint will be automatically placed at `main`, so the program will break
+    here once the debugger has started.
 
-Breakpoints can be toggled by clicking to the left of the line number. A
-breakpoint is set at a specific line if there is a small red circle next to its
-number.
+    ![Debugging](screenshots/debug-main-breakpoint.png)
 
-![Set breakpoint](screenshots/set-breakpoint.png)
+3. Breakpoints can be toggled by clicking to the left of the line number. A
+    breakpoint is set at a specific line if there is a small red circle next to its
+    number.
 
-You can step through the program using the buttons on the debug control toolbar:
+    ![Set breakpoint](screenshots/set-breakpoint.png)
 
-* ![Pause](screenshots/debug-pause.png) **Pause** (`F6`) to pause the program.
-* ![Continue](screenshots/debug-continue.png) **Continue** (`F5`) to run the
-  program until the next breakpoint.
-* ![Step Over](screenshots/debug-step-over.png) **Step Over** (`F10`) to run the
-  next line of code within the same function.
-* ![Step Into](screenshots/debug-step-into.png) **Step Into** (`F11`) to run the
-  next line of code, entering any functions that are called.
-* ![Step Out](screenshots/debug-step-out.png) **Step Out** (`Shift+F11`) to run
-  the current function until it returns to the calling scope.
-* ![Stop](screenshots/debug-stop.png) **Stop** (`Shift+F5`) to stop the debugger.
+4. You can step through the program using the buttons on the debug control toolbar:
+
+    * ![Pause](screenshots/debug-pause.png) **Pause** (`F6`) to pause the program.
+    * ![Continue](screenshots/debug-continue.png) **Continue** (`F5`) to run the
+      program until the next breakpoint.
+    * ![Step Over](screenshots/debug-step-over.png) **Step Over** (`F10`) to run the
+      next line of code within the same function.
+    * ![Step Into](screenshots/debug-step-into.png) **Step Into** (`F11`) to run the
+      next line of code, entering any functions that are called.
+    * ![Step Out](screenshots/debug-step-out.png) **Step Out** (`Shift+F11`) to run
+      the current function until it returns to the calling scope.
+    * ![Stop](screenshots/debug-stop.png) **Stop** (`Shift+F5`) to stop the debugger.
 
 See the official [VS Code documentation](https://code.visualstudio.com/docs/editor/debugging)
 for more info on using the debugger.
 
-## 🔧 🚀 Building and uploading other programs
-
-Follow the above instructions for building, programming, and debugging to run
-other demo programs or the main project code, which is located under the
-`target/src` directory.
-
-For example, to build the main fitness tracker program, set the build target to
-`fitness-tracker`. To upload the main fitness tracker program, select the
-`program` target from the `FitnessTracker > src` menu in the **CMake** sidebar.
 
 ## 🧪 Building and running tests
 
@@ -264,7 +297,7 @@ And the following will be printed in the output:
 ```
 
 ## 🐞 Debugging tests
-You can attach a debugger to the tests by following the same process as 
+You can attach a debugger to the tests by following the same process as
 [Debugging on target](#-debugging-on-target) with these exceptions:
 * In the **CMake** sidebar, set the **Folder** field to `tests`.
 * In the **Run and Debug** sidebar, select `Debug-tests`.
