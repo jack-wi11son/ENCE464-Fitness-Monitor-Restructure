@@ -1,20 +1,68 @@
+This guide walks you through two different aspects of the toolchain setup:
+
+1. Setting up _Visual Studio Code_ (or an alternative) so that you have a convenient
+   way to edit and manage the project source code.
+2. Installing the tools needed to compile the source code, manage the build, and 
+   get code onto the target hardware. The steps required for this vary depending
+   on the operating system you're using.
+
 [[_TOC_]]
 
 # Visual Studio Code
 
-Visit https://code.visualstudio.com/download to download latest version.
+This project is set up to work with Microsoft's _Visual Studio Code_. 
+The `.vscode` repository folder includes configurations files that automatically 
+install suitable extensions and set up connections to the build system when you
+open the project in VS Code.
 
-On Windows you may be able to use `winget` to update or install VS Code:
+Visit https://code.visualstudio.com/download to download the latest 
+version of _Visual Studio Code_.
+
+On _Windows_ you may be able to use `winget` to update or install VS Code:
 
 ```
 winget install --id Microsoft.VisualStudioCode
 ```
 
-On macOS or Linux, you could install VS Code via your package manager, but it is
+On _MacOS_ or _Linux_, you could install VS Code via your package manager, but it is
 probably better to use one of the download methods listed at
 https://code.visualstudio.com/download to get the most up-to-date version.
 
+## Alternatives to VS Code
+
+_Visual Studio Code_ is a proprietary Microsoft tool. If you'd prefer not to use
+proprietary tools there are several alternatives. The most straightforward 
+alternatives are:
+
+* _VSCodium_ [https://github.com/VSCodium/vscodium](https://github.com/VSCodium/vscodium)
+  - Built from the open-source codebase used in _Visual Studio Code_, but
+    strips out all Microsoft proprietary extensions and telemetry. 
+  - Looks and behaves almost identically to VS Code. 
+  - Compatible with VS Code configuration files and extensions.
+
+* _Theia IDE_ [https://theia-ide.org/](https://theia-ide.org/)
+  - A fully open-source alternative to VS Code developed by the Eclipse
+    Foundation.  
+  - Compatible with VS Code configuration files and extensions.
+
+**Important:** VSCodium and Theia do not use the Visual Studio
+Marketplace to find extensions. Instead they both use the _Open VSX_
+extension registry. As a result neither tool has access to the 
+proprietary `ms-vscode.cpptools` extension this project is set up to use. 
+The `Clangd` extension (`llvm-vs-code-extensions.vscode-clangd`)
+in the Open VSX extension registry appears to be a workable alternative.
+You'll need to manually install this extension. All of the other
+extensions configured for this project are available in Open VSX.
+
+You can try to use other tools, such as Emacs, if you like. But you'll
+need to figure out how to configure them to work with CMake and OpenOCD.
+
 # Windows
+
+The instructions below walk you through installing the toolchain natively on Windows.
+If you have a virtual machine application such as VirtualBox, and are comfortable 
+with Linux, then you could instead create a suitable Linux virtual machine and 
+use that as your development environment (see below for Linux setup).
 
 ## Build system
 
@@ -94,7 +142,7 @@ where.exe arm-none-eabi-gcc gcc gdb-multiarch make openocd ruby
 If everything was set-up properly, the paths to each of the commands will be
 listed without any error messages.
 
-**Important:**: if you already had VS Code open during installation, you must
+**Important:** if you already had VS Code open during installation, you must
 close and re-open the app so that it detects the new `PATH` environment
 variable. (The same applies for any shells/command prompts you have opened.)
 
