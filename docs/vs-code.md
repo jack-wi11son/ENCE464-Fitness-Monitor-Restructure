@@ -1,5 +1,9 @@
 # Visual Studio Code instructions
 
+These instructions are written for VS Code. But you should find that you can
+follow the same instructions if you've opted to use _VSCodium_ or the 
+_Theia IDE_ instead.
+
 [[_TOC_]]
 
 Before configuring VS Code for the first time, ensure that any `target/build` or
