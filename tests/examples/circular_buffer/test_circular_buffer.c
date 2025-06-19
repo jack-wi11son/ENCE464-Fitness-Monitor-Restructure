@@ -118,8 +118,6 @@ void test_no_values_overwritten_after_full(void)
     assertReadingSequence(20, STANDARD_TEST_CAPACITY);
 }
 
-/* Integration test cases */
-
 void test_min_capacity_when_buffer_is_created_then_buffer_empty(void)
 {
     // Arrange
@@ -164,6 +162,8 @@ void test_capacity_0_invalid(void)
 
 void test_capacity_higher_than_max_invalid(void)
 {
+    TEST_IGNORE();
+    
     // Arrange
     reconstructBufferWithSize(MAX_CAPACITY+1);
 

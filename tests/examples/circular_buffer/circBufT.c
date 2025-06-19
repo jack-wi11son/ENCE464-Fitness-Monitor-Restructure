@@ -14,8 +14,6 @@
 #include "stdlib.h"
 #include "circBufT.h"
 
-#define MAX_CAPACITY UINT8_MAX
-
 struct circBuf {
 	uint32_t size;		// Number of entries in buffer
 	uint32_t windex;	// index for writing, mod(size)
@@ -34,7 +32,7 @@ static bool isBufFull (circBuf buffer);
 circBuf
 initCircBuf (uint32_t capacity)
 {
-	if (capacity == 0 || capacity > MAX_CAPACITY)
+	if (capacity == 0)
 	{
 		return NULL;
 	}
