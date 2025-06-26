@@ -4,6 +4,8 @@ project(FitnessTrackerTests LANGUAGES C)
 enable_testing()
 add_subdirectory(unity)
 
+set(SRC_DIR ../target/src)
+
 add_unity_test(test_example examples/test_example.c)
 add_unity_test(test_fff examples/test_fff.c)
 
@@ -16,3 +18,7 @@ target_include_directories(test_circular_buffer PRIVATE ${CIRCULAR_BUFFER_DIR})
 set(STACK_DIR examples/stack)
 add_unity_test(test_stack ${STACK_DIR}/test_stack.c ${STACK_DIR}/stack.c) 
 target_include_directories(test_stack PRIVATE ${STACK_DIR})
+
+# Average module (uncomment below when using)
+# add_unity_test(test_average test_average.c ${SRC_DIR}/average.c)
+# target_include_directories(test_average PRIVATE ${SRC_DIR})
