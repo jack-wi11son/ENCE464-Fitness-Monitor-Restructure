@@ -5,6 +5,8 @@ enable_testing()
 add_subdirectory(unity)
 
 set(SRC_DIR ../target/src)
+set(MOCKS_DIR mocks)
+set(TIVAWARE_DIR ../target/libs/tivaware)
 
 add_unity_test(test_example examples/test_example.c)
 
@@ -35,3 +37,9 @@ target_include_directories(test_stack PRIVATE ${STACK_DIR})
 #    test_average.c 
 #    ${SRC_DIR}/average.c)
 # target_include_directories(test_average PRIVATE ${SRC_DIR})
+
+# ADC_read
+add_unity_test(test_adc_read 
+    test_adc_read.c
+    ${SRC_DIR}/ADC_read.c)
+target_include_directories(test_adc_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
