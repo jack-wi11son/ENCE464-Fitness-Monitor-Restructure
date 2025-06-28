@@ -41,5 +41,7 @@ target_include_directories(test_stack PRIVATE ${STACK_DIR})
 # ADC_read
 add_unity_test(test_adc_read 
     test_adc_read.c
-    ${SRC_DIR}/ADC_read.c)
+    ${SRC_DIR}/ADC_read.c
+    ${MOCKS_DIR}/tiva_mocks/adc_mock.c
+    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c)
 target_include_directories(test_adc_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})

@@ -3,12 +3,10 @@
 
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
-#define FFF_MOCK_IMPL // Includes mock implementations
 
 #include "tiva_mocks/adc_mock.h"
 #include "tiva_mocks/sysctl_mock.h"
 
-#define ADC_BUF_SIZE 10
 #define FAKE_ADC_VALUE 0xFACCEADC // No K's in hex
 
 /* Helper functions */      
@@ -49,8 +47,8 @@ int32_t ADCSequenceDataGet_fake_adc_value(uint32_t arg0, uint32_t arg1,
 /* Unity setup and teardown */
 void setUp(void)
 {
-    SysCtlPeripheralReady_fake.return_val = true;
     reset_fff();
+    SysCtlPeripheralReady_fake.return_val = true;
 }
 
 void tearDown(void)
