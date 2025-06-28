@@ -6,6 +6,7 @@ DEFINE_FFF_GLOBALS;
 
 #include "tiva_mocks/adc_mock.h"
 #include "tiva_mocks/sysctl_mock.h"
+#include "average_mock.h"
 
 #define FAKE_ADC_VALUE 0xFACCEADC // No K's in hex
 
@@ -14,7 +15,10 @@ void reset_fff(void)
 {
     FFF_ADC_FAKES_LIST(RESET_FAKE);
     FFF_SYSCTL_FAKES_LIST(RESET_FAKE);
+    FFF_AVERAGE_FAKES_LIST(RESET_FAKE);
     FFF_RESET_HISTORY();
+    // This is required so we don't get stuck in an infinite loop
+    SysCtlPeripheralReady_fake.return_val = true;
 }
 
 void assert_f1_called_before_f2(void* f1, void* f2)
@@ -48,7 +52,6 @@ int32_t ADCSequenceDataGet_fake_adc_value(uint32_t arg0, uint32_t arg1,
 void setUp(void)
 {
     reset_fff();
-    SysCtlPeripheralReady_fake.return_val = true;
 }
 
 void tearDown(void)
