@@ -6,13 +6,12 @@
 //*****************************************************************************
 //
 // The handler for the ADC conversion complete interrupt.
-// Writes to the circular buffer.
 //
 //*****************************************************************************
 void ADCIntHandler(void);
 
 void initADC (void);
 void pollADC(void);         // Called periodically at high frequency
-uint32_t readADC(void);     // Call to read the averaged readings from the buffer
+uint32_t readADC(void);     // Call to read the stored reading
 
 #endif //ADC_READ_H_

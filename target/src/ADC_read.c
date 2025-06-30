@@ -1,6 +1,6 @@
 //*****************************************************************************
 //
-// ADC_read.c - interrupt-driven buffered ADC interface that samples with AIN0
+// ADC_read.c - interrupt-driven ADC interface that samples with AIN0
 //
 // Adapted from ADCdemo1.c by P.J. Bones (UCECE)
 //
@@ -41,7 +41,6 @@ void pollADC(void)
 //*****************************************************************************
 //
 // The handler for the ADC conversion complete interrupt.
-// Writes to the circular buffer.
 //
 //*****************************************************************************
 void ADCIntHandler(void)
