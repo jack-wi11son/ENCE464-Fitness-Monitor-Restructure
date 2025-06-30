@@ -143,6 +143,16 @@ void test_adc_init_enables_adc_interrupt(void)
     TEST_ASSERT_EQUAL(3, ADCIntEnable_fake.arg1_val);  
 }
 
+void test_adc_init_initialises_average(void)
+{   
+    // Act
+    initADC();
+
+    // Assert
+    // TODO: assert that the average initialisation function is called once
+    // TODO: assert that the first argument passed is the correct buffer size
+}
+
 /* Test cases - pollADC */
 void test_adc_poll_triggers_adc(void)
 {
