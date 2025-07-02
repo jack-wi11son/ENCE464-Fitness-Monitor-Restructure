@@ -30,7 +30,6 @@
 #include "utils/ustdlib.h"
 #include "acc.h"
 #include "math.h"
-#include "circBufV.h"
 #include "ADC_read.h"
 
 #ifdef SERIAL_PLOTTING_ENABLED
@@ -164,7 +163,7 @@ int main(void)
     #endif // SERIAL_PLOTTING_ENABLED
 
     uint8_t stepHigh = false;
-    vector3_t mean;
+    vector3_t acc;
 
     // Device state
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
@@ -213,11 +212,9 @@ int main(void)
         if (lastAcclProcess + RATE_SYSTICK_HZ/RATE_ACCL_HZ < currentTick) {
             lastAcclProcess = currentTick;
 
-            acclProcess();
+            acc = acclGet();
 
-            mean = acclMean();
-
-            uint16_t combined = sqrt(mean.x*mean.x + mean.y*mean.y + mean.z*mean.z);
+            uint16_t combined = sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
 
             if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
                 stepHigh = true;

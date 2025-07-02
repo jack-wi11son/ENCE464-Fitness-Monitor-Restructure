@@ -1,6 +1,6 @@
 //*****************************************************************************
 //
-// ADC_read.c - interrupt-driven buffered ADC interface that samples with AIN0
+// ADC_read.c - interrupt-driven ADC interface that samples with AIN0
 //
 // Adapted from ADCdemo1.c by P.J. Bones (UCECE)
 //
@@ -13,17 +13,16 @@
 #include "inc/hw_memmap.h"
 #include "driverlib/adc.h"
 #include "driverlib/sysctl.h"
-#include "circBufT.h"
 
 //*****************************************************************************
 // Constants
 //*****************************************************************************
-#define ADC_BUF_SIZE 10
 
 //*****************************************************************************
-// Global variables
+// Static variables
 //*****************************************************************************
-static circBuf_t ADC_inBuffer;		// Buffer of size BUF_SIZE integers (sample values)
+static uint32_t adcValue;
+
 
 //*****************************************************************************
 //
@@ -42,19 +41,13 @@ void pollADC(void)
 //*****************************************************************************
 //
 // The handler for the ADC conversion complete interrupt.
-// Writes to the circular buffer.
 //
 //*****************************************************************************
 void ADCIntHandler(void)
 {
-	uint32_t ulValue;
-
 	// Get the single sample from ADC0.  ADC_BASE is defined in
 	// inc/hw_memmap.h
-	ADCSequenceDataGet(ADC0_BASE, 3, &ulValue);
-	//
-	// Place it in the circular buffer (advancing write index)
-	writeCircBuf (&ADC_inBuffer, ulValue);
+	ADCSequenceDataGet(ADC0_BASE, 3, &adcValue);
 	//
 	// Clean up, clearing the interrupt
 	ADCIntClear(ADC0_BASE, 3);
@@ -66,8 +59,6 @@ void ADCIntHandler(void)
 
 void initADC (void)
 {
-    //
-    initCircBuf (&ADC_inBuffer, ADC_BUF_SIZE);
     // The ADC0 peripheral must be enabled for configuration and use.
     SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC0);
 
@@ -108,11 +99,6 @@ void initADC (void)
 }
 
 uint32_t readADC() {
-      uint32_t sum = 0;
-      uint16_t i = 0;
-      for (i = 0; i < ADC_BUF_SIZE; i++)
-          sum = sum + readCircBuf (&ADC_inBuffer);
-
-      return sum/ADC_BUF_SIZE;
+      return adcValue;
 }
 
