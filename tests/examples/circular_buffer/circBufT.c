@@ -9,6 +9,25 @@
 // 
 // *******************************************************
 
+/**
+ * This module is designed to be used with FreeRTOS.
+ * However, to simplify testing, we use standard library
+ * dynamic memory handling functions so that we can run
+ * the tests on a host computer.
+ */
+#ifdef UNIT_TEST
+#include <stdlib.h>
+#define MALLOC(size) malloc((size))
+#define CALLOC(number, size) calloc((number), (size))  
+#define FREE(ptr) free((ptr))
+#else
+#include <FreeRTOS.h>
+#define MALLOC(size) pvPortMalloc((size))
+#define CALLOC(number, size) pvPortCalloc((number), (size))  
+#define FREE(ptr) vPortFree((ptr))
+#endif
+
+
 #include <stdint.h>
 #include <stdbool.h>
 #include "stdlib.h"
@@ -37,14 +56,14 @@ initCircBuf (uint32_t capacity)
 		return NULL;
 	}
 
-	circBuf buffer = malloc(sizeof(struct circBuf));
+	circBuf buffer = MALLOC(sizeof(struct circBuf));
 
 	buffer->windex = 0;
 	buffer->rindex = 0;
 	// need an extra element to distinguish between empty and full
 	buffer->size = capacity + 1; 
 	buffer->data = 
-        (int32_t *) calloc (buffer->size, sizeof(int32_t));
+        (int32_t *) CALLOC (buffer->size, sizeof(int32_t));
 	return buffer;
 }
    // Note use of calloc() to clear contents.
@@ -97,11 +116,11 @@ freeCircBuf (circBuf buffer)
 
 	if (buffer->data != NULL)
 	{
-		free (buffer->data);
+		FREE (buffer->data);
 		buffer->data = NULL;
 	}
 	
-	free (buffer);
+	FREE (buffer);
 }
 
 static bool isBufEmpty (circBuf buffer)

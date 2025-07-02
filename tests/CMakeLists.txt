@@ -4,6 +4,8 @@ project(FitnessTrackerTests LANGUAGES C)
 enable_testing()
 add_subdirectory(unity)
 
+add_compile_definitions(UNIT_TEST)
+
 set(SRC_DIR ../target/src)
 
 add_unity_test(test_example examples/test_example.c)
