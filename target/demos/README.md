@@ -13,8 +13,10 @@ errors, see the [FAQ](docs/faq.md).
 
 * `blinky-no-rtos`: basic bare-metal blinking LED for the LaunchPad
 * `blinky`: the classic blinking LED implemented using FreeRTOS features
+* `messaging`: using queues, message-buffers, and USB serial receive with FreeRTOS
 * `pulse-timer`: measures the time of a high pulse on PC4 (a FreeRTOS task) and prints to the UART (a separate FreeRTOS task)
 * `pwm-oled`: shows use of buttons, OLED display, and PWM outputs with FreeRTOS
+* `synchronized-adt`: creating an Abstract Data Type with built-in synchronization for conucurrency control
 * `timer-interrupts`: using timer interrupts with FreeRTOS
 * `usb-serial`: using the USB serial output with FreeRTOS
 

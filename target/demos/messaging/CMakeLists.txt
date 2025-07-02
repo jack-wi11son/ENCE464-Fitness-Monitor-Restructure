@@ -1,0 +1,5 @@
+add_tiva_executable(messaging messaging.c uart_echo.c oled_task.c ping.c bounce.c)
+add_program_target(messaging)
+set_target_properties(messaging PROPERTIES C_STANDARD 23)
+target_link_libraries(messaging PRIVATE tivaware freertos::heap-4 OrbitOLED)
+target_include_directories(messaging PUBLIC .)

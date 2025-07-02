@@ -1,6 +1,8 @@
 add_subdirectory(blinky)
 add_subdirectory(blinky-no-rtos)
+add_subdirectory(messaging)
 add_subdirectory(pulse-timer)
 add_subdirectory(pwm-oled)
+add_subdirectory(synchronized-adt)
 add_subdirectory(timer-interrupts)
 add_subdirectory(usb-serial)

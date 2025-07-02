@@ -7,8 +7,8 @@
  *  Created on: 23/11/2016
  *      Author: mdp46
  *
- *   Modified : 20/03/2017
- *      Author: mdp46
+ *   Modified : 10/06/2025
+ *      Author: am
  */
 
 //TivaWare Standard Type Definitions:
@@ -21,7 +21,6 @@
 #include "lib_OrbitOled/FillPat.h"
 #include "lib_OrbitOled/LaunchPad.h"
 #include "lib_OrbitOled/OrbitBoosterPackDefs.h"
-#include "lib_OrbitOled/OrbitOled.h"
 #include "lib_OrbitOled/OrbitOledChar.h"
 #include "lib_OrbitOled/OrbitOledGrph.h"
 
@@ -92,5 +91,17 @@ OLEDInitialise (void){
 	OrbitOledInit();
 }
 
+
+/*****************************************************************************
+ * OLEDClear
+ *   	return: 	void
+ *   	input: 		void
+ *
+ *   	purpose:	Clears the OLED display
+ *****************************************************************************/
+void
+OLEDClear (void){
+	OrbitOledClear();
+}
 
 
