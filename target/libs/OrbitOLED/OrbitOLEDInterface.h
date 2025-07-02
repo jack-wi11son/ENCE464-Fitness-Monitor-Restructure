@@ -3,7 +3,7 @@
  *
  *  Created on: 23/11/2016
  *      Author: mdp46
- *	Modified on: 20/03/2017
+ *	Modified on: 10/06/2025
  */
 
 #ifndef ORBITOLEDINTERFACE_H_
@@ -37,5 +37,13 @@ void OLEDStringDraw(const char *pcStr, uint32_t ulColumn, uint32_t ulRow);
  */
 void OLEDInitialise (void);
 
+/*
+ * OLEDInitialise
+ *   	return: 	void
+ *   	input: 		void
+ *
+ *   	purpose:	Clears the OLED display
+ */
+void OLEDClear (void);
 
 #endif /* ORBITOLEDINTERFACE_H_ */

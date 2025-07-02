@@ -72,7 +72,9 @@ void initADC (void)
     SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC0);
 
     // Wait for the peripheral to finish enabling before doing anything else
-    while(!SysCtlPeripheralReady(SYSCTL_PERIPH_ADC0));
+    while(!SysCtlPeripheralReady(SYSCTL_PERIPH_ADC0)) {
+        continue;
+    }
 
     // Enable sample sequence 3 with a processor signal trigger.  Sequence 3
     // will do a single sample when the processor sends a signal to start the
