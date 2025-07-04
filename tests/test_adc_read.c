@@ -3,13 +3,11 @@
 
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
-#define FFF_MOCK_IMPL // Includes mock implementations
 
-#include "circBufT_mock.h"
 #include "tiva_mocks/adc_mock.h"
 #include "tiva_mocks/sysctl_mock.h"
+#include "average_mock.h"
 
-#define ADC_BUF_SIZE 10
 #define FAKE_ADC_VALUE 0xFACCEADC // No K's in hex
 
 /* Helper functions */      
@@ -17,16 +15,10 @@ void reset_fff(void)
 {
     FFF_ADC_FAKES_LIST(RESET_FAKE);
     FFF_SYSCTL_FAKES_LIST(RESET_FAKE);
-    FFF_CIRCBUFT_FAKES_LIST(RESET_FAKE);
+    FFF_AVERAGE_FAKES_LIST(RESET_FAKE);
     FFF_RESET_HISTORY();
-}
-
-circBuf_t* get_circBuf_ptr_and_reset_fff(void)
-{
-    initADC();
-    circBuf_t* buffer_ptr = initCircBuf_fake.arg0_val;
-    reset_fff();
-    return buffer_ptr;
+    // This is required so we don't get stuck in an infinite loop
+    SysCtlPeripheralReady_fake.return_val = true;
 }
 
 void assert_f1_called_before_f2(void* f1, void* f2)
@@ -68,16 +60,6 @@ void tearDown(void)
 }
 
 /* Test cases - initADC */
-void test_adc_init_initialises_buffer(void)
-{   
-    // Act
-    initADC();
-
-    // Assert
-    TEST_ASSERT_EQUAL(1, initCircBuf_fake.call_count);
-    TEST_ASSERT_EQUAL(ADC_BUF_SIZE, initCircBuf_fake.arg1_val);
-}
-
 void test_adc_init_enables_adc(void)
 {
     // Act
@@ -159,6 +141,16 @@ void test_adc_init_enables_adc_interrupt(void)
     TEST_ASSERT_EQUAL(1, ADCIntEnable_fake.call_count);
     TEST_ASSERT_EQUAL(ADC0_BASE, ADCIntEnable_fake.arg0_val);
     TEST_ASSERT_EQUAL(3, ADCIntEnable_fake.arg1_val);  
+}
+
+void test_adc_init_initialises_average(void)
+{   
+    // Act
+    initADC();
+
+    // Assert
+    // TODO: assert that the average initialisation function is called once
+    // TODO: assert that the first argument passed is the correct buffer size
 }
 
 /* Test cases - pollADC */
