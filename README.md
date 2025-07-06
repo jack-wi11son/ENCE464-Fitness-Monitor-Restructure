@@ -8,20 +8,25 @@ Monitor project, to run on the
 
 The repository is structured as follows:
 
-* `docs`: Instructions for building and running the project code, and installing the
-  development toolchain on your own computer. Also contains Fitness Monitor v1.0
-  documentation and some additional project help.
+* `docs`: Project documentation including requirements and specs. Also contains 
+      instructions for building and running the project code, installing the
+      development toolchain on your own computer, and resolving some FreeRTOS 
+      problems.
+    * `fitness-monitor-v1`: Fitness Monitor v1.0 requirements and spec.
+    * `fitness-monitor-v2`: Fitness Monitor v2.0 documentation will go here.
 * `target`: Code that targets the LaunchPad. Contains:
    * `src`: the main project code
    * `libs`: FreeRTOS and Tiva Launchpad libraries
-   * `demos`: some simple demo programs showing various features of FreeRTOS and the LaunchPad.
-      Set the `BUILD_DEMOS` option in `target/CMakeLists.txt` to `ON` to enable the demos, then
+   * `demos`: some simple demo programs showing various features of 
+      FreeRTOS and the LaunchPad. Set the `BUILD_DEMOS` option in 
+      `target/CMakeLists.txt` to `ON` to enable the demos, then
       delete the CMake cache and reconfigure.
 * `tests`: Tests targeting the host (development) machine. This is where you should place your
   test code.
   * `examples`: Some test code examples you can refer to as you develop your own.
   * `mocks`: Test double files that can replace dependencies in the project to enable unit 
   testing. You may need to add more as you work on your project.
+* `utils`: Utility scripts for integration testing.
 * `.vscode`: Visual Studio Code (VS Code) configuration files.
 
 ## 🚀 Getting started

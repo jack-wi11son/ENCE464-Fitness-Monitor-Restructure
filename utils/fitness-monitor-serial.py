@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+
+# A simple serial command interface to the Fitness Monitor.
+# Establishes serial connections and provides some basic send/receive
+# functionality. Can (and should) be extended with handling of
+# more specific Fitness Monitor commands and responses.
+#
+# - Fitness Monitor commands are newline-terminated byte strings that
+#   begin with the character sequence "fm!"
+# - Fitness Monitor responses are newline-terminated byte strings 
+#   containing JSON objects
+
+# See https://docs.python.org/dev/library/cmd.html 
+
+VERSION = "1.0.0"
+
+import sys
+import cmd
+import serial
+from serial.tools import list_ports
+import time
+import json
+
+
+class FitnessMonitorConsole(cmd.Cmd):
+    intro = "---- FitnessMonitor console ----\n    Enter '?' for help\n"
+    BASE_PROMPT = 'fm'
+    END_PROMPT = '> '
+    BAUD = 9600
+    BYTESIZE = 8
+    PARITY = 'N'
+    STOPBITS = serial.STOPBITS_ONE
+    prompt = BASE_PROMPT + END_PROMPT
+    monitor_usb = None
+
+    # Commands --------------------------------------------
+
+    def do_open(self, arg):
+        """Open a connection to a serial port (example: 'open COM3')"""
+        self.open(arg)
+
+    def do_close(self, arg):
+        """Close the currently connected serial port"""
+        self.close()
+
+    def do_connect(self, arg):
+        """Attempt to find a Fitness Monitor serial port and open it"""
+        # Assume that we're looking for a Tiva Launchpad and search for
+        # the matching USB vendor and product ID
+        launchpad = next(list_ports.grep('VID:PID=1CBE:00FD'), None)
+        if launchpad:
+            self.close()
+            self.open(launchpad.device)
+        else:
+            print("*** Could not find a Fitness Monitor port")
+
+    def do_sendstr(self, arg):
+        """
+        Send a raw string to a connected Fitness Monitor and 
+        print the response (example: 'sendstr foo'). Sends only 
+        the bytes provided as an argument, and makes no attempt to 
+        interpret the response, so could be helpful for debugging. 
+        """
+        try:
+            self.send(arg)
+            time.sleep(0.05)
+            print(self.receive_string())
+        except ConnectionError:
+            print("*** Not connected")
+
+    def do_sendcmd(self, arg):
+        """
+        Send a 'fm!' command to a connected Fitness Monitor and evaluate 
+        the response. The response is expected to be interpretable as
+        JSON, and should contain a "status" field: '{"status": "ok"}' 
+        """
+        def handle_response(response):
+            print(response['status'])
+            print(response)
+        self.send_command(arg, handle_response)          
+
+    def do_getdata(self, arg):
+        """
+        Send a "get data" message to a connected Fitness Monitor 
+        and print the response. The expected response is a JSON
+        object with fields for the current steps, goal, and other
+        Fitness Monitor state:
+        '{"status": "ok", "steps": 123, "goal": 1000}'
+        """
+        def handle_data(data):
+            if data['status'] == "ok":
+                print(f"Steps: {data['steps']}")
+                print(f"Goal: {data['goal']}")
+                print(f"Distance: {data['dist']}")
+        self.send_command("get", handle_data)  
+
+    def do_quit(self, arg):
+        """Exit the console"""
+        self.close()
+        return True
+
+    # Non-command functions --------------------------------------------
+
+    def open(self, arg):
+        """Open a serial port"""
+        print(f"Opening serial port @ {arg}")
+        print(f"{self.BAUD} baud, {self.BYTESIZE} bits, "
+              f"{self.PARITY} parity, {self.STOPBITS} stop bits\n")
+        if arg is not None:
+            try:
+                self.close()
+                self.monitor_usb = serial.Serial(port=arg,
+                                                 baudrate=self.BAUD,
+                                                 bytesize=self.BYTESIZE,
+                                                 parity=self.PARITY,
+                                                 stopbits=self.STOPBITS)
+                self.prompt = f"{self.BASE_PROMPT}@{arg}{self.END_PROMPT}"
+            except serial.SerialException as exc:
+                self.close()
+                print(f"*** Failed to open '{arg}'")
+                print(f"    serial.SerialException: {exc})")
+
+
+    def send_command(self, cmd, callback=None):
+        """
+        Send a 'fm!' command to a connected Fitness Monitor. The parsed
+        JSON response is passed to the callback function for further processing.
+        """
+        try:
+            self.send(f"fm!{cmd}")
+            time.sleep(0.05)
+            response = self.receive_json()
+            if callback is not None:
+                callback(response)
+        except KeyError as exc:
+            print(f"*** Missing field: {exc}")            
+        except ConnectionError:
+            print("*** Not connected") 
+
+
+    def send(self, message):
+        """Send a newline-terminated message to a connected Fitness Monitor"""
+        if self.monitor_usb:
+            self.monitor_usb.write(f"{message}\n".encode())
+            self.monitor_usb.flush()
+        else:
+            raise ConnectionError
+
+    def receive_string(self):
+        """Get a response from a connected Fitness Monitor"""
+        if self.monitor_usb:
+            response = self.monitor_usb.readline().strip()
+            return response.decode()
+        else:
+            raise ConnectionError
+
+    def receive_json(self):
+        """Get and decode a JSON response from a connected Fitness Monitor"""
+        try:
+            string = self.receive_string()
+            return json.loads(string)
+        except json.decoder.JSONDecodeError as exc:
+            print(f"*** Could not decode to JSON: '{string}' ({exc})")
+            return {}
+
+    def close(self):
+         if self.monitor_usb:
+            self.monitor_usb.flush()
+            self.monitor_usb.close()
+            self.monitor_usb = None
+            self.prompt = self.BASE_PROMPT + self.END_PROMPT
+
+def main():
+    """Execute a minimal command interface"""
+    exit_status = None
+    fmc = FitnessMonitorConsole()
+    try:
+        fmc.cmdloop()
+    except KeyboardInterrupt:
+        exit_status = "Exiting on KeyboardInterrupt"
+    except Exception as exc:
+        exit_status = f"Exception: {repr(exc)}"
+    finally:
+        print("\n")
+        fmc.close()
+    return exit_status
+
+if __name__ == "__main__":
+    sys.exit(main())
