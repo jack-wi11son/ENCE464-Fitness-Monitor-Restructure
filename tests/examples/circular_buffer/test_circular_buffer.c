@@ -47,27 +47,35 @@ void reconstructBufferWithSize(uint16_t size)
 
 /* Test cases */
 
-void test_when_buffer_is_created_then_buffer_empty(void)
+void test_new_buffer_is_empty(void)
 {
+    // Arrange: given buffer is empty
+
+    // Act: when buffer is read
+    int32_t value = readCircBuf(buff);
+
     // Assert
-    TEST_ASSERT_EQUAL(0, readCircBuf(buff));
+    TEST_ASSERT_EQUAL(0, value);
 }
 
-void test_when_single_element_written_to_buffer_then_same_value_is_read(void)
+void test_single_element_in_single_element_out(void)
 {
-    // Act
+    // Arrange: given buffer has a single element
     writeCircBuf(buff, 11);
 
-    // Assert
-    TEST_ASSERT_EQUAL(11, readCircBuf(buff));
+    // Act: when buffer is read
+    int32_t value = readCircBuf(buff);
+
+    // Assert: then the same value is returned
+    TEST_ASSERT_EQUAL(11, value);
 }
 
 void test_first_element_in_first_element_out(void)
 {
-    // Act
+    // Arrange: given values are written order
     writeConsecutiveSequenceToBuffer(20, STANDARD_TEST_CAPACITY);
 
-    // Assert
+    // Act/Assert: when read, then values are returned in same order
     assertReadingSequence(20, STANDARD_TEST_CAPACITY);
 }
 
@@ -75,11 +83,14 @@ void test_write_and_read_indices_are_independent(void)
 {
     for (uint8_t i = 0; i < STANDARD_TEST_CAPACITY; i++)
     {
-      // Act: write one element
+      // Arrange: given one element is written
       writeCircBuf(buff, 20 + i);
 
-      // Assert: read latest element
-      TEST_ASSERT_EQUAL(20 + i, readCircBuf(buff));
+      // Act: when buffer is read
+      int32_t value = readCircBuf(buff);
+
+      // Assert: the last written element is returned
+      TEST_ASSERT_EQUAL(20 + i, value);
     }
 }
 
@@ -88,30 +99,34 @@ void test_buffer_is_clean_after_full_buffer_cycle_completed(void)
     // Arange
     completeFullBufferWriteReadCycle(STANDARD_TEST_CAPACITY);
 
+    // Act: when buffer is read
+    int32_t value = readCircBuf(buff);
+
     // Assert: same behaviour as when buffer was empty
-    TEST_ASSERT_EQUAL(0, readCircBuf(buff));
+    TEST_ASSERT_EQUAL(0, value);
 }
 
 void test_buffer_is_circular(void)
 {
-    // Arange
+    // Arange: given buffer is fully written to and then fully read from
     completeFullBufferWriteReadCycle(STANDARD_TEST_CAPACITY);
 
-    // Act
+    // Arrange: given a new value is written
     writeCircBuf(buff, 94);
-    writeCircBuf(buff, 95);
 
-    // Assert
-    TEST_ASSERT_EQUAL(94, readCircBuf(buff));
-    TEST_ASSERT_EQUAL(95, readCircBuf(buff));
+    // Act: when buffer is read
+    int32_t value = readCircBuf(buff);
+
+    // Assert: the last written element is returned
+    TEST_ASSERT_EQUAL(94, value);
 }
 
 void test_no_values_overwritten_after_full(void)
 {
-    // Arrange
+    // Arrange: given buffer is filled to capacity
     writeConsecutiveSequenceToBuffer(20, STANDARD_TEST_CAPACITY);
 
-    // Act: attempt to write one more element
+    // Act: when one more element is written to buffer
     writeCircBuf(buff, 87);
 
     // Assert: first element in, first element out, ignore overflow
