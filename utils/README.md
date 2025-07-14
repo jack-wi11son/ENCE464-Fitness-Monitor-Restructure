@@ -7,7 +7,8 @@ Utilities for working with the Fitness Monitor.
 `fitness-monitor-serial.py` provides a simple command-line interface
 for interacting with the Fitness Monitor through a USB-UART interface.
 
-- Requires the `pyserial` library to be installed if not already available
+- Requires the `pyserial` library to be installed if not already available (see
+  below).
 - Run from the command line using `python3 fitness-monitor-serial.py`
   (or `python fitness-monitor-serial.py`)
 - Type `?` or `help` at the prompt to get general help 
@@ -34,3 +35,59 @@ fm@/dev/ttyACM0> sendstr foo
 
 fm@/dev/ttyACM0> quit
 ```
+
+### Installing dependencies
+
+There are a few options for installing the `pyserial` dependency:
+
+**Method 1: using a virtualenv**
+
+On Linux and macOS, to create the virtualenv:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python3 -m pip install pyserial
+```
+
+Then to run the script:
+
+```bash
+.venv/bin/python3 fitness-monitor-serial.py
+```
+
+On Windows, to create the virtualenv:
+
+```cmd
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install pyserial
+```
+
+Then to run the script:
+
+```cmd
+.venv\Scripts\python.exe fitness-monitor-serial.py
+```
+
+**Method 2: using a package manager**
+
+If you install the [uv](https://docs.astral.sh/uv/) Python package manager,
+you can run the script directly without having to manually create a virtualenv:
+
+```bash
+uv run --with pyserial fitness-monitor-serial.py
+```
+
+**Method 3: installing globally**
+
+Installing packages into the user site-packages directory risks breaking your
+Python installation. However, since `pyserial` doesn't have any dependencies, it
+should be okay.
+
+```bash
+pip install --user pyserial
+```
+
+On Linux and macOS, you may get an error message `This environment is externally
+managed`. You can try re-running the above command with the
+`--break-system-packages` flag, or, to be completely safe, use one of the other
+methods.
