@@ -3,7 +3,7 @@
 #include "dependency.h"
 
 /* Static variables */
-uint32_t dummy_var = 3;
+static char string[] = "123456789";
 
 /**** Functions under test ****
 * Foo, bar and baz are functions we want to test the 
@@ -19,7 +19,7 @@ void foo(void)
 
 void bar(void)
 {
-    char string[] = "123456789";
+    
     dependency_arg_function(string, strlen(string));
 }
 
