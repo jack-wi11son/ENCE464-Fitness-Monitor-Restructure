@@ -40,7 +40,27 @@ fm@/dev/ttyACM0> quit
 
 There are a few options for installing the `pyserial` dependency:
 
-**Method 1: using a virtualenv**
+#### Method 1: using a virtualenv
+
+##### VS Code
+
+1. Install the Python VS Code extension.
+2. From the command palette, run `Python: Create Environment...` to create a
+   virtualenv (`Venv` option).
+3. Open a terminal in VS Code; the virtualenv will be automatically activated.
+4. Run the following command to install `pyserial`:
+   ```bash
+   py -m pip install pyserial
+   ```
+5. Run the serial monitor script:
+   ```bash
+   py fitness-monitor-serial.py
+   ```
+
+> [!tip] Linux and macOS users
+> Replace `py` with `python3`.
+
+##### Command line
 
 On Linux and macOS, to create the virtualenv:
 
@@ -68,7 +88,7 @@ Then to run the script:
 .venv\Scripts\python.exe fitness-monitor-serial.py
 ```
 
-**Method 2: using a package manager**
+#### Method 2: using a package manager
 
 If you install the [uv](https://docs.astral.sh/uv/) Python package manager,
 you can run the script directly without having to manually create a virtualenv:
@@ -77,7 +97,7 @@ you can run the script directly without having to manually create a virtualenv:
 uv run --with pyserial fitness-monitor-serial.py
 ```
 
-**Method 3: installing globally**
+#### Method 3: installing globally
 
 Installing packages into the user site-packages directory risks breaking your
 Python installation. However, since `pyserial` doesn't have any dependencies, it
