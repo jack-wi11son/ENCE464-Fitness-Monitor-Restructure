@@ -99,13 +99,23 @@ uv run --with pyserial fitness-monitor-serial.py
 
 #### Method 3: installing globally
 
-Installing packages into the user site-packages directory risks breaking your
-Python installation. However, since `pyserial` doesn't have any dependencies, it
-should be okay.
+On Debian (and derived distros like Ubuntu), `pyserial` can be installed via
+the package manager:
+
+```bash
+sudo apt-get install python3-serial
+```
+
+Alternatively, you can install the package into the user site-packages directory
+using `pip`.
 
 ```bash
 pip install --user pyserial
 ```
+
+> [!Warning]
+> This risks breaking your Python installation. However, since `pyserial`
+> doesn't have any dependencies, it should be okay.
 
 On Linux and macOS, you may get an error message `This environment is externally
 managed`. You can try re-running the above command with the
