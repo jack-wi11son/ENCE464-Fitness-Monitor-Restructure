@@ -7,6 +7,7 @@
 */
 
 #include <stdint.h>
+#include <stdbool.h>
 
 // Hardware platform libraries
 #include <driverlib/gpio.h>
@@ -52,8 +53,9 @@ inline static void Led_toggle() {
 
 // This is an error handling function called when FreeRTOS asserts.
 // Should be used for debugging purposes
-void vAssertCalled([[maybe_unused]] const char* pcFile,
-                   [[maybe_unused]] unsigned long ulLine) {
+void vAssertCalled(const char* pcFile, unsigned long ulLine) {
+    (void)pcFile;
+    (void)ulLine;
     while (1) {
         Led_toggle();
         SysCtlDelay(SysCtlClockGet() / 24);
@@ -64,8 +66,8 @@ void vAssertCalled([[maybe_unused]] const char* pcFile,
 // App setup and scheduler kickoff
 
 UartEchoTaskConfig echo_config = {.oled_line = 1};
-PingTaskConfig ping_config = {.oled_line = 0, .reflectors = nullptr};
-BounceTaskConfig bounce_config = {.input = nullptr};
+PingTaskConfig ping_config = {.oled_line = 0, .reflectors = NULL};
+BounceTaskConfig bounce_config = {.input = NULL};
 
 QueueHandle_t bounce_queue;
 
