@@ -4,6 +4,7 @@
 */
 
 #include <stdint.h>
+#include <stdbool.h>
 
 // Hardware platform libraries
 #include <utils/ustdlib.h>
@@ -39,10 +40,10 @@ void BounceTask_init() {
 void BounceTask(void* arg) {
     Message msg;
 
-    ASSERT(arg != nullptr);
+    ASSERT(arg != NULL);
     BounceTaskConfig* config = (BounceTaskConfig*)arg;
 
-    ASSERT(config->input != nullptr);
+    ASSERT(config->input != NULL);
 
     for (;;) {
         if (xQueueReceive(config->input, &msg, portMAX_DELAY) == pdTRUE) {
