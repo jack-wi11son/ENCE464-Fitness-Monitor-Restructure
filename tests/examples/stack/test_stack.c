@@ -4,7 +4,7 @@
 
 #define DEFAULT_STACK_SIZE_LIMIT 10
 
-stack_t* stack;
+static stack_t* stack;
 
 void setUp(void)
 {
@@ -28,4 +28,16 @@ void test_when_stack_created_then_size_is_zero (void)
     // Assert
     TEST_ASSERT_EQUAL(0, stack_get_size(stack));
 
+}
+
+void test_pushed_once_then_size_is_one(void)
+{
+    // Arrange
+    
+
+    // Act
+    stack_push(stack, 7);
+
+    // Assert
+    TEST_ASSERT_EQUAL(1, stack_get_size(stack));
 }
