@@ -22,4 +22,6 @@ uint8_t stack_get_size(stack_t* stack);
 
 void stack_push(stack_t* stack, uint32_t value);
 
+uint32_t stack_pop(stack_t* stack);
+
 #endif /*STACK_H_*/
