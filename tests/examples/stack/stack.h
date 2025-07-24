@@ -9,6 +9,14 @@
 // 
 // *******************************************************
 
+#include <stdint.h>
+
+
+typedef struct stack stack_t;
+
+stack_t* stack_create(uint8_t size_limit);
+
+uint8_t stack_get_size(stack_t* stack);
 
 
 
