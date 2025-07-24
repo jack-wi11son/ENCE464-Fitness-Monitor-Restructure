@@ -51,7 +51,7 @@ static bool isBufFull (circBuf buffer);
 circBuf
 initCircBuf (uint32_t capacity)
 {
-	if (capacity == 0)
+	if (capacity == 0 || capacity > UINT8_MAX)
 	{
 		return NULL;
 	}

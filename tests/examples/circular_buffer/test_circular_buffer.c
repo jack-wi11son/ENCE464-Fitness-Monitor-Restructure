@@ -177,7 +177,7 @@ void test_capacity_0_invalid(void)
 
 void test_capacity_higher_than_max_invalid(void)
 {
-    TEST_IGNORE();
+    //TEST_IGNORE();
     
     // Arrange
     reconstructBufferWithSize(MAX_CAPACITY+1);
