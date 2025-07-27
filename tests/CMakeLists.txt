@@ -35,10 +35,10 @@ add_unity_test(test_stack
 target_include_directories(test_stack PRIVATE ${STACK_DIR})
 
 # Average module (uncomment below when using)
-# add_unity_test(test_average 
-#    test_average.c 
-#    ${SRC_DIR}/average.c)
-# target_include_directories(test_average PRIVATE ${SRC_DIR})
+add_unity_test(test_average 
+   test_average.c 
+   ${SRC_DIR}/average.c)
+target_include_directories(test_average PRIVATE ${SRC_DIR})
 
 # ADC_read module (uncomment below when using)
 # add_unity_test(test_adc_read 
