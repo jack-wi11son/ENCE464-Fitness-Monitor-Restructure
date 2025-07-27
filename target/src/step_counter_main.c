@@ -31,6 +31,7 @@
 #include "acc.h"
 #include "math.h"
 #include "ADC_read.h"
+#include "average.h"
 
 #ifdef SERIAL_PLOTTING_ENABLED
 #include "serial_sender.h"
@@ -59,6 +60,7 @@
 #define STEP_GOAL_ROUNDING 100
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
+#define DEFAULT_AVERAGE_BUFFER_SIZE 20
 
 #define TARGET_DISTANCE_DEFAULT 1000
 
@@ -164,6 +166,11 @@ int main(void)
 
     uint8_t stepHigh = false;
     vector3_t acc;
+    average_t* average_x = average_create(DEFAULT_AVERAGE_BUFFER_SIZE);
+    average_t* average_y = average_create(DEFAULT_AVERAGE_BUFFER_SIZE);
+    average_t* average_z = average_create(DEFAULT_AVERAGE_BUFFER_SIZE);
+    int16_t x, y, z;
+
 
     // Device state
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
@@ -184,6 +191,7 @@ int main(void)
     acclInit();
     initADC();
 
+
     #ifdef SERIAL_PLOTTING_ENABLED
     SerialInit ();
     #endif // SERIAL_PLOTTING_ENABLED
@@ -197,7 +205,7 @@ int main(void)
         if (lastIoProcess + RATE_SYSTICK_HZ/RATE_IO_HZ < currentTick) {
             lastIoProcess = currentTick;
 
-//            updateSwitch();
+            // updateSwitch();
             btnUpdateState(&deviceState);
             pollADC();
 
@@ -214,7 +222,14 @@ int main(void)
 
             acc = acclGet();
 
-            uint16_t combined = sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
+            average_add_value(average_x, acc.x);
+            average_add_value(average_y, acc.y);
+            average_add_value(average_z, acc.z);
+            x = average_running_avg(average_x);
+            y = average_running_avg(average_y);
+            z = average_running_avg(average_z);
+
+            uint16_t combined = sqrt(x*x + y*y + z*z);
 
             if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
                 stepHigh = true;
