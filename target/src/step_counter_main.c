@@ -10,7 +10,7 @@
  */
 
 // Comment this out to disable serial plotting
-// #define SERIAL_PLOTTING_ENABLED
+//#define SERIAL_PLOTTING_ENABLED
 
 
 #include <stdint.h>
@@ -60,7 +60,8 @@
 #define STEP_GOAL_ROUNDING 100
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
-#define DEFAULT_AVERAGE_BUFFER_SIZE 20
+#define DEFAULT_AVERAGE_ACCELEROMETER_SIZE 20
+#define DEFAULT_AVERAGE_POTENTIOMETER_SIZE 10
 
 #define TARGET_DISTANCE_DEFAULT 1000
 
@@ -166,10 +167,13 @@ int main(void)
 
     uint8_t stepHigh = false;
     vector3_t acc;
-    average_t* average_x = average_create(DEFAULT_AVERAGE_BUFFER_SIZE);
-    average_t* average_y = average_create(DEFAULT_AVERAGE_BUFFER_SIZE);
-    average_t* average_z = average_create(DEFAULT_AVERAGE_BUFFER_SIZE);
+    average_t* average_x = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_t* average_y = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_t* average_z = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
     int16_t x, y, z;
+
+    average_t* average_potentiometer = average_create(DEFAULT_AVERAGE_POTENTIOMETER_SIZE);
+    int16_t average_pot_value;
 
 
     // Device state
@@ -209,7 +213,10 @@ int main(void)
             btnUpdateState(&deviceState);
             pollADC();
 
-            deviceState.newGoal = readADC() * POT_SCALE_COEFF; // Set the new goal value, scaling to give the desired range
+            average_add_value(average_potentiometer, readADC());
+            average_pot_value = average_running_avg(average_potentiometer);
+
+            deviceState.newGoal = average_pot_value * POT_SCALE_COEFF; // Set the new goal value, scaling to give the desired range
             deviceState.newGoal = (deviceState.newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING; // Round to the nearest 100 steps
             if (deviceState.newGoal == 0) { // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
                 deviceState.newGoal = STEP_GOAL_ROUNDING;
@@ -267,7 +274,7 @@ int main(void)
         if (lastSerialProcess + RATE_SYSTICK_HZ/RATE_SERIAL_PLOT_HZ < currentTick) {
             lastSerialProcess = currentTick;
 
-            SerialPlot(deviceState.stepsTaken, mean.x, mean.y, mean.z);
+            SerialPlot(deviceState.stepsTaken, x, y, z);
         }
         #endif // SERIAL_PLOTTING_ENABLED
 
