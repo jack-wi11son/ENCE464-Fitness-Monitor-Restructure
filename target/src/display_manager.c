@@ -127,6 +127,12 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
         displayLine(toDraw, 1, ALIGN_CENTRE);
 
         break;
+        case DISPLAY_NUM_STATES:
+            // Optionally handle or ignore
+            break;
+        default:
+            // Optionally handle unexpected values
+            break;
     }
 }
 

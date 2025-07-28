@@ -48,5 +48,7 @@ typedef struct {
 
 
 void flashMessage(char* toShow);
+void vAssertCalled( const char * pcFile, unsigned long ulLine );
+void superloop(void* args);
 
 #endif /* STEP_COUNTER_MAIN_H_ */
