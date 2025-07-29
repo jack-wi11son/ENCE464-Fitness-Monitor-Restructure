@@ -84,30 +84,14 @@ vector3_t getAcclData (void);
  *******************************************/
 deviceStateInfo_t deviceState; // Stored as one global so it can be accessed by other helper libs within this main module
 
- unsigned long lastIoProcess= 0;
-unsigned long lastAcclProcess = 0;
-unsigned long lastDisplayProcess = 0;
 
-#ifdef SERIAL_PLOTTING_ENABLED
-unsigned long lastSerialProcess = 0;
-#endif // SERIAL_PLOTTING_ENABLED
-
-uint8_t stepHigh = false;
-vector3_t acc;
-average_t* average_x;
-average_t* average_y;
-average_t* average_z;
-int16_t x, y, z;
-
-average_t* average_potentiometer;
-int16_t average_pot_value;
 
 /***********************************************************
  * Initialisation functions
  ***********************************************************/
 void initClock (void)
 {
-    // Set the clock rate to 20 MHz
+    // Set the clock rate to 80 MHz
     SysCtlClockSet ( SYSCTL_SYSDIV_2_5 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
                    SYSCTL_XTAL_16MHZ);
 }
@@ -146,8 +130,40 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
     while (true);
 }
 
-void superloop(void* args) {
- // Variable declarations
+void superloop(void* args)
+{
+    
+    // Variable declarations
+    unsigned long lastIoProcess= 0;
+    unsigned long lastAcclProcess = 0;
+    unsigned long lastDisplayProcess = 0;
+
+    #ifdef SERIAL_PLOTTING_ENABLED
+    unsigned long lastSerialProcess = 0;
+    #endif // SERIAL_PLOTTING_ENABLED
+
+    uint8_t stepHigh = false;
+    vector3_t acc;
+    average_t* average_x = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_t* average_y = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_t* average_z = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    int16_t x, y, z;
+
+    average_t* average_potentiometer = average_create(DEFAULT_AVERAGE_POTENTIOMETER_SIZE);
+    int16_t average_pot_value;
+
+
+    // Device state
+    // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
+    deviceState.displayMode = DISPLAY_STEPS;
+    deviceState.stepsTaken = 0;
+    deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
+    deviceState.debugMode = false;
+    deviceState.displayUnits= UNITS_SI;
+    deviceState.workoutStartTick = 0;
+    deviceState.flashTicksLeft = 0;
+    deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));   
+
     while(1) 
     {
         // ...
@@ -259,20 +275,7 @@ void superloop(void* args) {
 
 int main(void)
 {
-    average_x = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_y = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_z = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_potentiometer = average_create(DEFAULT_AVERAGE_POTENTIOMETER_SIZE);
-    // Device state
-    // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    deviceState.displayMode = DISPLAY_STEPS;
-    deviceState.stepsTaken = 0;
-    deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
-    deviceState.debugMode = false;
-    deviceState.displayUnits= UNITS_SI;
-    deviceState.workoutStartTick = 0;
-    deviceState.flashTicksLeft = 0;
-    deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+    
 
     // Init libs
     initClock();
