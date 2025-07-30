@@ -83,6 +83,13 @@ vector3_t getAcclData (void);
  *      Globals
  *******************************************/
 deviceStateInfo_t deviceState; // Stored as one global so it can be accessed by other helper libs within this main module
+static average_t* average_x;
+static average_t* average_y;
+static average_t* average_z;
+static int16_t x, y, z;
+static uint8_t stepHigh;
+static average_t* average_potentiometer;
+static int16_t average_pot_value;
 
 
 
@@ -130,143 +137,86 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
     while (true);
 }
 
-void superloop(void* args)
-{
-    
-    // Variable declarations
-    unsigned long lastIoProcess= 0;
-    unsigned long lastAcclProcess = 0;
-    unsigned long lastDisplayProcess = 0;
 
-    #ifdef SERIAL_PLOTTING_ENABLED
-    unsigned long lastSerialProcess = 0;
-    #endif // SERIAL_PLOTTING_ENABLED
+/***********************************************************
+ * Task functions
+ ***********************************************************/
 
-    uint8_t stepHigh = false;
-    vector3_t acc;
-    average_t* average_x = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_t* average_y = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_t* average_z = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    int16_t x, y, z;
+// IO Task
+void ioTask(void* args) {
+    TickType_t lastWakeTime = xTaskGetTickCount();
+    for (;;) {
+        btnUpdateState(&deviceState);
+        pollADC();
+        average_add_value(average_potentiometer, readADC());
+        average_pot_value = average_running_avg(average_potentiometer);
 
-    average_t* average_potentiometer = average_create(DEFAULT_AVERAGE_POTENTIOMETER_SIZE);
-    int16_t average_pot_value;
-
-
-    // Device state
-    // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    deviceState.displayMode = DISPLAY_STEPS;
-    deviceState.stepsTaken = 0;
-    deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
-    deviceState.debugMode = false;
-    deviceState.displayUnits= UNITS_SI;
-    deviceState.workoutStartTick = 0;
-    deviceState.flashTicksLeft = 0;
-    deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));   
-
-    while(1) 
-    {
-        // ...
-        unsigned long currentTick = readCurrentTick();
-
-        // Poll the buttons and potentiometer
-        if (lastIoProcess + RATE_SYSTICK_HZ/RATE_IO_HZ < currentTick) {
-            lastIoProcess = currentTick;
-
-            // updateSwitch();
-            btnUpdateState(&deviceState);
-            pollADC();
-
-            average_add_value(average_potentiometer, readADC());
-            average_pot_value = average_running_avg(average_potentiometer);
-
-            deviceState.newGoal = average_pot_value * POT_SCALE_COEFF; // Set the new goal value, scaling to give the desired range
-            deviceState.newGoal = (deviceState.newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING; // Round to the nearest 100 steps
-            if (deviceState.newGoal == 0) { // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
-                deviceState.newGoal = STEP_GOAL_ROUNDING;
-            }
+        deviceState.newGoal = average_pot_value * POT_SCALE_COEFF;
+        deviceState.newGoal = (deviceState.newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
+        if (deviceState.newGoal == 0) {
+            deviceState.newGoal = STEP_GOAL_ROUNDING;
         }
-
-        // Read and process the accelerometer
-        if (lastAcclProcess + RATE_SYSTICK_HZ/RATE_ACCL_HZ < currentTick) {
-            lastAcclProcess = currentTick;
-
-            acc = acclGet();
-
-            average_add_value(average_x, acc.x);
-            average_add_value(average_y, acc.y);
-            average_add_value(average_z, acc.z);
-            x = average_running_avg(average_x);
-            y = average_running_avg(average_y);
-            z = average_running_avg(average_z);
-
-            uint16_t combined = sqrt(x*x + y*y + z*z);
-
-            if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
-                stepHigh = true;
-                deviceState.stepsTaken++;
-
-                // flash a message if the user has reached their goal
-                if (deviceState.stepsTaken == deviceState.currentGoal && deviceState.flashTicksLeft == 0) {
-                    flashMessage("Goal reached!");
-                }
-
-            } else if (combined <= STEP_THRESHOLD_LOW) {
-                stepHigh = false;
-            }
-
-            // Don't start the workout until the user begins walking
-            if (deviceState.stepsTaken == 0) {
-                deviceState.workoutStartTick = currentTick;
-            }
-        }
-
-        // Write to the display
-        if (lastDisplayProcess + RATE_SYSTICK_HZ/RATE_DISPLAY_UPDATE_HZ < currentTick) {
-            lastDisplayProcess = currentTick;
-
-            if (deviceState.flashTicksLeft > 0) {
-                deviceState.flashTicksLeft--;
-            }
-
-            uint16_t secondsElapsed = (currentTick - deviceState.workoutStartTick)/RATE_SYSTICK_HZ;
-            displayUpdate(deviceState, secondsElapsed);
-        }
-
-        // Send to USB via serial
-        #ifdef SERIAL_PLOTTING_ENABLED
-        if (lastSerialProcess + RATE_SYSTICK_HZ/RATE_SERIAL_PLOT_HZ < currentTick) {
-            lastSerialProcess = currentTick;
-
-            SerialPlot(deviceState.stepsTaken, x, y, z);
-        }
-        #endif // SERIAL_PLOTTING_ENABLED
-
-
-
-        // Protection in the unlikely case the device is left running for long enough for the system tick counter to overflow
-        // This prevents the last process ticks from being 'in the future', which would prevent the update functions from being called,
-        // rendering the device inoperable.
-        // This would take ~49 days, but is not impossible if the user forgets to turn it off before they put it away (assuming th battery lasts that long)
-        if (currentTick < lastIoProcess) {
-            lastIoProcess = 0;
-        }
-
-        if (currentTick < lastAcclProcess) {
-            lastAcclProcess = 0;
-        }
-
-        if (currentTick < lastDisplayProcess) {
-            lastDisplayProcess = 0;
-        }
-
-        #ifdef SERIAL_PLOTTING_ENABLED
-        if (currentTick < lastSerialProcess) {
-            lastSerialProcess = 0;
-        }
-        #endif // SERIAL_PLOTTING_ENABLED
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_IO_HZ));
     }
 }
+
+// Accelerometer Task
+void acclTask(void* args) {
+    TickType_t lastWakeTime = xTaskGetTickCount();
+    for (;;) {
+        vector3_t acc = acclGet();
+        average_add_value(average_x, acc.x);
+        average_add_value(average_y, acc.y);
+        average_add_value(average_z, acc.z);
+        x = average_running_avg(average_x);
+        y = average_running_avg(average_y);
+        z = average_running_avg(average_z);
+
+        uint16_t combined = sqrt(x*x + y*y + z*z);
+
+        if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
+            stepHigh = true;
+            deviceState.stepsTaken++;
+            if (deviceState.stepsTaken == deviceState.currentGoal && deviceState.flashTicksLeft == 0) {
+                flashMessage("Goal reached!");
+            }
+        } else if (combined <= STEP_THRESHOLD_LOW) {
+            stepHigh = false;
+        }
+
+        if (deviceState.stepsTaken == 0) {
+            deviceState.workoutStartTick = xTaskGetTickCount();
+        }
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_ACCL_HZ));
+    }
+}
+
+// Display Task
+void displayTask(void* args) {
+    TickType_t lastWakeTime = xTaskGetTickCount();
+    for (;;) {
+        if (deviceState.flashTicksLeft > 0) {
+            deviceState.flashTicksLeft--;
+        }
+        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState.workoutStartTick) / RATE_SYSTICK_HZ;
+        displayUpdate(deviceState, secondsElapsed);
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_DISPLAY_UPDATE_HZ));
+    }
+}
+
+// Serial Task (if enabled)
+#ifdef SERIAL_PLOTTING_ENABLED
+void serialTask(void* args) {
+    TickType_t lastWakeTime = xTaskGetTickCount();
+    for (;;) {
+        SerialPlot(deviceState.stepsTaken, x, y, z);
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_SERIAL_PLOT_HZ));
+    }
+}
+#endif
+
+
+
 
 
 /***********************************************************
@@ -284,14 +234,24 @@ int main(void)
     acclInit();
     initADC();
 
-
-    #ifdef SERIAL_PLOTTING_ENABLED
-    SerialInit ();
-    #endif // SERIAL_PLOTTING_ENABLED
+    // Allocate shared resources
+    average_x = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_y = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_z = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_potentiometer = average_create(DEFAULT_AVERAGE_POTENTIOMETER_SIZE);
+    stepHigh = false;
     
     // Fitness Monitor 1.0 initialisation
     // ...
-    xTaskCreate(&superloop, "superloop", 512, NULL, 1, NULL);
+    xTaskCreate(ioTask, "ioTask", 256, NULL, 1, NULL);
+    xTaskCreate(acclTask, "acclTask", 256, NULL, 1, NULL);
+    xTaskCreate(displayTask, "displayTask", 256, NULL, 1, NULL);
+
+    #ifdef SERIAL_PLOTTING_ENABLED
+    xTaskCreate(serialTask, "serialTask", 256, NULL, 1, NULL);
+    #endif // SERIAL_PLOTTING_ENABLED
+
+
     vTaskStartScheduler();
     return 0; // Should never reach here
    
