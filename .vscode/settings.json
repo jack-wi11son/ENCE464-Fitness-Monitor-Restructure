@@ -5,6 +5,8 @@
         "cmake.selectLaunchTarget"
     ],
     "cmake.preferredGenerators": ["Unix Makefiles"],
+    "cmake.ctest.allowParallelJobs": true,
+
     "files.associations": {
         "*.h": "c"
     }

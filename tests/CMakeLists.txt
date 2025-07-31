@@ -1,7 +1,9 @@
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 project(FitnessTrackerTests LANGUAGES C)
 
+include(CTest)
 enable_testing()
+
 add_subdirectory(unity)
 
 add_compile_definitions(UNIT_TEST)
