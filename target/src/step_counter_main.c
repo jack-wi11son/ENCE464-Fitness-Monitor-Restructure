@@ -52,7 +52,7 @@
 #define RATE_IO_HZ 75
 #define RATE_ACCL_HZ 200
 #define RATE_DISPLAY_UPDATE_HZ 5
-#define FLASH_MESSAGE_TIME 3/2 // seconds
+#define FLASH_MESSAGE_TIME 2 // seconds
 
 #ifdef SERIAL_PLOTTING_ENABLED
 #define RATE_SERIAL_PLOT_HZ 100
@@ -128,6 +128,7 @@ void flashMessage(char* toShow)
     }
 
     deviceState.flashMessage[i] = '\0';
+    
 }
 
 void vAssertCalled( const char * pcFile, unsigned long ulLine ) 
@@ -225,7 +226,18 @@ void serialTask(void* args) {
 
 int main(void)
 {
-    
+
+    // Device state
+    // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
+    deviceState.displayMode = DISPLAY_STEPS;
+    deviceState.stepsTaken = 0;
+    deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
+    deviceState.debugMode = false;
+    deviceState.displayUnits= UNITS_SI;
+    deviceState.workoutStartTick = 0;
+    deviceState.flashTicksLeft = 0;
+    deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+
 
     // Init libs
     initClock();
@@ -233,6 +245,11 @@ int main(void)
     btnInit();
     acclInit();
     initADC();
+    
+    #ifdef SERIAL_PLOTTING_ENABLED
+    SerialInit ();
+    #endif // SERIAL_PLOTTING_ENABLED
+
 
     // Allocate shared resources
     average_x = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
@@ -243,9 +260,9 @@ int main(void)
     
     // Fitness Monitor 1.0 initialisation
     // ...
-    xTaskCreate(ioTask, "ioTask", 256, NULL, 1, NULL);
-    xTaskCreate(acclTask, "acclTask", 256, NULL, 1, NULL);
-    xTaskCreate(displayTask, "displayTask", 256, NULL, 1, NULL);
+    xTaskCreate(ioTask, "ioTask", 512, NULL, 1, NULL);
+    xTaskCreate(acclTask, "acclTask", 512, NULL, 1, NULL);
+    xTaskCreate(displayTask, "displayTask", 512, NULL, 1, NULL);
 
     #ifdef SERIAL_PLOTTING_ENABLED
     xTaskCreate(serialTask, "serialTask", 256, NULL, 1, NULL);
