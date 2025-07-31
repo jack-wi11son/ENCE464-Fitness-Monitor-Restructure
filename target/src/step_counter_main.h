@@ -48,5 +48,15 @@ typedef struct {
 
 
 void flashMessage(char* toShow);
+void vAssertCalled( const char * pcFile, unsigned long ulLine );
+
+void ioTask(void* args);
+void acclTask(void* args);
+void displayTask(void* args);
+
+#ifdef SERIAL_PLOTTING_ENABLED
+void serialTask(void* args);
+#endif
+
 
 #endif /* STEP_COUNTER_MAIN_H_ */
