@@ -7,8 +7,9 @@ DEFINE_FFF_GLOBALS;
 #include "tiva_mocks/adc_mock.h"
 #include "tiva_mocks/sysctl_mock.h"
 #include "average_mock.h"
+// #include "adc_hal_mock.h"
 
-#define FAKE_ADC_VALUE 0xFACCEADC // No K's in hex
+#define FAKE_ADC_VALUE 0xADC // MAX 12 bit for the adc input
 
 /* Helper functions */      
 void reset_fff(void)
@@ -214,15 +215,18 @@ void test_adc_readADC_with_hal_callback(void)
 {
     // Arrange
     initADC();
+    void (*handler_ptr)(void) = ADCIntRegister_fake.arg2_val;
+    ADCSequenceDataGet_fake.custom_fake = ADCSequenceDataGet_fake_adc_value;
+
     // Simulate the HAL calling the registered callback with a fake ADC value
-    uint32_t fake_adc_value = FAKE_ADC_VALUE;
-    adc_callback(fake_adc_value); // Directly call the callback as the HAL would
+    handler_ptr();
+    readADC();
 
     // Act
-    uint32_t value = readADC();
+    uint32_t value = average_add_value_fake.arg1_val;
 
     // Assert
-    TEST_ASSERT_EQUAL_HEX32(fake_adc_value, value);
+    TEST_ASSERT_EQUAL_HEX16(FAKE_ADC_VALUE, value);
 }
 
 void test_adc_uses_correct_average_object(void)
