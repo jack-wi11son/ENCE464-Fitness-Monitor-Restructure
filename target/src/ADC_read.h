@@ -3,12 +3,6 @@
 
 #include <stdint.h>
 
-//*****************************************************************************
-//
-// The handler for the ADC conversion complete interrupt.
-//
-//*****************************************************************************
-void ADCIntHandler(void);
 
 void initADC (void);
 void pollADC(void);         // Called periodically at high frequency

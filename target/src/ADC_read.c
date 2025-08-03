@@ -13,16 +13,19 @@
 #include "inc/hw_memmap.h"
 #include "driverlib/adc.h"
 #include "driverlib/sysctl.h"
+#include "average.h"
 
 //*****************************************************************************
 // Constants
 //*****************************************************************************
+#define POTENTIOMETER_AVERAGE_BUF_SIZE 10
 
 //*****************************************************************************
 // Static variables
 //*****************************************************************************
 static uint32_t adcValue;
-
+static average_t* potentiometer_buffer;
+static int16_t average_pot_value;
 
 //*****************************************************************************
 //
@@ -96,9 +99,14 @@ void initADC (void)
     // Enable interrupts for ADC0 sequence 3 (clears any outstanding interrupts)
     ADCIntEnable(ADC0_BASE, 3);
 
+    // Create the average buffer for the potentiometer
+    potentiometer_buffer = average_create(POTENTIOMETER_AVERAGE_BUF_SIZE);
+
 }
 
 uint32_t readADC() {
-      return adcValue;
+    average_add_value(potentiometer_buffer, adcValue);
+    average_pot_value = average_running_avg(potentiometer_buffer);
+    return average_pot_value;
 }
 

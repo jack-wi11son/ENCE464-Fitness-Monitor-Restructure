@@ -63,7 +63,6 @@
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
 #define DEFAULT_AVERAGE_ACCELEROMETER_SIZE 20
-#define DEFAULT_AVERAGE_POTENTIOMETER_SIZE 10
 
 #define TARGET_DISTANCE_DEFAULT 1000
 
@@ -88,8 +87,8 @@ static average_t* average_y;
 static average_t* average_z;
 static int16_t x, y, z;
 static uint8_t stepHigh;
-static average_t* average_potentiometer;
-static int16_t average_pot_value;
+
+
 
 
 
@@ -149,10 +148,9 @@ void ioTask(void* args) {
     for (;;) {
         btnUpdateState(&deviceState);
         pollADC();
-        average_add_value(average_potentiometer, readADC());
-        average_pot_value = average_running_avg(average_potentiometer);
+        
 
-        deviceState.newGoal = average_pot_value * POT_SCALE_COEFF;
+        deviceState.newGoal = readADC() * POT_SCALE_COEFF;
         deviceState.newGoal = (deviceState.newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
         if (deviceState.newGoal == 0) {
             deviceState.newGoal = STEP_GOAL_ROUNDING;
@@ -255,7 +253,6 @@ int main(void)
     average_x = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
     average_y = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
     average_z = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_potentiometer = average_create(DEFAULT_AVERAGE_POTENTIOMETER_SIZE);
     stepHigh = false;
     
     // Fitness Monitor 1.0 initialisation
