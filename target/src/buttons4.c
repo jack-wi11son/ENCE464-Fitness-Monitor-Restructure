@@ -66,9 +66,7 @@ initButtons (void)
       //      #include "inc/tm4c123gh6pm.h"
     SysCtlPeripheralEnable (RIGHT_BUT_PERIPH);
     //---Unlock PF0 for the right button:
-    GPIO_PORTF_LOCK_R = GPIO_LOCK_KEY;
-    GPIO_PORTF_CR_R |= GPIO_PIN_0; //PF0 unlocked
-    GPIO_PORTF_LOCK_R = GPIO_LOCK_M;
+    GPIOUnlockPin(RIGHT_BUT_PORT_BASE, RIGHT_BUT_PIN);
     GPIOPinTypeGPIOInput (RIGHT_BUT_PORT_BASE, RIGHT_BUT_PIN);
     GPIOPadConfigSet (RIGHT_BUT_PORT_BASE, RIGHT_BUT_PIN, GPIO_STRENGTH_2MA,
        GPIO_PIN_TYPE_STD_WPU);
