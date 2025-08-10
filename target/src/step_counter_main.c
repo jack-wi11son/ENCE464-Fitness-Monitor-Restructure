@@ -140,6 +140,29 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
     while (true);
 }
 
+void PollADCAndUpdateGoal(void)
+{
+    vector3_t acc = GetAccl();
+        AddValueAverage(average_x, acc.x);
+        AddValueAverage(average_y, acc.y);
+        AddValueAverage(average_z, acc.z);
+        x = AvgRunningAverage(average_x);
+        y = AvgRunningAverage(average_y);
+        z = AvgRunningAverage(average_z);
+
+        uint16_t combined = sqrt(x*x + y*y + z*z);
+
+        if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
+            stepHigh = true;
+            deviceState.stepsTaken++;
+            if (deviceState.stepsTaken == deviceState.currentGoal && deviceState.flashTicksLeft == 0) {
+                FlashMessage("Goal reached!");
+            }
+        } else if (combined <= STEP_THRESHOLD_LOW) {
+            stepHigh = false;
+        }
+}
+
 
 /***********************************************************
  * Task functions
@@ -166,25 +189,7 @@ void TaskIO(void* args) {
 void TaskAccl(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        vector3_t acc = GetAccl();
-        AddValueAverage(average_x, acc.x);
-        AddValueAverage(average_y, acc.y);
-        AddValueAverage(average_z, acc.z);
-        x = AvgRunningAverage(average_x);
-        y = AvgRunningAverage(average_y);
-        z = AvgRunningAverage(average_z);
-
-        uint16_t combined = sqrt(x*x + y*y + z*z);
-
-        if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
-            stepHigh = true;
-            deviceState.stepsTaken++;
-            if (deviceState.stepsTaken == deviceState.currentGoal && deviceState.flashTicksLeft == 0) {
-                FlashMessage("Goal reached!");
-            }
-        } else if (combined <= STEP_THRESHOLD_LOW) {
-            stepHigh = false;
-        }
+        PollADCAndUpdateGoal();
 
         if (deviceState.stepsTaken == 0) {
             deviceState.workoutStartTick = xTaskGetTickCount();
