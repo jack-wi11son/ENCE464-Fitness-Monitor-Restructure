@@ -24,8 +24,8 @@
 #define READ            1
 #define WRITE           0
 
-void Delay_us(void);
-char I2CGenTransmit(char * pbData, int32_t cSize, bool fRW, char bAddr);
-bool I2CGenIsNotIdle();
+void DelayMsI2C(void);
+char GenTransmitI2C(char * pbData, int32_t cSize, bool fRW, char bAddr);
+bool GenIsNotIdleI2C();
 
 #endif /* I2C_DRIVER_H_ */

@@ -11,13 +11,13 @@
 struct stackStruct {
     uint32_t* entries;
     int top;
-    uint8_t size_limit;
+    uint8_t sizeLimit;
 };
 
 // Create a new stack with a specified size limit
-stack_t* stack_create(uint8_t size_limit)
+stack_t* stack_create(uint8_t sizeLimit)
 {
-    // if (size_limit > MAX_SIZE) {
+    // if (sizeLimit > MAX_SIZE) {
     //     return NULL; // Invalid size
     // }
 
@@ -28,11 +28,11 @@ stack_t* stack_create(uint8_t size_limit)
     // }
 
     // Allocate memory for the stack entries
-    stack->entries = calloc(size_limit, sizeof(uint32_t));
+    stack->entries = calloc(sizeLimit, sizeof(uint32_t));
 
     // Init stack properties
     stack->top = 0;
-    stack->size_limit = size_limit;
+    stack->sizeLimit = sizeLimit;
 
     return stack;
 }

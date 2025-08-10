@@ -1,6 +1,6 @@
 //*****************************************************************************
 //
-// ADC_read.c - interrupt-driven ADC interface that samples with AIN0
+// adc_read.c - interrupt-driven ADC interface that samples with AIN0
 //
 // Adapted from ADCdemo1.c by P.J. Bones (UCECE)
 //
@@ -23,22 +23,22 @@
 // Static variables
 //*****************************************************************************
 static uint32_t adcValue;
-static average_t* potentiometer_buffer;
-static int16_t average_pot_value;
+static average_t* potentiometerBuffer;
+static int16_t averagePotValue;
 
 //*****************************************************************************
 //
 // The interrupt handler for the for SysTick interrupt.
 //
 //*****************************************************************************
-void pollADC(void)
+void PollADC(void)
 {
     // Start the ADC conversion for the specified channel
-    adc_hal_start_conversion();
+    StartConversionHalADC();
     // g_ulSampCnt++;
 }
 
-void adc_callback(uint32_t value) {
+void CallbackADC(uint32_t value) {
     adcValue = value; // Store for later use
 }
 
@@ -46,19 +46,19 @@ void adc_callback(uint32_t value) {
 // Initialisation functions for the ADC
 //*****************************************************************************
 
-void initADC (void)
+void InitADC (void)
 {
-    adc_hal_init();
-    adc_hal_register(adc_callback);
+    InitHalADC();
+    RegisterHalADC(CallbackADC);
 
     // Create the average buffer for the potentiometer
-    potentiometer_buffer = average_create(POTENTIOMETER_AVERAGE_BUF_SIZE);
+    potentiometerBuffer = CreateAverage(POTENTIOMETER_AVERAGE_BUF_SIZE);
 
 }
 
-uint32_t readADC() {
-    average_add_value(potentiometer_buffer, adcValue);
-    average_pot_value = average_running_avg(potentiometer_buffer);
-    return average_pot_value;
+uint32_t ReadADC() {
+    AddValueAverage(potentiometerBuffer, adcValue);
+    averagePotValue = AvgRunningAverage(potentiometerBuffer);
+    return averagePotValue;
 }
 

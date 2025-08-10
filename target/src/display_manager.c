@@ -43,16 +43,16 @@
 /*******************************************
  *      Local prototypes
  *******************************************/
-static void displayLine(char* inStr, uint8_t row, textAlignment_t alignment);
-static void displayValue(char* prefix, char* suffix, int32_t value, uint8_t row, textAlignment_t alignment, bool thousandsFormatting);
-static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_t alignment);
+static void LineDisplay(char* inStr, uint8_t row, textAlignment_t alignment);
+static void ValueDisplay(char* prefix, char* suffix, int32_t value, uint8_t row, textAlignment_t alignment, bool thousandsFormatting);
+static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_t alignment);
 
 
 /*******************************************
  *      Global functions
  *******************************************/
 // Init the screen library
-void displayInit(void)
+void InitDisplay(void)
 {
     OLEDInitialise();
 }
@@ -60,13 +60,13 @@ void displayInit(void)
 
 
 // Update the display, called on a loop
-void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
+void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 {
     // Check for flash message override
     if (deviceState.flashTicksLeft != 0) {
         char* emptyLine = "                ";
         OLEDStringDraw (emptyLine, 0, 0);
-        displayLine(deviceState.flashMessage, 1, ALIGN_CENTRE);
+        LineDisplay(deviceState.flashMessage, 1, ALIGN_CENTRE);
         OLEDStringDraw (emptyLine, 0, 2);
         OLEDStringDraw (emptyLine, 0, 3);
         return;
@@ -77,16 +77,16 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
     switch (deviceState.displayMode) {
         case DISPLAY_STEPS:
-            displayLine("", 0, ALIGN_CENTRE); // Clear the top line
+            LineDisplay("", 0, ALIGN_CENTRE); // Clear the top line
             if (deviceState.displayUnits == UNITS_SI) {
-                displayValue("", "steps", deviceState.stepsTaken, 1, ALIGN_CENTRE, false);
+                ValueDisplay("", "steps", deviceState.stepsTaken, 1, ALIGN_CENTRE, false);
             } else {
-                displayValue("", "% of goal", deviceState.stepsTaken * 100 / deviceState.currentGoal, 1, ALIGN_CENTRE, false);
+                ValueDisplay("", "% of goal", deviceState.stepsTaken * 100 / deviceState.currentGoal, 1, ALIGN_CENTRE, false);
             }
-            displayTime("Time:", secondsElapsed, 2, ALIGN_CENTRE);
+            TimeDisplay("Time:", secondsElapsed, 2, ALIGN_CENTRE);
             break;
         case DISPLAY_DISTANCE:
-            displayTime("Time:", secondsElapsed, 1, ALIGN_CENTRE);
+            TimeDisplay("Time:", secondsElapsed, 1, ALIGN_CENTRE);
             mTravelled = deviceState.stepsTaken * M_PER_STEP;
 
             // Protection against division by zero
@@ -98,17 +98,17 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
             }
 
             if (deviceState.displayUnits == UNITS_SI) {
-                displayValue("Dist:", "km", mTravelled, 0, ALIGN_CENTRE, true);
-                displayValue("Speed", "kph", speed, 2, ALIGN_CENTRE, false);
+                ValueDisplay("Dist:", "km", mTravelled, 0, ALIGN_CENTRE, true);
+                ValueDisplay("Speed", "kph", speed, 2, ALIGN_CENTRE, false);
             } else {
-                displayValue("Dist:", "mi", mTravelled * KM_TO_MILES, 0, ALIGN_CENTRE, true);
-                displayValue("Speed", "mph", speed * KM_TO_MILES, 2, ALIGN_CENTRE, false);
+                ValueDisplay("Dist:", "mi", mTravelled * KM_TO_MILES, 0, ALIGN_CENTRE, true);
+                ValueDisplay("Speed", "mph", speed * KM_TO_MILES, 2, ALIGN_CENTRE, false);
             }
 
             break;
         case DISPLAY_SET_GOAL:
-            displayLine("Set goal:", 0, ALIGN_CENTRE);
-            displayValue("Current:", "", deviceState.currentGoal, 2, ALIGN_CENTRE, false);
+            LineDisplay("Set goal:", 0, ALIGN_CENTRE);
+            ValueDisplay("Current:", "", deviceState.currentGoal, 2, ALIGN_CENTRE, false);
 
             // Display the step/distance preview
             char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
@@ -124,7 +124,7 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
                 usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d%s", deviceState.newGoal, distance / 1000, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
             }
 
-            displayLine(toDraw, 1, ALIGN_CENTRE);
+            LineDisplay(toDraw, 1, ALIGN_CENTRE);
 
             break;
         case DISPLAY_NUM_STATES:
@@ -141,7 +141,7 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
  *      Local Functions
  *******************************************/
 // Draw a line to the OLED screen, with the specified alignment
-static void displayLine(char* inStr, uint8_t row, textAlignment_t alignment)
+static void LineDisplay(char* inStr, uint8_t row, textAlignment_t alignment)
 {
     // Get the length of the string, but prevent it from being more than 16 chars long
     uint8_t inStrLength = 0;
@@ -183,7 +183,7 @@ static void displayLine(char* inStr, uint8_t row, textAlignment_t alignment)
 
 // Display a value, with a prefix and suffix
 // Can optionally divide the value by 1000, to mimic floats without actually having to use them
-static void displayValue(char* prefix, char* suffix, int32_t value, uint8_t row, textAlignment_t alignment, bool thousandsFormatting)
+static void ValueDisplay(char* prefix, char* suffix, int32_t value, uint8_t row, textAlignment_t alignment, bool thousandsFormatting)
 {
     char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
 
@@ -195,13 +195,13 @@ static void displayValue(char* prefix, char* suffix, int32_t value, uint8_t row,
         usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s %d %s", prefix, value, suffix); // Can use %4d if we want uniform spacing
     }
 
-    displayLine(toDraw, row, alignment);
+    LineDisplay(toDraw, row, alignment);
 }
 
 
 
 // Display a given number of seconds, formatted as mm:ss or hh:mm:ss
-static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_t alignment)
+static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_t alignment)
 {
     char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
     uint16_t minutes = (time / TIME_UNIT_SCALE) % TIME_UNIT_SCALE;
@@ -214,6 +214,6 @@ static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_
         usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s %01d:%02d:%02d", prefix, hours, minutes, seconds);
     }
 
-    displayLine(toDraw, row, alignment);
+    LineDisplay(toDraw, row, alignment);
 }
 

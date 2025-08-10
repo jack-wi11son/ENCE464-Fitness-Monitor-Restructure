@@ -34,35 +34,35 @@
 //********************************************************
 // Constants and static vars
 //********************************************************
-static vector3_t acceleration;
+// static vector3_t acceleration;
 
 /*******************************************
  *      Local prototypes
  *******************************************/
-void initAcclChip(void);
-vector3_t getAcclData(void);
+void InitAcclChip(void);
+vector3_t GetDataAccl(void);
 
 /*******************************************
  *      Global functions
  *******************************************/
 // Init the library
-void acclInit(void)
+void InitAccl(void)
 {
-    initAcclChip(); // Init the chip over I2C
+    InitAcclChip(); // Init the chip over I2C
 }
 
 
 
 // Run periodically to store acceleration
-void acclProcess(void)
-{
-    acceleration = getAcclData();
-}
+// void ProcessAccl(void)
+// {
+//     acceleration = GetDataAccl();
+// }
 
 // Return the acceleration
-vector3_t acclGet(void)
+vector3_t GetAccl(void)
 {
-    vector3_t acceleration = getAcclData();
+    vector3_t acceleration = GetDataAccl();
     return acceleration;
 }
 
@@ -72,7 +72,7 @@ vector3_t acclGet(void)
  *      Local Functions
  *******************************************/
 // Init the accl chip via I2C
-void initAcclChip(void)
+void InitAcclChip(void)
 {
     char    toAccl[] = {0, 0};  // parameter, value
 
@@ -104,44 +104,44 @@ void initAcclChip(void)
     // set +-16g, 13 bit resolution, active low interrupts
     toAccl[0] = ACCL_DATA_FORMAT;
     toAccl[1] = (ACCL_RANGE_16G | ACCL_FULL_RES);
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    GenTransmitI2C(toAccl, 1, WRITE, ACCL_ADDR);
 
     toAccl[0] = ACCL_PWR_CTL;
     toAccl[1] = ACCL_MEASURE;
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    GenTransmitI2C(toAccl, 1, WRITE, ACCL_ADDR);
 
     toAccl[0] = ACCL_BW_RATE;
     toAccl[1] = ACCL_RATE_100HZ;
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    GenTransmitI2C(toAccl, 1, WRITE, ACCL_ADDR);
 
     toAccl[0] = ACCL_INT;
     toAccl[1] = 0x00;       // Disable interrupts from accelerometer.
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    GenTransmitI2C(toAccl, 1, WRITE, ACCL_ADDR);
 
     toAccl[0] = ACCL_OFFSET_X;
     toAccl[1] = 0x00;
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    GenTransmitI2C(toAccl, 1, WRITE, ACCL_ADDR);
 
     toAccl[0] = ACCL_OFFSET_Y;
     toAccl[1] = 0x00;
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    GenTransmitI2C(toAccl, 1, WRITE, ACCL_ADDR);
 
     toAccl[0] = ACCL_OFFSET_Z;
     toAccl[1] = 0x00;
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    GenTransmitI2C(toAccl, 1, WRITE, ACCL_ADDR);
 }
 
 
 
 // Read the accl chip
-vector3_t getAcclData(void)
+vector3_t GetDataAccl(void)
 {
     char    fromAccl[] = {0, 0, 0, 0, 0, 0, 0}; // starting address, placeholders for data to be read.
     vector3_t acceleration;
     uint8_t bytesToRead = 6;
 
     fromAccl[0] = ACCL_DATA_X0;
-    I2CGenTransmit(fromAccl, bytesToRead, READ, ACCL_ADDR);
+    GenTransmitI2C(fromAccl, bytesToRead, READ, ACCL_ADDR);
 
     acceleration.x = (fromAccl[2] << 8) | fromAccl[1]; // Return 16-bit acceleration readings.
     acceleration.y = (fromAccl[4] << 8) | fromAccl[3];

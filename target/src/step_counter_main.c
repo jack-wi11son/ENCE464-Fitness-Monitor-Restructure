@@ -30,7 +30,7 @@
 #include "utils/ustdlib.h"
 #include "acc.h"
 #include "math.h"
-#include "ADC_read.h"
+#include "adc_read.h"
 #include "average.h"
 #include "FreeRTOS.h"
 #include "task.h"
@@ -71,11 +71,11 @@
 /*******************************************
  *      Local prototypes
  *******************************************/
-void initClock (void);
-void initSysTick (void);
-void initDisplay (void);
-void initAccl (void);
-vector3_t getAcclData (void);
+void InitClock (void);
+//void initSysTick (void);
+//void initDisplay (void);
+//void initAccl (void);
+//vector3_t GetDataAccl (void);
 
 
 /*******************************************
@@ -95,7 +95,7 @@ static uint8_t stepHigh;
 /***********************************************************
  * Initialisation functions
  ***********************************************************/
-void initClock (void)
+void InitClock (void)
 {
     // Set the clock rate to 80 MHz
     SysCtlClockSet ( SYSCTL_SYSDIV_2_5 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
@@ -115,7 +115,7 @@ unsigned long readCurrentTick(void)
 
 
 // Flash a message onto the screen, overriding everything else
-void flashMessage(char* toShow)
+void FlashMessage(char* toShow)
 {
     deviceState.flashTicksLeft = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME;
 
@@ -143,14 +143,14 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
  ***********************************************************/
 
 // IO Task
-void ioTask(void* args) {
+void TaskIO(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        btnUpdateState(&deviceState);
-        pollADC();
+        UpdateStateButton(&deviceState);
+        PollADC();
         
 
-        deviceState.newGoal = readADC() * POT_SCALE_COEFF;
+        deviceState.newGoal = ReadADC() * POT_SCALE_COEFF;
         deviceState.newGoal = (deviceState.newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
         if (deviceState.newGoal == 0) {
             deviceState.newGoal = STEP_GOAL_ROUNDING;
@@ -160,16 +160,16 @@ void ioTask(void* args) {
 }
 
 // Accelerometer Task
-void acclTask(void* args) {
+void TaskAccl(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        vector3_t acc = acclGet();
-        average_add_value(average_x, acc.x);
-        average_add_value(average_y, acc.y);
-        average_add_value(average_z, acc.z);
-        x = average_running_avg(average_x);
-        y = average_running_avg(average_y);
-        z = average_running_avg(average_z);
+        vector3_t acc = GetAccl();
+        AddValueAverage(average_x, acc.x);
+        AddValueAverage(average_y, acc.y);
+        AddValueAverage(average_z, acc.z);
+        x = AvgRunningAverage(average_x);
+        y = AvgRunningAverage(average_y);
+        z = AvgRunningAverage(average_z);
 
         uint16_t combined = sqrt(x*x + y*y + z*z);
 
@@ -177,7 +177,7 @@ void acclTask(void* args) {
             stepHigh = true;
             deviceState.stepsTaken++;
             if (deviceState.stepsTaken == deviceState.currentGoal && deviceState.flashTicksLeft == 0) {
-                flashMessage("Goal reached!");
+                FlashMessage("Goal reached!");
             }
         } else if (combined <= STEP_THRESHOLD_LOW) {
             stepHigh = false;
@@ -191,24 +191,24 @@ void acclTask(void* args) {
 }
 
 // Display Task
-void displayTask(void* args) {
+void TaskDisplay(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
         if (deviceState.flashTicksLeft > 0) {
             deviceState.flashTicksLeft--;
         }
         uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState.workoutStartTick) / RATE_SYSTICK_HZ;
-        displayUpdate(deviceState, secondsElapsed);
+        UpdateDisplay(deviceState, secondsElapsed);
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_DISPLAY_UPDATE_HZ));
     }
 }
 
 // Serial Task (if enabled)
 #ifdef SERIAL_PLOTTING_ENABLED
-void serialTask(void* args) {
+void TaskSerial(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        SerialPlot(deviceState.stepsTaken, x, y, z);
+        PlotSerial(deviceState.stepsTaken, x, y, z);
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_SERIAL_PLOT_HZ));
     }
 }
@@ -238,31 +238,31 @@ int main(void)
 
 
     // Init libs
-    initClock();
-    displayInit();
-    btnInit();
-    acclInit();
-    initADC();
+    InitClock();
+    InitDisplay();
+    InitButton();
+    InitAccl();
+    InitADC();
     
     #ifdef SERIAL_PLOTTING_ENABLED
-    SerialInit ();
+    InitSerial ();
     #endif // SERIAL_PLOTTING_ENABLED
 
 
     // Allocate shared resources
-    average_x = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_y = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_z = average_create(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_x = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_y = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
+    average_z = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
     stepHigh = false;
     
     // Fitness Monitor 1.0 initialisation
     // ...
-    xTaskCreate(ioTask, "ioTask", 512, NULL, 1, NULL);
-    xTaskCreate(acclTask, "acclTask", 512, NULL, 1, NULL);
-    xTaskCreate(displayTask, "displayTask", 512, NULL, 1, NULL);
+    xTaskCreate(TaskIO, "TaskIO", 512, NULL, 1, NULL);
+    xTaskCreate(TaskAccl, "TaskAccl", 512, NULL, 1, NULL);
+    xTaskCreate(TaskDisplay, "TaskDisplay", 512, NULL, 1, NULL);
 
     #ifdef SERIAL_PLOTTING_ENABLED
-    xTaskCreate(serialTask, "serialTask", 256, NULL, 1, NULL);
+    xTaskCreate(TaskSerial, "TaskSerial", 256, NULL, 1, NULL);
     #endif // SERIAL_PLOTTING_ENABLED
 
 

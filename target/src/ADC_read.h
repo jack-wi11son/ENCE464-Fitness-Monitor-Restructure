@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 
-void initADC (void);
-void pollADC(void);         // Called periodically at high frequency
-uint32_t readADC(void);     // Call to read the stored reading
+void InitADC (void);
+void PollADC(void);         // Called periodically at high frequency
+uint32_t ReadADC(void);     // Call to read the stored reading
 
 #endif //ADC_READ_H_

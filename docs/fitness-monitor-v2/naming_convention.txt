@@ -1,0 +1,5 @@
+Typedef _t, camelCase_t.
+file names, lowercase_with_underscores.
+typedef enum, CAPS_WITH_UNDERSCORES.
+variables, camelCase.
+Functions PascalCase.

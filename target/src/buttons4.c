@@ -35,10 +35,9 @@ static bool but_flag[NUM_BUTS];
 static bool but_normal[NUM_BUTS];   // Corresponds to the electrical state
 
 // *******************************************************
-// initButtons: Initialise the variables associated with the set of buttons
+// InitButtons: Initialise the variables associated with the set of buttons
 // defined by the constants in the buttons2.h header file.
-void
-initButtons (void)
+void InitButtons(void)
 {
 	int i;
 
@@ -83,7 +82,7 @@ initButtons (void)
 }
 
 // *******************************************************
-// updateButtons: Function designed to be called regularly. It polls all
+// UpdateButtons: Function designed to be called regularly. It polls all
 // buttons once and updates variables associated with the buttons if
 // necessary.  It is efficient enough to be part of an ISR, e.g. from
 // a SysTick interrupt.
@@ -91,8 +90,7 @@ initButtons (void)
 // A state change occurs only after NUM_BUT_POLLS consecutive polls have
 // read the pin in the opposite condition, before the state changes and
 // a flag is set.  Set NUM_BUT_POLLS according to the polling rate.
-void
-updateButtons (void)
+void UpdateButtons(void)
 {
 	bool but_value[NUM_BUTS];
 	int i;
@@ -111,7 +109,7 @@ updateButtons (void)
         	if (but_count[i] >= NUM_BUT_POLLS)
         	{
         		but_state[i] = but_value[i];
-        		but_flag[i] = true;	   // Reset by call to checkButton()
+        		but_flag[i] = true;	   // Reset by call to CheckButton()
         		but_count[i] = 0;
         	}
         }
@@ -121,11 +119,10 @@ updateButtons (void)
 }
 
 // *******************************************************
-// checkButton: Function returns the new button logical state if the button
+// CheckButton: Function returns the new button logical state if the button
 // logical state (PUSHED or RELEASED) has changed since the last call,
 // otherwise returns NO_CHANGE.
-uint8_t
-checkButton (uint8_t butName)
+uint8_t CheckButton(uint8_t butName)
 {
 	if (but_flag[butName])
 	{
@@ -139,6 +136,6 @@ checkButton (uint8_t butName)
 }
 
 // Function which returns current button state. Abstracts GPIO function calls for other modules
-bool isDown(uint8_t butName) {
+bool IsDownButton(uint8_t butName) {
     return but_state[butName];
 }

@@ -21,14 +21,14 @@
 // *******************************************************
 // Globals to module
 // *******************************************************
-static bool SW_state;	// Corresponds to the electrical state
-static uint8_t SW_count;
-static bool SW_flag;
+static bool swState;	// Corresponds to the electrical state
+static uint8_t swCount;
+static bool swFlag;
 //static bool SW_normal;   // Corresponds to the electrical state
 
 // *******************************************************
-// initSwitch: Initialise the variables associated with SW1
-void initSwitch (void)
+// InitSwitch: Initialise the variables associated with SW1
+void InitSwitch (void)
 {
 	// UP button (active HIGH)
     SysCtlPeripheralEnable (SW1_PERIPH);
@@ -36,38 +36,38 @@ void initSwitch (void)
     GPIOPadConfigSet (SW1_PORT_BASE, SW1_PIN, GPIO_STRENGTH_2MA, GPIO_PIN_TYPE_STD_WPD);
 //    SW_normal = SW1_NORMAL;
 
-    SW_state = SW1_NORMAL;
-    SW_count = 0;
-    SW_flag = false;
+    swState = SW1_NORMAL;
+    swCount = 0;
+    swFlag = false;
 }
 
 
 // *******************************************************
-// updateSwitch: Function designed to be called regularly. It polls the switch and changes its state with debouncing
+// UpdateSwitch: Function designed to be called regularly. It polls the switch and changes its state with debouncing
 // Debounce algorithm: A state machine is associated with each button.
 // A state change occurs only after NUM_SW_POLLS consecutive polls have
 // read the pin in the opposite condition, before the state changes and
 // a flag is set.  Set NUM_SW_POLLS according to the polling rate.
-void updateSwitch (void)
+void UpdateSwitch (void)
 {
-    bool SW_value;
+    bool swValue;
 
     // Read the pins; true means HIGH, false means LOW
-    SW_value = (GPIOPinRead (SW1_PORT_BASE, SW1_PIN) == SW1_PIN);
+    swValue = (GPIOPinRead (SW1_PORT_BASE, SW1_PIN) == SW1_PIN);
 
 
-    if (SW_value != SW_state)
+    if (swValue != swState)
     {
-        SW_count++;
-        if (SW_count >= NUM_SW_POLLS)
+        swCount++;
+        if (swCount >= NUM_SW_POLLS)
         {
-            SW_state = SW_value;
-            SW_flag = true;    // Reset by call to checkButton()
-            SW_count = 0;
+            swState = swValue;
+            swFlag = true;    // Reset by call to CheckButton()
+            swCount = 0;
         }
     }
     else
-        SW_count = 0;
+        swCount = 0;
 
 }
 
@@ -75,6 +75,6 @@ void updateSwitch (void)
 
 
 //A function that returns the switch state in order to abstract GPIO functions in other modules
-bool isSwitchUp(void) {
-    return SW_state;
+bool IsUpSwitch(void) {
+    return swState;
 }

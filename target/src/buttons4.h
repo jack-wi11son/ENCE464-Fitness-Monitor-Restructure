@@ -50,28 +50,28 @@ enum butStates {RELEASED = 0, PUSHED, NO_CHANGE};
 // a flag is set.  Set NUM_BUT_POLLS according to the polling rate.
 
 // *******************************************************
-// initButtons: Initialise the variables associated with the set of buttons
+// InitButtons: Initialise the variables associated with the set of buttons
 // defined by the constants above.
 void
-initButtons (void);
+InitButtons (void);
 
 // *******************************************************
-// updateButtons: Function designed to be called regularly. It polls all
+// UpdateButtons: Function designed to be called regularly. It polls all
 // buttons once and updates variables associated with the buttons if
 // necessary.  It is efficient enough to be part of an ISR, e.g. from
 // a SysTick interrupt.
 void
-updateButtons (void);
+UpdateButtons (void);
 
 // *******************************************************
-// checkButton: Function returns the new button state if the button state
+// CheckButton: Function returns the new button state if the button state
 // (PUSHED or RELEASED) has changed since the last call, otherwise returns
 // NO_CHANGE.  The argument butName should be one of constants in the
 // enumeration butStates, excluding 'NUM_BUTS'. Safe under interrupt.
 uint8_t
-checkButton (uint8_t butName);
+CheckButton (uint8_t butName);
 
 // Function which returns current button state. Abstracts GPIO function calls for other modules
-bool isDown(uint8_t butName);
+bool IsDownButton(uint8_t butName);
 
 #endif /*BUTTONS_H_*/

@@ -16,7 +16,7 @@
 
 typedef struct stackStruct stack_t;
 
-stack_t* stack_create(uint8_t size_limit);
+stack_t* stack_create(uint8_t sizeLimit);
 
 uint8_t stack_get_size(stack_t* stack);
 

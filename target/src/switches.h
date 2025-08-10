@@ -32,20 +32,20 @@ enum SWStates {SW_UP = 0, SW_DOWN, SW_NO_CHANGE};
 // a flag is set.  Set NUM_SW_POLLS according to the polling rate.
 
 // *******************************************************
-// initSwitch: Initialise the variables associated with the switch
+// InitSwitch: Initialise the variables associated with the switch
 // defined by the constants above.
-void initSwitch (void);
+void InitSwitch (void);
 
 
 // *******************************************************
-// updateSwitch: Function designed to be called regularly. It polls the switch
+// UpdateSwitch: Function designed to be called regularly. It polls the switch
 // and updates variables associated with the switch if
 // necessary.
- void updateSwitch (void);
+ void UpdateSwitch (void);
 
 
 // *******************************************************
 // Function that returns the state of the switch. Used to abstract GPIO function calls in other modules
-bool isSwitchUp(void);
+bool IsUpSwitch(void);
 
 #endif /*SWITCHES_H_*/

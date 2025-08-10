@@ -11,14 +11,14 @@
 // Static variables
 static uint32_t adcValue; // Variable to hold the ADC value
 
-static adc_complete_callback_t registered_callback = NULL;
+static adcCompleteCallback_t registeredCallback = NULL;
 
 //*****************************************************************************
 //
 // The handler for the ADC conversion complete interrupt.
 //
 //*****************************************************************************
-void ADCIntHandler(void)
+void IntHandlerADC(void)
 {
 	// Get the single sample from ADC0.  ADC_BASE is defined in
 	// inc/hw_memmap.h
@@ -26,22 +26,22 @@ void ADCIntHandler(void)
 	//
 	// Clean up, clearing the interrupt
 	ADCIntClear(ADC0_BASE, 3);
-    if (registered_callback) {
-        registered_callback(adcValue);
+    if (registeredCallback) {
+        registeredCallback(adcValue);
     }
 }
 
-void adc_hal_register(adc_complete_callback_t callback) {
-    registered_callback = callback;
+void RegisterHalADC(adcCompleteCallback_t callback) {
+    registeredCallback = callback;
     // Register the ISR with TivaWare as usual
-    ADCIntRegister(ADC0_BASE, 3, ADCIntHandler);
+    ADCIntRegister(ADC0_BASE, 3, IntHandlerADC);
     
     // Enable interrupts for ADC0 sequence 3 (clears any outstanding interrupts)
     ADCIntEnable(ADC0_BASE, 3);
 }
 
 
-void adc_hal_init(void)
+void InitHalADC(void)
 {
     // The ADC0 peripheral must be enabled for configuration and use.
     SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC0);
@@ -74,7 +74,7 @@ void adc_hal_init(void)
 
 }
 
-void adc_hal_start_conversion(void)
+void StartConversionHalADC(void)
 {
     // Trigger the ADC conversion for a single sample
     ADCProcessorTrigger(ADC0_BASE, 3);

@@ -7,7 +7,7 @@ static average_t* avg;
 void setUp(void)
 {
     // Initialize any necessary resources for the average tests
-    avg = average_create(DEFAULT_AVERAGE_BUFFER_SIZE);
+    avg = CreateAverage(DEFAULT_AVERAGE_BUFFER_SIZE);
 }
 
 void tearDown(void)
@@ -18,7 +18,7 @@ void tearDown(void)
 void test_average_with_zero_size(void)
 {
     // Act 
-    int16_t running_avg = average_running_avg(avg);
+    int16_t running_avg = AvgRunningAverage(avg);
     // Assert
     TEST_ASSERT_EQUAL_INT16(0, running_avg);
 }
@@ -26,9 +26,9 @@ void test_average_with_zero_size(void)
 void test_average_with_one_size(void)
 {
     // Arrange
-    average_add_value(avg, 5);
+    AddValueAverage(avg, 5);
     // Act 
-    int16_t running_avg = average_running_avg(avg);
+    int16_t running_avg = AvgRunningAverage(avg);
     // Assert
     TEST_ASSERT_EQUAL_INT16(5, running_avg);
 }
@@ -36,11 +36,11 @@ void test_average_with_one_size(void)
 void test_average_with_three_size(void)
 {
     // Arrange
-    average_add_value(avg, 5);
-    average_add_value(avg, 10);
-    average_add_value(avg, 15);
+    AddValueAverage(avg, 5);
+    AddValueAverage(avg, 10);
+    AddValueAverage(avg, 15);
     // Act 
-    int16_t running_avg = average_running_avg(avg);
+    int16_t running_avg = AvgRunningAverage(avg);
     // Assert
     TEST_ASSERT_EQUAL_INT16(10, running_avg);
 }
@@ -48,13 +48,13 @@ void test_average_with_three_size(void)
 void test_average_with_four_size(void)
 {
     // Arrange
-    average_add_value(avg, 5);
-    average_add_value(avg, 10);
-    average_add_value(avg, 15);
-    average_add_value(avg, 20);
+    AddValueAverage(avg, 5);
+    AddValueAverage(avg, 10);
+    AddValueAverage(avg, 15);
+    AddValueAverage(avg, 20);
     // The buffer is full, so the oldest value (5) will be overwritten
     // Act 
-    int16_t running_avg = average_running_avg(avg);
+    int16_t running_avg = AvgRunningAverage(avg);
     // Assert
     TEST_ASSERT_EQUAL_INT16(15, running_avg);
 }
@@ -62,16 +62,16 @@ void test_average_with_four_size(void)
 void test_average_with_seven_size(void)
 {
     // Arrange
-    average_add_value(avg, 5);
-    average_add_value(avg, 10);
-    average_add_value(avg, 15);
-    average_add_value(avg, 20);
-    average_add_value(avg, 25);
-    average_add_value(avg, 30); 
-    average_add_value(avg, 35);
+    AddValueAverage(avg, 5);
+    AddValueAverage(avg, 10);
+    AddValueAverage(avg, 15);
+    AddValueAverage(avg, 20);
+    AddValueAverage(avg, 25);
+    AddValueAverage(avg, 30); 
+    AddValueAverage(avg, 35);
     // The buffer is full, so the oldest value (5) will be overwritten
     // Act 
-    int16_t running_avg = average_running_avg(avg);
+    int16_t running_avg = AvgRunningAverage(avg);
     // Assert
     TEST_ASSERT_EQUAL_INT16(30, running_avg);
 }
@@ -79,27 +79,27 @@ void test_average_with_seven_size(void)
 void test_average_with_multiple_buffers(void)
 {
     // Arrange
-    average_t* avg2 = average_create(DEFAULT_AVERAGE_BUFFER_SIZE);
-    average_add_value(avg, 5);
-    average_add_value(avg, 10);
-    average_add_value(avg, 15);
-    average_add_value(avg2, 100);
-    average_add_value(avg2, 200);
-    average_add_value(avg2, 300);
+    average_t* avg2 = CreateAverage(DEFAULT_AVERAGE_BUFFER_SIZE);
+    AddValueAverage(avg, 5);
+    AddValueAverage(avg, 10);
+    AddValueAverage(avg, 15);
+    AddValueAverage(avg2, 100);
+    AddValueAverage(avg2, 200);
+    AddValueAverage(avg2, 300);
 
     // The buffer is full, so the oldest value (5) will be overwritten
     // Act 
-    int16_t running_avg = average_running_avg(avg);
-    int16_t running_avg2 = average_running_avg(avg2);
+    int16_t running_avg = AvgRunningAverage(avg);
+    int16_t running_avg2 = AvgRunningAverage(avg2);
     // Assert
     TEST_ASSERT_EQUAL_INT16(10, running_avg);
     TEST_ASSERT_EQUAL_INT16(200, running_avg2);
 }
 
-void test_average_free(void)
+void test_FreeAverage(void)
 {
     // Act
-    average_free(avg);
+    FreeAverage(avg);
     // Assert
     //TEST_ASSERT_NULL(avg);
 }
