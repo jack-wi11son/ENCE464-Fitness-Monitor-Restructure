@@ -144,27 +144,38 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
     while (true);
 }
 
-void PollADCAndUpdateGoal(void)
+void PollAcclAndUpdateSteps(void)
 {
     vector3_t acc = GetAccl();
-        AddValueAverage(average_x, acc.x);
-        AddValueAverage(average_y, acc.y);
-        AddValueAverage(average_z, acc.z);
-        x = AvgRunningAverage(average_x);
-        y = AvgRunningAverage(average_y);
-        z = AvgRunningAverage(average_z);
+    AddValueAverage(average_x, acc.x);
+    AddValueAverage(average_y, acc.y);
+    AddValueAverage(average_z, acc.z);
+    x = AvgRunningAverage(average_x);
+    y = AvgRunningAverage(average_y);
+    z = AvgRunningAverage(average_z);
 
-        uint16_t combined = sqrt(x*x + y*y + z*z);
+    uint16_t combined = sqrt(x*x + y*y + z*z);
 
-        if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
-            stepHigh = true;
-            deviceState->stepsTaken++;
-            if (deviceState->stepsTaken == deviceState->currentGoal && deviceState->flashTicksLeft == 0) {
-                FlashMessage("Goal reached!");
-            }
-        } else if (combined <= STEP_THRESHOLD_LOW) {
-            stepHigh = false;
+    if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
+        stepHigh = true;
+        deviceState->stepsTaken++;
+        if (deviceState->stepsTaken == deviceState->currentGoal && deviceState->flashTicksLeft == 0) {
+            FlashMessage("Goal reached!");
         }
+    } else if (combined <= STEP_THRESHOLD_LOW) {
+        stepHigh = false;
+    }
+}
+
+void PollAdcAndUpdateGoal(void)
+{
+    PollADC();
+    
+    deviceState->newGoal = ReadADC() * POT_SCALE_COEFF;
+    deviceState->newGoal = (deviceState->newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
+    if (deviceState->newGoal == 0) {
+        deviceState->newGoal = STEP_GOAL_ROUNDING;
+    }
 }
 
 
@@ -177,14 +188,7 @@ void TaskIO(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
         UpdateStateButton(deviceState);
-        PollADC();
-        
-
-        deviceState->newGoal = ReadADC() * POT_SCALE_COEFF;
-        deviceState->newGoal = (deviceState->newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
-        if (deviceState->newGoal == 0) {
-            deviceState->newGoal = STEP_GOAL_ROUNDING;
-        }
+        PollAdcAndUpdateGoal();
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_IO_HZ));
     }
 }
@@ -193,7 +197,7 @@ void TaskIO(void* args) {
 void TaskAccl(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        PollADCAndUpdateGoal();
+        PollAcclAndUpdateSteps();
 
         if (deviceState->stepsTaken == 0) {
             deviceState->workoutStartTick = xTaskGetTickCount();
