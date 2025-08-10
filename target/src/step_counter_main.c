@@ -67,6 +67,9 @@
 #define TARGET_DISTANCE_DEFAULT 1000
 
 #define POT_SCALE_COEFF 20000/4095 // in steps, adjusting to account for the potentiometer's maximum possible reading
+#define MS_PER_SECOND 1000
+#define TASK_STACK_SIZE_DEFAULT 512
+#define TASK_STACK_SIZE_SERIAL 256
 
 /*******************************************
  *      Local prototypes
@@ -155,7 +158,7 @@ void TaskIO(void* args) {
         if (deviceState.newGoal == 0) {
             deviceState.newGoal = STEP_GOAL_ROUNDING;
         }
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_IO_HZ));
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_IO_HZ));
     }
 }
 
@@ -186,7 +189,7 @@ void TaskAccl(void* args) {
         if (deviceState.stepsTaken == 0) {
             deviceState.workoutStartTick = xTaskGetTickCount();
         }
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_ACCL_HZ));
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_ACCL_HZ));
     }
 }
 
@@ -199,7 +202,7 @@ void TaskDisplay(void* args) {
         }
         uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState.workoutStartTick) / RATE_SYSTICK_HZ;
         UpdateDisplay(deviceState, secondsElapsed);
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_DISPLAY_UPDATE_HZ));
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
     }
 }
 
@@ -209,7 +212,7 @@ void TaskSerial(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
         PlotSerial(deviceState.stepsTaken, x, y, z);
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000 / RATE_SERIAL_PLOT_HZ));
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_SERIAL_PLOT_HZ));
     }
 }
 #endif
@@ -257,12 +260,12 @@ int main(void)
     
     // Fitness Monitor 1.0 initialisation
     // ...
-    xTaskCreate(TaskIO, "TaskIO", 512, NULL, 1, NULL);
-    xTaskCreate(TaskAccl, "TaskAccl", 512, NULL, 1, NULL);
-    xTaskCreate(TaskDisplay, "TaskDisplay", 512, NULL, 1, NULL);
+    xTaskCreate(TaskIO, "TaskIO", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+    xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+    xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
 
     #ifdef SERIAL_PLOTTING_ENABLED
-    xTaskCreate(TaskSerial, "TaskSerial", 256, NULL, 1, NULL);
+    xTaskCreate(TaskSerial, "TaskSerial", TASK_STACK_SIZE_SERIAL, NULL, 1, NULL);
     #endif // SERIAL_PLOTTING_ENABLED
 
 

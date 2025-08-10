@@ -21,11 +21,15 @@
 #include "driverlib/i2c.h"
 #include "inc/hw_memmap.h"
 
+/*********************************************************
+ * I2C Constants
+ ********************************************************/
+#define MS_PER_SECOND 1000
 
 void DelayMsI2C(void)
 {
-    int16_t i=0;
-    for (i=0;i<1000;i++)
+    int16_t i = 0;
+    for (i = 0;i < MS_PER_SECOND; i++)
         ;
 }
 
@@ -51,8 +55,8 @@ void DelayMsI2C(void)
 */
 char GenTransmitI2C(char * pbData, int32_t cSize, bool fRW, char bAddr) {
 
-    int32_t         i;
-    char *      pbTemp;
+    int32_t i;
+    char *pbTemp;
 
     pbTemp = pbData;
 

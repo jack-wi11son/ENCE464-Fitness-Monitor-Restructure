@@ -35,6 +35,7 @@
 // Constants and static vars
 //********************************************************
 // static vector3_t acceleration;
+#define ACCL_TO_READ_BYTES 6
 
 /*******************************************
  *      Local prototypes
@@ -138,10 +139,9 @@ vector3_t GetDataAccl(void)
 {
     char    fromAccl[] = {0, 0, 0, 0, 0, 0, 0}; // starting address, placeholders for data to be read.
     vector3_t acceleration;
-    uint8_t bytesToRead = 6;
 
     fromAccl[0] = ACCL_DATA_X0;
-    GenTransmitI2C(fromAccl, bytesToRead, READ, ACCL_ADDR);
+    GenTransmitI2C(fromAccl, ACCL_TO_READ_BYTES, READ, ACCL_ADDR);
 
     acceleration.x = (fromAccl[2] << 8) | fromAccl[1]; // Return 16-bit acceleration readings.
     acceleration.y = (fromAccl[4] << 8) | fromAccl[3];
