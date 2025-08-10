@@ -56,11 +56,11 @@ void average_add_value(average_t* data, int16_t value)
     }
 }
 
-void average_free(average_t** data)
+void average_free(average_t* data)
 {
-    if (data && *data) {
-        free((*data)->values);
-        free(*data);
-        *data = NULL; // Set to NULL to avoid dangling pointer
+    if (data != NULL) {
+        free((data)->values);
+        free(data);
+        data = NULL; // Set to NULL to avoid dangling pointer
     }
 }
