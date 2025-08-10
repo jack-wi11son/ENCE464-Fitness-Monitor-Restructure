@@ -61,14 +61,13 @@
 #endif // SERIAL_PLOTTING_ENABLED
 
 
-#define STEP_GOAL_ROUNDING 100
+
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
 #define DEFAULT_AVERAGE_ACCELEROMETER_SIZE 20
 
 #define TARGET_DISTANCE_DEFAULT 1000
 
-#define POT_SCALE_COEFF 20000/4095 // in steps, adjusting to account for the potentiometer's maximum possible reading
 #define MS_PER_SECOND 1000
 #define TASK_STACK_SIZE_DEFAULT 512
 #define TASK_STACK_SIZE_SERIAL 256
@@ -164,17 +163,6 @@ void PollAcclAndUpdateSteps(void)
         }
     } else if (combined <= STEP_THRESHOLD_LOW) {
         stepHigh = false;
-    }
-}
-
-void PollAdcAndUpdateGoal(void)
-{
-    PollADC();
-    
-    deviceState->newGoal = ReadADC() * POT_SCALE_COEFF;
-    deviceState->newGoal = (deviceState->newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
-    if (deviceState->newGoal == 0) {
-        deviceState->newGoal = STEP_GOAL_ROUNDING;
     }
 }
 
