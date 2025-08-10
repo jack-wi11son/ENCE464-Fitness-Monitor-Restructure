@@ -1,6 +1,6 @@
 //*****************************************************************************
 //
-// adc_read.c - interrupt-driven ADC interface that samples with AIN0
+// new_goal_reader.c - interrupt-driven ADC interface that creates a new  step goal
 //
 // Adapted from ADCdemo1.c by P.J. Bones (UCECE)
 //
@@ -31,10 +31,9 @@ static average_t* potentiometerBuffer;
 static int16_t averagePotValue;
 static deviceStateInfo_t *deviceState;
 
+
 //*****************************************************************************
-//
-// The interrupt handler for the for SysTick interrupt.
-//
+// PollADC - Starts the ADC conversion for the potentiometer
 //*****************************************************************************
 void PollADC(void)
 {
@@ -43,32 +42,29 @@ void PollADC(void)
     // g_ulSampCnt++;
 }
 
+
+//*****************************************************************************
+// CallbackADC - Callback function to handle ADC conversion completion
+//*****************************************************************************
 void CallbackADC(uint32_t value) {
-    adcValue = value; // Store for later use
+    adcValue = value; // Store as a global variable
 }
 
+
 //*****************************************************************************
-// Initialisation functions for the ADC
+// ReadADC - Reads the ADC value from the potentiometer and processes it
 //*****************************************************************************
-
-void InitADC (void)
-{
-    InitHalADC();
-    RegisterHalADC(CallbackADC);
-    deviceState = GetDeviceState();
-
-    // Create the average buffer for the potentiometer
-    potentiometerBuffer = CreateAverage(POTENTIOMETER_AVERAGE_BUF_SIZE);
-
-}
-
 uint32_t ReadADC() {
     AddValueAverage(potentiometerBuffer, adcValue);
     averagePotValue = AvgRunningAverage(potentiometerBuffer);
     return averagePotValue;
 }
 
-void PollAdcAndUpdateGoal(void)
+
+//*****************************************************************************
+// UpdateGoal - Reads the potentiometer value and updates the new goal in device state
+//*****************************************************************************
+void UpdateGoal(void)
 {
 
     PollADC();
@@ -78,4 +74,19 @@ void PollAdcAndUpdateGoal(void)
     if (deviceState->newGoal == 0) {
         deviceState->newGoal = STEP_GOAL_ROUNDING;
     }
+}
+
+
+//*****************************************************************************
+// Initialisation functions for the Goal reader
+//*****************************************************************************
+void InitGoal (void)
+{
+    InitHalADC();
+    RegisterHalADC(CallbackADC);
+    deviceState = GetDeviceState();
+
+    // Create the average buffer for the potentiometer
+    potentiometerBuffer = CreateAverage(POTENTIOMETER_AVERAGE_BUF_SIZE);
+
 }

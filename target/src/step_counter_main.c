@@ -30,7 +30,7 @@
 #include "utils/ustdlib.h"
 #include "acc.h"
 #include "math.h"
-#include "adc_read.h"
+#include "new_goal_reader.h"
 #include "average.h"
 #include "FreeRTOS.h"
 #include "task.h"
@@ -176,7 +176,7 @@ void TaskIO(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
         UpdateStateButton(deviceState);
-        PollAdcAndUpdateGoal();
+        UpdateGoal();
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_IO_HZ));
     }
 }
@@ -247,7 +247,7 @@ int main(void)
     InitDisplay();
     InitButton();
     InitAccl();
-    InitADC();
+    InitGoal();
     
     #ifdef SERIAL_PLOTTING_ENABLED
     InitSerial ();
