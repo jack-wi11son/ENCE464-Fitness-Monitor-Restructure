@@ -30,6 +30,9 @@
 #include "serial_sender.h"
 #include "display_manager.h"
 
+#include "device_state.h"
+#include "step_counter_main.h"
+
 
 //********************************************************
 // Constants and static vars

@@ -22,6 +22,8 @@
 #include "button_manager.h"
 #include "switches.h"
 
+#include "step_counter_main.h"
+
 
 //********************************************************
 // Constants and static vars
