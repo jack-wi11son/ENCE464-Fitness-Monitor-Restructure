@@ -17,8 +17,8 @@ typedef struct{
     int16_t z;
 } vector3_t;
 
-void acclInit(void);        // set up library
-vector3_t acclGet(void);   // Return acceleration vector
+void InitAccl(void);        // set up library
+vector3_t GetAccl(void);   // Return acceleration vector
 
 
 #endif /* ACCL_MANAGER_H_ */

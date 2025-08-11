@@ -1,5 +1,5 @@
 #include "unity.h"
-#include "ADC_read.h"
+#include "adc_read.h"
 
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
@@ -60,11 +60,11 @@ void tearDown(void)
     
 }
 
-/* Test cases - initADC */
+/* Test cases - InitADC */
 void test_adc_init_enables_adc(void)
 {
     // Act
-    initADC();
+    InitADC();
 
     // Assert
     TEST_ASSERT_EQUAL(1, SysCtlPeripheralEnable_fake.call_count);
@@ -74,7 +74,7 @@ void test_adc_init_enables_adc(void)
 void test_adc_init_initialises_adc_sequence(void)
 {
     // Act
-    initADC();
+    InitADC();
 
     // Assert
     TEST_ASSERT_EQUAL(1, ADCSequenceConfigure_fake.call_count);
@@ -87,7 +87,7 @@ void test_adc_init_initialises_adc_sequence(void)
 void test_adc_init_initialises_adc_sequence_step(void)
 {
     // Act
-    initADC();
+    InitADC();
 
     // Assert
     TEST_ASSERT_EQUAL(1, ADCSequenceStepConfigure_fake.call_count);
@@ -100,7 +100,7 @@ void test_adc_init_initialises_adc_sequence_step(void)
 void test_adc_init_enables_adc_sequence(void)
 {
     // Act
-    initADC();
+    InitADC();
 
     // Assert
     TEST_ASSERT_EQUAL(1, ADCSequenceEnable_fake.call_count);
@@ -111,7 +111,7 @@ void test_adc_init_enables_adc_sequence(void)
 void test_adc_init_registers_adc_interrupt(void)
 {
     // Act
-    initADC();
+    InitADC();
     void (*handler_ptr)(void) = ADCIntRegister_fake.arg2_val;
 
     // Assert
@@ -124,7 +124,7 @@ void test_adc_init_registers_adc_interrupt(void)
 void test_adc_init_enables_adc_before_other_adc_operations(void)
 {
     // Act
-    initADC();
+    InitADC();
 
     // Assert
     assert_f1_called_before_f2((void*)SysCtlPeripheralEnable, (void*)ADCSequenceConfigure);
@@ -137,7 +137,7 @@ void test_adc_init_enables_adc_before_other_adc_operations(void)
 void test_adc_init_enables_adc_interrupt(void)
 {
     // Act
-    initADC();
+    InitADC();
     
     // Assert
     TEST_ASSERT_EQUAL(1, ADCIntEnable_fake.call_count);
@@ -148,31 +148,31 @@ void test_adc_init_enables_adc_interrupt(void)
 void test_adc_init_initialises_average(void)
 {   
     // Act
-    initADC();
+    InitADC();
 
     // Assert
     // TODO: assert that the average initialisation function is called once
-    TEST_ASSERT_EQUAL(1, average_create_fake.call_count);
+    TEST_ASSERT_EQUAL(1, CreateAverage_fake.call_count);
     // TODO: assert that the first argument passed is the correct buffer size
-    TEST_ASSERT_EQUAL(10, average_create_fake.arg0_val);
+    TEST_ASSERT_EQUAL(10, CreateAverage_fake.arg0_val);
 }
 
-/* Test cases - pollADC */
+/* Test cases - PollADC */
 void test_adc_poll_triggers_adc(void)
 {
     // Act
-    initADC();
-    pollADC();
+    InitADC();
+    PollADC();
     // Assert
     TEST_ASSERT_EQUAL(1, ADCProcessorTrigger_fake.call_count);
     TEST_ASSERT_EQUAL(ADC0_BASE, ADCProcessorTrigger_fake.arg0_val);
 }
 
-/* Test cases - ADCIntHandler */
+/* Test cases - IntHandlerADC */
 void test_adc_int_handler_clears_adc_interrupt(void)
 {
     // Arrange
-    initADC();
+    InitADC();
     void (*handler_ptr)(void) = ADCIntRegister_fake.arg2_val;
 
     // Act
@@ -185,7 +185,7 @@ void test_adc_int_handler_clears_adc_interrupt(void)
 void test_adc_int_handler_reads_correct_adc_channel_and_seq(void)
 {
     // Arrange
-    initADC();
+    InitADC();
     void (*handler_ptr)(void) = ADCIntRegister_fake.arg2_val;
 
     // Act
@@ -199,7 +199,7 @@ void test_adc_int_handler_reads_correct_adc_channel_and_seq(void)
 void test_adc_int_handler_writes_correct_value(void)
 {
     // Arrange
-    initADC();
+    InitADC();
     void (*handler_ptr)(void) = ADCIntRegister_fake.arg2_val;
     ADCSequenceDataGet_fake.custom_fake = ADCSequenceDataGet_fake_adc_value;
 
@@ -210,20 +210,20 @@ void test_adc_int_handler_writes_correct_value(void)
     TEST_ASSERT_EQUAL_HEX32(FAKE_ADC_VALUE, *ADCSequenceDataGet_fake.arg2_val);
 }
 
-/* Test cases - readADC */
-void test_adc_readADC_with_hal_callback(void)
+/* Test cases - ReadADC */
+void test_adc_ReadADC_with_hal_callback(void)
 {
     // Arrange
-    initADC();
+    InitADC();
     void (*handler_ptr)(void) = ADCIntRegister_fake.arg2_val;
     ADCSequenceDataGet_fake.custom_fake = ADCSequenceDataGet_fake_adc_value;
 
     // Simulate the HAL calling the registered callback with a fake ADC value
     handler_ptr();
-    readADC();
+    ReadADC();
 
     // Act
-    uint32_t value = average_add_value_fake.arg1_val;
+    uint32_t value = AddValueAverage_fake.arg1_val;
 
     // Assert
     TEST_ASSERT_EQUAL_HEX16(FAKE_ADC_VALUE, value);
@@ -233,35 +233,35 @@ void test_adc_uses_correct_average_object(void)
 {
     // Arrange
     average_t* test_buffer; // Create a pointer to the average buffer
-    average_create_fake.return_val = test_buffer;
-    initADC();
-    TEST_ASSERT_EQUAL(1, average_create_fake.call_count);
+    CreateAverage_fake.return_val = test_buffer;
+    InitADC();
+    TEST_ASSERT_EQUAL(1, CreateAverage_fake.call_count);
     
-    reset_fff(); // Reset call history so we only see calls from readADC
-    TEST_ASSERT_EQUAL(0, average_create_fake.call_count);
+    reset_fff(); // Reset call history so we only see calls from ReadADC
+    TEST_ASSERT_EQUAL(0, CreateAverage_fake.call_count);
     // Act
-    readADC();
+    ReadADC();
 
     printf("expected_buffer:           %p\n", (void*)test_buffer);
-    printf("average_add_value_fake:    %p\n", (void*)average_add_value_fake.arg0_val);
-    printf("average_running_avg_fake:  %p\n", (void*)average_running_avg_fake.arg0_val);
+    printf("AddValueAverage_fake:    %p\n", (void*)AddValueAverage_fake.arg0_val);
+    printf("AvgRunningAverage_fake:  %p\n", (void*)AvgRunningAverage_fake.arg0_val);
 
     // Assert
-    // Check that average_add_value and average_running_avg were called with the correct buffer pointer
-    TEST_ASSERT_EQUAL_PTR(test_buffer, average_add_value_fake.arg0_val);
-    TEST_ASSERT_EQUAL_PTR(test_buffer, average_running_avg_fake.arg0_val);
+    // Check that AddValueAverage and AvgRunningAverage were called with the correct buffer pointer
+    TEST_ASSERT_EQUAL_PTR(test_buffer, AddValueAverage_fake.arg0_val);
+    TEST_ASSERT_EQUAL_PTR(test_buffer, AvgRunningAverage_fake.arg0_val);
 
 }
 
-void test_adc_readADC_returns_value_from_average_module(void)
+void test_adc_ReadADC_returns_value_from_average_module(void)
 {
     // Arrange
-    initADC();
+    InitADC();
     int16_t fake_average = 0x1234;
-    average_running_avg_fake.return_val = fake_average;
+    AvgRunningAverage_fake.return_val = fake_average;
 
     // Act
-    uint32_t value = readADC();
+    uint32_t value = ReadADC();
 
     // Assert
     TEST_ASSERT_EQUAL_HEX32(fake_average, value);

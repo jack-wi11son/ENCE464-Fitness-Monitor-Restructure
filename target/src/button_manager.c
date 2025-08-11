@@ -35,28 +35,28 @@ static bool allowLongPress = true;
 //********************************************************
 // Init buttons and switch I/O handlers
 //********************************************************
-void btnInit(void)
+void InitButton(void)
 {
-    initButtons();
-    initSwitch();
+    InitButtons();
+    InitSwitch();
 }
 
 
 //********************************************************
 // Run at a fixed rate, modifies the device's state depending on button presses
 //********************************************************
-void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
+void UpdateStateButton(deviceStateInfo_t* deviceStateInfo)
 {
-    updateButtons();
-    updateSwitch();
+    UpdateButtons();
+    UpdateSwitch();
 
     displayMode_t currentDisplayMode = deviceStateInfo ->displayMode;
 
     // Changing screens
-    if (checkButton(LEFT) == PUSHED) {
+    if (CheckButton(LEFT) == PUSHED) {
         deviceStateInfo -> displayMode = (deviceStateInfo -> displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
 
-    } else if (checkButton(RIGHT) == PUSHED) {
+    } else if (CheckButton(RIGHT) == PUSHED) {
         // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
         if (deviceStateInfo -> displayMode > 0) {
             deviceStateInfo -> displayMode--;
@@ -66,7 +66,7 @@ void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
     }
 
     // Enable/Disable test mode
-    if (isSwitchUp()) {
+    if (IsUpSwitch()) {
         deviceStateInfo -> debugMode = true;
     } else {
         deviceStateInfo -> debugMode = false;
@@ -76,11 +76,11 @@ void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
     // Usage of UP and DOWN buttons
     if (deviceStateInfo -> debugMode) {
         // TEST MODE OPERATION
-        if (checkButton(UP) == PUSHED) {
+        if (CheckButton(UP) == PUSHED) {
             deviceStateInfo -> stepsTaken = deviceStateInfo -> stepsTaken + DEBUG_STEP_INCREMENT;
         }
 
-        if (checkButton(DOWN) == PUSHED) {
+        if (CheckButton(DOWN) == PUSHED) {
             if (deviceStateInfo -> stepsTaken >= DEBUG_STEP_DECREMENT) {
                 deviceStateInfo -> stepsTaken = deviceStateInfo -> stepsTaken - DEBUG_STEP_DECREMENT;
             } else {
@@ -93,7 +93,7 @@ void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
         // NORMAL OPERATION
 
         // Changing units
-        if (checkButton(UP) == PUSHED) {
+        if (CheckButton(UP) == PUSHED) {
             if (deviceStateInfo -> displayUnits == UNITS_SI) {
                 deviceStateInfo -> displayUnits = UNITS_ALTERNATE;
             } else {
@@ -102,14 +102,14 @@ void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
         }
 
         // Resetting steps and updating goal with long and short presses
-        if ((isDown(DOWN) == true) && (currentDisplayMode != DISPLAY_SET_GOAL) && (allowLongPress)) {
+        if ((IsDownButton(DOWN) == true) && (currentDisplayMode != DISPLAY_SET_GOAL) && (allowLongPress)) {
             longPressCount++;
             if (longPressCount >= LONG_PRESS_CYCLES) {
                 deviceStateInfo -> stepsTaken = 0;
-                flashMessage("Reset!");
+                FlashMessage("Reset!");
             }
         } else {
-            if ((currentDisplayMode == DISPLAY_SET_GOAL) && checkButton(DOWN) == PUSHED) {
+            if ((currentDisplayMode == DISPLAY_SET_GOAL) && CheckButton(DOWN) == PUSHED) {
                 deviceStateInfo -> currentGoal = deviceStateInfo -> newGoal;
                 deviceStateInfo -> displayMode = DISPLAY_STEPS;
 
@@ -118,7 +118,7 @@ void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
             longPressCount = 0;
         }
 
-        if (checkButton(DOWN) == RELEASED) {
+        if (CheckButton(DOWN) == RELEASED) {
             allowLongPress = true;
         }
 

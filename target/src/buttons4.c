@@ -29,16 +29,15 @@
 // *******************************************************
 // Globals to module
 // *******************************************************
-static bool but_state[NUM_BUTS];	// Corresponds to the electrical state
-static uint8_t but_count[NUM_BUTS];
-static bool but_flag[NUM_BUTS];
-static bool but_normal[NUM_BUTS];   // Corresponds to the electrical state
+static bool stateButton[NUM_BUTS];	// Corresponds to the electrical state
+static uint8_t countButton[NUM_BUTS];
+static bool flagButton[NUM_BUTS];
+static bool normalButton[NUM_BUTS];   // Corresponds to the electrical state
 
 // *******************************************************
-// initButtons: Initialise the variables associated with the set of buttons
+// InitButtons: Initialise the variables associated with the set of buttons
 // defined by the constants in the buttons2.h header file.
-void
-initButtons (void)
+void InitButtons(void)
 {
 	int i;
 
@@ -47,19 +46,19 @@ initButtons (void)
     GPIOPinTypeGPIOInput (UP_BUT_PORT_BASE, UP_BUT_PIN);
     GPIOPadConfigSet (UP_BUT_PORT_BASE, UP_BUT_PIN, GPIO_STRENGTH_2MA,
        GPIO_PIN_TYPE_STD_WPD);
-    but_normal[UP] = UP_BUT_NORMAL;
+    normalButton[UP] = UP_BUT_NORMAL;
 	// DOWN button (active HIGH)
     SysCtlPeripheralEnable (DOWN_BUT_PERIPH);
     GPIOPinTypeGPIOInput (DOWN_BUT_PORT_BASE, DOWN_BUT_PIN);
     GPIOPadConfigSet (DOWN_BUT_PORT_BASE, DOWN_BUT_PIN, GPIO_STRENGTH_2MA,
        GPIO_PIN_TYPE_STD_WPD);
-    but_normal[DOWN] = DOWN_BUT_NORMAL;
+    normalButton[DOWN] = DOWN_BUT_NORMAL;
     // LEFT button (active LOW)
     SysCtlPeripheralEnable (LEFT_BUT_PERIPH);
     GPIOPinTypeGPIOInput (LEFT_BUT_PORT_BASE, LEFT_BUT_PIN);
     GPIOPadConfigSet (LEFT_BUT_PORT_BASE, LEFT_BUT_PIN, GPIO_STRENGTH_2MA,
        GPIO_PIN_TYPE_STD_WPU);
-    but_normal[LEFT] = LEFT_BUT_NORMAL;
+    normalButton[LEFT] = LEFT_BUT_NORMAL;
     // RIGHT button (active LOW)
       // Note that PF0 is one of a handful of GPIO pins that need to be
       // "unlocked" before they can be reconfigured.  This also requires
@@ -72,18 +71,18 @@ initButtons (void)
     GPIOPinTypeGPIOInput (RIGHT_BUT_PORT_BASE, RIGHT_BUT_PIN);
     GPIOPadConfigSet (RIGHT_BUT_PORT_BASE, RIGHT_BUT_PIN, GPIO_STRENGTH_2MA,
        GPIO_PIN_TYPE_STD_WPU);
-    but_normal[RIGHT] = RIGHT_BUT_NORMAL;
+    normalButton[RIGHT] = RIGHT_BUT_NORMAL;
 
 	for (i = 0; i < NUM_BUTS; i++)
 	{
-		but_state[i] = but_normal[i];
-		but_count[i] = 0;
-		but_flag[i] = false;
+		stateButton[i] = normalButton[i];
+		countButton[i] = 0;
+		flagButton[i] = false;
 	}
 }
 
 // *******************************************************
-// updateButtons: Function designed to be called regularly. It polls all
+// UpdateButtons: Function designed to be called regularly. It polls all
 // buttons once and updates variables associated with the buttons if
 // necessary.  It is efficient enough to be part of an ISR, e.g. from
 // a SysTick interrupt.
@@ -91,46 +90,44 @@ initButtons (void)
 // A state change occurs only after NUM_BUT_POLLS consecutive polls have
 // read the pin in the opposite condition, before the state changes and
 // a flag is set.  Set NUM_BUT_POLLS according to the polling rate.
-void
-updateButtons (void)
+void UpdateButtons(void)
 {
-	bool but_value[NUM_BUTS];
+	bool valueButton[NUM_BUTS];
 	int i;
 	
 	// Read the pins; true means HIGH, false means LOW
-	but_value[UP] = (GPIOPinRead (UP_BUT_PORT_BASE, UP_BUT_PIN) == UP_BUT_PIN);
-	but_value[DOWN] = (GPIOPinRead (DOWN_BUT_PORT_BASE, DOWN_BUT_PIN) == DOWN_BUT_PIN);
-    but_value[LEFT] = (GPIOPinRead (LEFT_BUT_PORT_BASE, LEFT_BUT_PIN) == LEFT_BUT_PIN);
-    but_value[RIGHT] = (GPIOPinRead (RIGHT_BUT_PORT_BASE, RIGHT_BUT_PIN) == RIGHT_BUT_PIN);
+	valueButton[UP] = (GPIOPinRead (UP_BUT_PORT_BASE, UP_BUT_PIN) == UP_BUT_PIN);
+	valueButton[DOWN] = (GPIOPinRead (DOWN_BUT_PORT_BASE, DOWN_BUT_PIN) == DOWN_BUT_PIN);
+    valueButton[LEFT] = (GPIOPinRead (LEFT_BUT_PORT_BASE, LEFT_BUT_PIN) == LEFT_BUT_PIN);
+    valueButton[RIGHT] = (GPIOPinRead (RIGHT_BUT_PORT_BASE, RIGHT_BUT_PIN) == RIGHT_BUT_PIN);
 	// Iterate through the buttons, updating button variables as required
 	for (i = 0; i < NUM_BUTS; i++)
 	{
-        if (but_value[i] != but_state[i])
+        if (valueButton[i] != stateButton[i])
         {
-        	but_count[i]++;
-        	if (but_count[i] >= NUM_BUT_POLLS)
+        	countButton[i]++;
+        	if (countButton[i] >= NUM_BUT_POLLS)
         	{
-        		but_state[i] = but_value[i];
-        		but_flag[i] = true;	   // Reset by call to checkButton()
-        		but_count[i] = 0;
+        		stateButton[i] = valueButton[i];
+        		flagButton[i] = true;	   // Reset by call to CheckButton()
+        		countButton[i] = 0;
         	}
         }
         else
-        	but_count[i] = 0;
+        	countButton[i] = 0;
 	}
 }
 
 // *******************************************************
-// checkButton: Function returns the new button logical state if the button
+// CheckButton: Function returns the new button logical state if the button
 // logical state (PUSHED or RELEASED) has changed since the last call,
 // otherwise returns NO_CHANGE.
-uint8_t
-checkButton (uint8_t butName)
+uint8_t CheckButton(uint8_t butName)
 {
-	if (but_flag[butName])
+	if (flagButton[butName])
 	{
-		but_flag[butName] = false;
-		if (but_state[butName] == but_normal[butName])
+		flagButton[butName] = false;
+		if (stateButton[butName] == normalButton[butName])
 			return RELEASED;
 		else
 			return PUSHED;
@@ -139,6 +136,6 @@ checkButton (uint8_t butName)
 }
 
 // Function which returns current button state. Abstracts GPIO function calls for other modules
-bool isDown(uint8_t butName) {
-    return but_state[butName];
+bool IsDownButton(uint8_t butName) {
+    return stateButton[butName];
 }

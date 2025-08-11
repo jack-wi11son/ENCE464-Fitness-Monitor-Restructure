@@ -2,34 +2,34 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
-struct averageStruct {
+struct AverageStruct {
     int16_t* values;      // Pointer to an array of values
-    uint16_t size_limit;  // Maximum number of values to store
+    uint16_t sizeLimit;  // Maximum number of values to store
     uint16_t index;       // Current number of values stored
-    bool buffer_full;       // Flag to indicate if the buffer is full
+    bool fullBuffer;       // Flag to indicate if the buffer is full
     int64_t sum;          // Sum of the values for average calculation
 };
 
 
-average_t* average_create(uint16_t size_limit)
+average_t* CreateAverage(uint16_t sizeLimit)
 {
     average_t* average = calloc(1, sizeof(average_t));
-    average->values = calloc(size_limit, sizeof(int16_t));
+    average->values = calloc(sizeLimit, sizeof(int16_t));
     average->index = 0;
-    average->buffer_full = false;
-    average->size_limit = size_limit;
+    average->fullBuffer = false;
+    average->sizeLimit = sizeLimit;
     return average;
 }
 
-int16_t average_running_avg(average_t* data)
+int16_t AvgRunningAverage(average_t* data)
 {
-    if (data->index == 0 && !data->buffer_full) {
+    if (data->index == 0 && !data->fullBuffer) {
         return 0; // Return 0 if no values have been added
     }
 
-    if (data->buffer_full) {
+    if (data->fullBuffer) {
         // If the buffer is full, calculate the average over the size limit
-        return (int16_t)(data->sum / data->size_limit);
+        return (int16_t)(data->sum / data->sizeLimit);
     } else {
         // If the buffer is not full, calculate the average over the current index
         return (int16_t)(data->sum / data->index);
@@ -37,9 +37,9 @@ int16_t average_running_avg(average_t* data)
     
 }
 
-void average_add_value(average_t* data, int16_t value)
+void AddValueAverage(average_t* data, int16_t value)
 {
-    if (data->buffer_full) {
+    if (data->fullBuffer) {
         // Subtract the value being overwritten from sum
         data->sum -= data->values[data->index];
     }
@@ -50,13 +50,13 @@ void average_add_value(average_t* data, int16_t value)
 
     // Move index forward
     data->index++;
-    if (data->index >= data->size_limit) {
+    if (data->index >= data->sizeLimit) {
         data->index = 0;
-        data->buffer_full = true;
+        data->fullBuffer = true;
     }
 }
 
-void average_free(average_t* data)
+void FreeAverage(average_t* data)
 {
     if (data != NULL) {
         free((data)->values);

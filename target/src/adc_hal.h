@@ -5,15 +5,15 @@
 
 
 // Callback type for ADC completion
-typedef void(*adc_complete_callback_t)(uint32_t value);
+typedef void(*adcCompleteCallback_t)(uint32_t value);
 
 // Register a callback for a given ADC channel/configuration
-void adc_hal_register(adc_complete_callback_t callback);
+void RegisterHalADC(adcCompleteCallback_t callback);
 
 // Initialize the ADC hardware
-void adc_hal_init(void);
+void InitHalADC(void);
 
 // Start a conversion for a given ADC channel/configuration
-void adc_hal_start_conversion(void);
+void StartConversionHalADC(void);
 
 #endif //ADC_HAL_H_

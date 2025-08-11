@@ -17,14 +17,14 @@
 
 
 
-typedef struct averageStruct average_t;
+typedef struct AverageStruct average_t;
 
 
 
-average_t* average_create(uint16_t size_limit);
-int16_t average_running_avg(average_t* data);
-void average_add_value(average_t* avg, int16_t value);
-void average_free(average_t* data);
+average_t* CreateAverage(uint16_t sizeLimit);
+int16_t AvgRunningAverage(average_t* data);
+void AddValueAverage(average_t* avg, int16_t value);
+void FreeAverage(average_t* data);
 
 
 
