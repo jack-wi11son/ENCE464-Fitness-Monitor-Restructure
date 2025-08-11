@@ -60,8 +60,8 @@ void tearDown(void)
     
 }
 
-/* Test cases - InitADC */
-void test_adc_init_enables_adc(void)
+/* Test cases - Initgoal */
+void test_goal_init_enables_adc(void)
 {
     // Act
     InitGoal();
@@ -71,7 +71,7 @@ void test_adc_init_enables_adc(void)
     TEST_ASSERT_EQUAL(SYSCTL_PERIPH_ADC0, SysCtlPeripheralEnable_fake.arg0_val);
 }
 
-void test_adc_init_initialises_adc_sequence(void)
+void test_goal_init_initialises_adc_sequence(void)
 {
     // Act
     InitGoal();
@@ -84,7 +84,7 @@ void test_adc_init_initialises_adc_sequence(void)
     TEST_ASSERT_EQUAL(0, ADCSequenceConfigure_fake.arg3_val);
 }
 
-void test_adc_init_initialises_adc_sequence_step(void)
+void test_goal_init_initialises_adc_sequence_step(void)
 {
     // Act
     InitGoal();
@@ -97,7 +97,7 @@ void test_adc_init_initialises_adc_sequence_step(void)
     TEST_ASSERT_EQUAL((ADC_CTL_CH0 | ADC_CTL_IE | ADC_CTL_END), ADCSequenceStepConfigure_fake.arg3_val);
 }
 
-void test_adc_init_enables_adc_sequence(void)
+void test_goal_init_enables_adc_sequence(void)
 {
     // Act
     InitGoal();
@@ -108,7 +108,7 @@ void test_adc_init_enables_adc_sequence(void)
     TEST_ASSERT_EQUAL(3, ADCSequenceEnable_fake.arg1_val);  
 }
 
-void test_adc_init_registers_adc_interrupt(void)
+void test_goal_init_registers_adc_interrupt(void)
 {
     // Act
     InitGoal();
@@ -121,7 +121,7 @@ void test_adc_init_registers_adc_interrupt(void)
     TEST_ASSERT_EQUAL(handler_ptr, ADCIntRegister_fake.arg2_val);
 }
 
-void test_adc_init_enables_adc_before_other_adc_operations(void)
+void test_goal_init_enables_adc_before_other_adc_operations(void)
 {
     // Act
     InitGoal();
@@ -134,7 +134,7 @@ void test_adc_init_enables_adc_before_other_adc_operations(void)
     assert_f1_called_before_f2((void*)SysCtlPeripheralEnable, (void*)ADCIntEnable);
 }
 
-void test_adc_init_enables_adc_interrupt(void)
+void test_goal_init_enables_adc_interrupt(void)
 {
     // Act
     InitGoal();
@@ -145,7 +145,7 @@ void test_adc_init_enables_adc_interrupt(void)
     TEST_ASSERT_EQUAL(3, ADCIntEnable_fake.arg1_val);  
 }
 
-void test_adc_init_initialises_average(void)
+void test_goal_init_initialises_average(void)
 {   
     // Act
     InitGoal();
@@ -158,7 +158,7 @@ void test_adc_init_initialises_average(void)
 }
 
 /* Test cases - PollADC */
-void test_adc_poll_triggers_adc(void)
+void test_goal_poll_triggers_adc(void)
 {
     // Act
     InitGoal();
@@ -169,7 +169,7 @@ void test_adc_poll_triggers_adc(void)
 }
 
 /* Test cases - IntHandlerADC */
-void test_adc_int_handler_clears_adc_interrupt(void)
+void test_goal_int_handler_clears_adc_interrupt(void)
 {
     // Arrange
     InitGoal();
@@ -182,7 +182,7 @@ void test_adc_int_handler_clears_adc_interrupt(void)
     TEST_ASSERT_EQUAL(1, ADCIntClear_fake.call_count);
 }
 
-void test_adc_int_handler_reads_correct_adc_channel_and_seq(void)
+void test_goal_int_handler_reads_correct_adc_channel_and_seq(void)
 {
     // Arrange
     InitGoal();
@@ -196,7 +196,7 @@ void test_adc_int_handler_reads_correct_adc_channel_and_seq(void)
     TEST_ASSERT_EQUAL(3, ADCIntClear_fake.arg1_val);
 }
 
-void test_adc_int_handler_writes_correct_value(void)
+void test_goal_int_handler_writes_correct_value(void)
 {
     // Arrange
     InitGoal();
@@ -211,7 +211,7 @@ void test_adc_int_handler_writes_correct_value(void)
 }
 
 /* Test cases - ReadADC */
-void test_adc_ReadADC_with_hal_callback(void)
+void test_goal_ReadADC_with_hal_callback(void)
 {
     // Arrange
     InitGoal();
@@ -229,7 +229,7 @@ void test_adc_ReadADC_with_hal_callback(void)
     TEST_ASSERT_EQUAL_HEX16(FAKE_ADC_VALUE, value);
 }
 
-void test_adc_uses_correct_average_object(void)
+void test_goal_uses_correct_average_object(void)
 {
     // Arrange
     average_t* test_buffer; // Create a pointer to the average buffer
@@ -250,18 +250,20 @@ void test_adc_uses_correct_average_object(void)
     // Check that AddValueAverage and AvgRunningAverage were called with the correct buffer pointer
     TEST_ASSERT_EQUAL_PTR(test_buffer, AddValueAverage_fake.arg0_val);
     TEST_ASSERT_EQUAL_PTR(test_buffer, AvgRunningAverage_fake.arg0_val);
+    //TEST_FAIL();
 
 }
-
-// void test_adc_ReadADC_returns_value_from_average_module(void)
+// cooked
+// void test_goal_ReadADC_returns_value_from_average_module(void)
 // {
 //     // Arrange
 //     InitGoal();
 //     int16_t fake_average = 0x1234;
 //     AvgRunningAverage_fake.return_val = fake_average;
+//     UpdateGoal();
 
 //     // Act
-//     uint32_t value = UpdateGoal();
+//     uint32_t value = GetNewGoal();
 
 //     // Assert
 //     TEST_ASSERT_EQUAL_HEX32(fake_average, value);
