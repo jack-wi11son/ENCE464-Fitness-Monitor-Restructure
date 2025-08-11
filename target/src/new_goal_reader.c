@@ -29,7 +29,7 @@
 static uint32_t adcValue;
 static average_t* potentiometerBuffer;
 static int16_t averagePotValue;
-static deviceStateInfo_t *deviceState;
+static uint32_t newGoal = 0;           // Value from the potentiometer, processed to give a new goal
 
 
 //*****************************************************************************
@@ -69,11 +69,18 @@ void UpdateGoal(void)
 
     PollADC();
     
-    deviceState->newGoal = ReadADC() * POT_SCALE_COEFF;
-    deviceState->newGoal = (deviceState->newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
-    if (deviceState->newGoal == 0) {
-        deviceState->newGoal = STEP_GOAL_ROUNDING;
+    newGoal = ReadADC() * POT_SCALE_COEFF;
+    newGoal = (newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
+    if (newGoal == 0) {
+        newGoal = STEP_GOAL_ROUNDING;
     }
+}
+
+//*****************************************************************************
+// GetNewGoal - Returns the new goal value
+//*****************************************************************************
+uint32_t GetNewGoal(void) {
+    return newGoal; // Return the processed new goal value
 }
 
 
@@ -84,7 +91,6 @@ void InitGoal (void)
 {
     InitHalADC();
     RegisterHalADC(CallbackADC);
-    deviceState = GetDeviceState();
 
     // Create the average buffer for the potentiometer
     potentiometerBuffer = CreateAverage(POTENTIOMETER_AVERAGE_BUF_SIZE);

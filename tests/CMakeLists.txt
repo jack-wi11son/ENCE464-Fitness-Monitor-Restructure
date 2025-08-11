@@ -42,8 +42,8 @@ target_include_directories(test_average PRIVATE ${SRC_DIR})
 
 # adc_read module (uncomment below when using)
 add_unity_test(test_adc_read 
-    test_adc_read.c
-    ${SRC_DIR}/adc_read.c
+    test_new_goal_reader.c
+    ${SRC_DIR}/new_goal_reader.c
     ${SRC_DIR}/adc_hal_tiva.c
     ${MOCKS_DIR}/tiva_mocks/adc_mock.c
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c

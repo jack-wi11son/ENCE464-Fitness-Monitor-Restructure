@@ -8,4 +8,6 @@ void InitGoal (void);
 
 void UpdateGoal(void);
 
+uint32_t GetNewGoal(void);
+
 #endif //NEW_GOAL_READER_H_
