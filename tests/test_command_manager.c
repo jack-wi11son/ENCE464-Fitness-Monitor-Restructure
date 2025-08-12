@@ -38,8 +38,8 @@ void assert_f1_called_before_f2(void* f1, void* f2)
 
 /* Custom fakes */
 BaseType_t xQueueReceive_custom_fake(QueueHandle_t queue, void* cmd, TickType_t ticks) {
-    Command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
-    *(Command_t*)cmd = testCommand; // Simulate receiving the test command
+    command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
+    *(command_t*)cmd = testCommand; // Simulate receiving the test command
     return pdPASS;
 }
 
@@ -74,7 +74,7 @@ void test_InitCommand_creates_queue(void)
     // Assert
     TEST_ASSERT_EQUAL(1, xQueueCreate_fake.call_count); // Ensure xQueueCreate was called
     TEST_ASSERT_EQUAL(COMMAND_QUEUE_LENGTH, xQueueCreate_fake.arg0_val); // Check queue length
-    TEST_ASSERT_EQUAL(sizeof(Command_t), xQueueCreate_fake.arg1_val);    // Check item size
+    TEST_ASSERT_EQUAL(sizeof(command_t), xQueueCreate_fake.arg1_val);    // Check item size
     TEST_ASSERT_EQUAL_PTR((QueueHandle_t)0x1234, GetCommandQueue());     // Verify queue handle
 }
 
@@ -133,11 +133,11 @@ void test_InitCommand_handles_task_creation_failure(void)
 void test_SendCommand_sends_command_to_queue(void)
 {
     // Arrange
-    Command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
+    command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
     xQueueSend_fake.return_val = pdPASS; // Simulate successful queue send
 
     // Act
-    CommandStatus_t Response = SendCommand(&testCommand);
+    commandStatus_t Response = SendCommand(&testCommand);
 
     // Assert
     TEST_ASSERT_EQUAL(1, xQueueSend_fake.call_count); // Ensure xQueueSend was called once
@@ -152,10 +152,10 @@ void test_SendCommand_handles_null_queue(void)
 {
     // Arrange
     ResetCommandQueue(); // Set commandQueue to NULL
-    Command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
+    command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
 
     // Act
-    CommandStatus_t Response = SendCommand(&testCommand);
+    commandStatus_t Response = SendCommand(&testCommand);
 
     // Assert
     TEST_ASSERT_EQUAL(0, xQueueSend_fake.call_count); // Ensure xQueueSend was not called
@@ -166,10 +166,10 @@ void test_SendCommand_handles_full_queue(void)
 {
     // Arrange
     xQueueSend_fake.return_val = errQUEUE_FULL; // Simulate a full queue
-    Command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
+    command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
 
     // Act
-    CommandStatus_t Response = SendCommand(&testCommand);
+    commandStatus_t Response = SendCommand(&testCommand);
 
     printf("Response: %d\n", Response); // For debugging
 

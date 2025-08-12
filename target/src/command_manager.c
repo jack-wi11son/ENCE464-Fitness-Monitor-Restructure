@@ -36,7 +36,7 @@ static QueueHandle_t commandQueue = NULL;
 // SendCommand - Sends a command to the command queue, called by various sources
 // Returns CMD_SUCCESS if the command was successfully sent, or an error code otherwise
 //*****************************************************************************
-CommandStatus_t SendCommand(Command_t* cmd) {
+commandStatus_t SendCommand(command_t* cmd) {
     if (commandQueue != NULL) {
         if (xQueueSend(commandQueue, cmd, 0) == pdPASS) {
             return CMD_SUCCESS;
@@ -47,17 +47,47 @@ CommandStatus_t SendCommand(Command_t* cmd) {
     return CMD_QUEUE_ERROR; // Queue is not initialized
 }
 
-static void ProcessCommand(const Command_t* cmd) {
+static void ProcessCommand(const command_t* cmd) {
     if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
         // Dispatch command to appropriate module
         switch (cmd->type) {
             case CMD_NEXT_SCREEN:
-                //DisplayManager_NextScreen();
+                NextScreenDisplay();
+                break;
+            case CMD_PREV_SCREEN:
+                PrevScreenDisplay();
+                break;
+            case CMD_SELECT_DISPLAY_MODE:
+                SelectModeDisplay((displayMode_t)cmd->param);
+                break;
+            case CMD_SELECT_UNITS:
+                SelectUnitsDisplay((displayUnits_t)cmd->param);
+                break;
+            case CMD_SET_STEP_GOAL:
+                SetStepGoal(cmd->param);
                 break;
             case CMD_RESET_COUNTER:
-                //AcclManager_ResetCounter();
+                ResetDisplay();
+                ResetStepCounter();
                 break;
-            // Add other cases as needed
+            case CMD_NOTIFY_GOAL_COMPLETE:
+                // NotifyGoalComplete();//???????????
+                break;
+            case CMD_ENTER_TEST_MODE:
+                EnterTestModeStepCounter();
+                break;
+            case CMD_EXIT_TEST_MODE:
+                ExitTestModeStepCounter();
+                break;
+            case CMD_SET_STEP_COUNT:
+                // Need to notify back that step count can't be set in normal mode!?
+                SetStepCountStepCounter(cmd->param);
+                break;
+            case CMD_SET_DISTANCE:
+                // Need to notify back that distance can't be set in normal mode!?
+                SetDistanceStepCounter(cmd->param); 
+                break;
+            // Add more cases as needed for other commands
             default:
                 // Handle unknown commands
                 break;
@@ -71,14 +101,14 @@ static void ProcessCommand(const Command_t* cmd) {
 // This task should be created in the main function or initialization code
 //*****************************************************************************
 static void TaskCommand(void* params) {
-    Command_t cmd;
+    command_t cmd;
     while (1) {
         ProcessCommand(&cmd);
     }
 }
 
 void InitCommand(void) {
-    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(Command_t));
+    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
     xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
 }
 
