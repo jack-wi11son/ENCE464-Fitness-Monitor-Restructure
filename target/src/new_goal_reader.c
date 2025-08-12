@@ -12,7 +12,6 @@
 #include <stdbool.h>
 #include "adc_hal.h"
 #include "average.h"
-#include "device_state.h"
 
 //*****************************************************************************
 // Constants

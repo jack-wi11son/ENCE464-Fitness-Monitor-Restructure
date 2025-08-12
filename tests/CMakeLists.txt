@@ -9,6 +9,10 @@ add_compile_definitions(UNIT_TEST)
 set(SRC_DIR ../target/src)
 set(MOCKS_DIR mocks)
 set(TIVAWARE_DIR ../target/libs/tivaware)
+set(LIBS_DIR ../target/libs)
+set(TARGET_DIR ../target)
+set(FREERTOS_PORTABLE_DIR ../target/libs/freertos/portable/GCC/ARM_CM4F)
+set(FREERTOS_INCLUDE_DIR ../target/libs/freertos/include)
 
 add_unity_test(test_example examples/test_example.c)
 
@@ -50,3 +54,16 @@ add_unity_test(test_new_goal_reader
     ${MOCKS_DIR}/average_mock.c)
     # ${MOCKS_DIR}/adc_hal_mock.c)
 target_include_directories(test_new_goal_reader PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+
+# Command manager test
+add_unity_test(test_command_manager 
+    test_command_manager.c
+    ${SRC_DIR}/command_manager.c
+    ${MOCKS_DIR}/FreeRTOS_mock.c
+    ${LIBS_DIR}/freertos/include/FreeRTOS.h
+    ${LIBS_DIR}/freertos/include/queue.h
+    ${LIBS_DIR}/freertos/include/task.h
+    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
+)
+target_include_directories(test_command_manager PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${LIBS_DIR} ${TIVAWARE_DIR} ${TARGET_DIR} ${FREERTOS_PORTABLE_DIR} ${FREERTOS_INCLUDE_DIR})
