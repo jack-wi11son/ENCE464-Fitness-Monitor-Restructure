@@ -42,6 +42,7 @@ typedef struct {
 typedef enum {
     CMD_SUCCESS,       // Command was successfully sent
     CMD_QUEUE_FULL,    // Queue is full
+    CMD_QUEUE_EMPTY,   // Queue is empty
     CMD_QUEUE_ERROR    // Queue is uninitialized or other error
 } commandStatus_t;
 

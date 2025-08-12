@@ -181,6 +181,20 @@ void test_SendCommand_handles_full_queue(void)
     TEST_ASSERT_EQUAL(Response, CMD_QUEUE_FULL); // Ensure response indicates queue full
 }
 
+void test_ProcessCommand_handles_null_queue(void)
+{
+    // Arrange
+    ResetCommandQueue(); // Set commandQueue to NULL
+    commandStatus_t (*ProcessCommand_ptr)(const command_t*) = (commandStatus_t (*)(const command_t*))GetProcessCommandFunction(); // Get and cast the task function pointer
+
+    // Act
+    commandStatus_t Response = ProcessCommand_ptr(NULL); // Call the task function directly
+
+    // Assert
+    TEST_ASSERT_EQUAL(0, xQueueReceive_fake.call_count); // Ensure xQueueSend was not called
+    TEST_ASSERT_EQUAL(Response, CMD_QUEUE_ERROR); // Ensure response indicates queue error
+}
+
 void test_ProcessCommand_processes_commands(void)
 {
     // Arrange

@@ -47,52 +47,57 @@ commandStatus_t SendCommand(command_t* cmd) {
     return CMD_QUEUE_ERROR; // Queue is not initialized
 }
 
-static void ProcessCommand(const command_t* cmd) {
-    if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
-        // Dispatch command to appropriate module
-        switch (cmd->type) {
-            case CMD_NEXT_SCREEN:
-                // NextScreenDisplay();
-                break;
-            case CMD_PREV_SCREEN:
-                // PrevScreenDisplay();
-                break;
-            case CMD_SELECT_DISPLAY_MODE:
-                // SelectModeDisplay((displayMode_t)cmd->param);
-                break;
-            case CMD_SELECT_UNITS:
-                // SelectUnitsDisplay((displayUnits_t)cmd->param);
-                break;
-            case CMD_SET_STEP_GOAL:
-                // SetStepGoal(cmd->param);
-                break;
-            case CMD_RESET_COUNTER:
-                // ResetDisplay();
-                // ResetStepCounter();
-                break;
-            case CMD_NOTIFY_GOAL_COMPLETE:
-                // NotifyGoalComplete();//???????????
-                break;
-            case CMD_ENTER_TEST_MODE:
-                // EnterTestModeStepCounter();
-                break;
-            case CMD_EXIT_TEST_MODE:
-                // ExitTestModeStepCounter();
-                break;
-            case CMD_SET_STEP_COUNT:
-                // Need to notify back that step count can't be set in normal mode!?
-                // SetStepCountStepCounter(cmd->param);
-                break;
-            case CMD_SET_DISTANCE:
-                // Need to notify back that distance can't be set in normal mode!?
-                // SetDistanceStepCounter(cmd->param); 
-                break;
-            // Add more cases as needed for other commands
-            default:
-                // Handle unknown commands
-                break;
+static commandStatus_t ProcessCommand(const command_t* cmd) {
+    if (commandQueue != NULL) {
+        if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
+            // Dispatch command to appropriate module
+            switch (cmd->type) {
+                case CMD_NEXT_SCREEN:
+                    // NextScreenDisplay();
+                    break;
+                case CMD_PREV_SCREEN:
+                    // PrevScreenDisplay();
+                    break;
+                case CMD_SELECT_DISPLAY_MODE:
+                    // SelectModeDisplay((displayMode_t)cmd->param);
+                    break;
+                case CMD_SELECT_UNITS:
+                    // SelectUnitsDisplay((displayUnits_t)cmd->param);
+                    break;
+                case CMD_SET_STEP_GOAL:
+                    // SetStepGoal(cmd->param);
+                    break;
+                case CMD_RESET_COUNTER:
+                    // ResetDisplay();
+                    // ResetStepCounter();
+                    break;
+                case CMD_NOTIFY_GOAL_COMPLETE:
+                    // NotifyGoalComplete();//???????????
+                    break;
+                case CMD_ENTER_TEST_MODE:
+                    // EnterTestModeStepCounter();
+                    break;
+                case CMD_EXIT_TEST_MODE:
+                    // ExitTestModeStepCounter();
+                    break;
+                case CMD_SET_STEP_COUNT:
+                    // Need to notify back that step count can't be set in normal mode!?
+                    // SetStepCountStepCounter(cmd->param);
+                    break;
+                case CMD_SET_DISTANCE:
+                    // Need to notify back that distance can't be set in normal mode!?
+                    // SetDistanceStepCounter(cmd->param); 
+                    break;
+                // Add more cases as needed for other commands
+                default:
+                    // Handle unknown commands
+                    break;
+            }
+            return CMD_SUCCESS; // Command processed successfully
         }
+        return CMD_QUEUE_EMPTY; // Queue is empty, no command to process
     }
+    return CMD_QUEUE_ERROR; // If queue is NULL or command processing fails
     
 }
 
@@ -109,6 +114,8 @@ static void TaskCommand(void* params) {
 
 void InitCommand(void) {
     commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
+    
+    // MOVE THIS TO MAIN FUNCTION WHEN CREATING TASKS
     xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
 }
 
