@@ -52,40 +52,40 @@ static void ProcessCommand(const command_t* cmd) {
         // Dispatch command to appropriate module
         switch (cmd->type) {
             case CMD_NEXT_SCREEN:
-                NextScreenDisplay();
+                // NextScreenDisplay();
                 break;
             case CMD_PREV_SCREEN:
-                PrevScreenDisplay();
+                // PrevScreenDisplay();
                 break;
             case CMD_SELECT_DISPLAY_MODE:
-                SelectModeDisplay((displayMode_t)cmd->param);
+                // SelectModeDisplay((displayMode_t)cmd->param);
                 break;
             case CMD_SELECT_UNITS:
-                SelectUnitsDisplay((displayUnits_t)cmd->param);
+                // SelectUnitsDisplay((displayUnits_t)cmd->param);
                 break;
             case CMD_SET_STEP_GOAL:
-                SetStepGoal(cmd->param);
+                // SetStepGoal(cmd->param);
                 break;
             case CMD_RESET_COUNTER:
-                ResetDisplay();
-                ResetStepCounter();
+                // ResetDisplay();
+                // ResetStepCounter();
                 break;
             case CMD_NOTIFY_GOAL_COMPLETE:
                 // NotifyGoalComplete();//???????????
                 break;
             case CMD_ENTER_TEST_MODE:
-                EnterTestModeStepCounter();
+                // EnterTestModeStepCounter();
                 break;
             case CMD_EXIT_TEST_MODE:
-                ExitTestModeStepCounter();
+                // ExitTestModeStepCounter();
                 break;
             case CMD_SET_STEP_COUNT:
                 // Need to notify back that step count can't be set in normal mode!?
-                SetStepCountStepCounter(cmd->param);
+                // SetStepCountStepCounter(cmd->param);
                 break;
             case CMD_SET_DISTANCE:
                 // Need to notify back that distance can't be set in normal mode!?
-                SetDistanceStepCounter(cmd->param); 
+                // SetDistanceStepCounter(cmd->param); 
                 break;
             // Add more cases as needed for other commands
             default:

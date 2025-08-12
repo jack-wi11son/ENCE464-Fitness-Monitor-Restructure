@@ -1,8 +1,6 @@
 #ifndef COMMAND_MANAGER_H_
 #define COMMAND_MANAGER_H_
 
-#define UNIT_TEST 1
-
 // *******************************************************
 // 
 // command_manager.c
