@@ -57,6 +57,6 @@ QueueHandle_t GetCommandQueue(void);
 void* GetTaskCommandFunction(void);
 void ResetCommandQueue(void);
 void* GetProcessCommandFunction(void);
-#endif
+#endif // UNIT_TEST
 
 #endif // COMMAND_MANAGER_H_

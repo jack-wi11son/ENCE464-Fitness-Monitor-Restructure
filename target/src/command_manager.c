@@ -131,4 +131,4 @@ void ResetCommandQueue(void) {
 void* GetProcessCommandFunction(void) {
     return (void*)ProcessCommand;
 }
-#endif
+#endif // UNIT_TEST
