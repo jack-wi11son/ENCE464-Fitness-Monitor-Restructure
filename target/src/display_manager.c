@@ -27,7 +27,7 @@
 #include "OrbitOLED/OrbitOLEDInterface.h"
 #include "utils/ustdlib.h"
 
-#include "serial_sender.h"
+#include "uart_hal.h"
 #include "display_manager.h"
 
 #include "device_state.h"

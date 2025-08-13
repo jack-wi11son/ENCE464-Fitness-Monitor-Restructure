@@ -15,7 +15,7 @@
 #include "FreeRTOS.h"
 #include "queue.h"
 
-#include "button_manager.h"
+//#include "button_manager.h"
 #include "display_manager.h"
 #include "accl_manager.h"
 
@@ -47,6 +47,13 @@ commandStatus_t SendCommand(command_t* cmd) {
     return CMD_QUEUE_ERROR; // Queue is not initialized
 }
 
+
+//*****************************************************************************
+// ProcessCommand - Processes a command from the queue
+// This function should be called by a task that continuously checks the queue
+// Returns CMD_SUCCESS if the command was processed, CMD_QUEUE_EMPTY if no command is available,
+// or CMD_QUEUE_ERROR if there was an error processing the command
+//*****************************************************************************
 static commandStatus_t ProcessCommand(const command_t* cmd) {
     if (commandQueue != NULL) {
         if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
