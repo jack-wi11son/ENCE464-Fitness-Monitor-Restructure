@@ -80,9 +80,9 @@ void InitSerialHal (void)
 
 
 //*****************************************************************************
-// SendSerialHal - Send a string over serial
+// SendSerialHal - Send a string over serial UART but blocks until complete
 //*****************************************************************************
-void SendSerialHal (char *pucBuffer)
+void SendBlockingSerialHal(const char *pucBuffer)
 {
     // Loop while there are more characters to send.
     while(*pucBuffer)
@@ -94,9 +94,41 @@ void SendSerialHal (char *pucBuffer)
 }
 
 //*****************************************************************************
-// ReceiveSerialHal - Receive a string over serial
+// SendNonBlockingSerialHal - Send a string over serial UART without blocking
+// until the FIFO is full or all characters are sent.
+// This function returns the number of characters sent.
 //*****************************************************************************
-uint32_t ReceiveSerialHal(char *pucBuffer, uint32_t bufferSize)
+uint32_t SendNonBlockingSerialHal(const char *pucBuffer)
+{
+    uint32_t count = 0;
+
+    // Loop while there are more characters to send.
+    while (*pucBuffer)
+    {
+        // Check if the UART Tx FIFO is not full
+        if (UARTSpaceAvail(UART_USB_BASE))
+        {
+            // Write the next character to the UART Tx FIFO.
+            UARTCharPut(UART_USB_BASE, *pucBuffer);
+            pucBuffer++;
+            count++;
+        }
+        else
+        {
+            // If the FIFO is full, break out of the loop
+            break;
+        }
+    }
+
+    // Return the number of characters sent
+    return count;
+}
+
+//*****************************************************************************
+// ReceiveBlockingSerialHal - Receive a string over serial but blocks until
+// a newline or carriage return is received or the buffer is full.
+//*****************************************************************************
+uint32_t ReceiveBlockingSerialHal(char *pucBuffer, uint32_t bufferSize)
 {
     uint32_t index = 0;
 
@@ -126,6 +158,46 @@ uint32_t ReceiveSerialHal(char *pucBuffer, uint32_t bufferSize)
     return index;
 }
 
+//*****************************************************************************
+// ReceiveNonBlockingSerialHal - Receive a string over serial without blocking
+// until a newline or carriage return is received or the buffer is full.
+// This function returns the number of characters received.
+//*****************************************************************************
+uint32_t ReceiveNonBlockingSerialHal(char *pucBuffer, uint32_t bufferSize)
+{
+    uint32_t index = 0;
+
+    // Loop until the buffer is full or a newline/carriage return is received
+    while (index < (bufferSize - 1))
+    {
+        // Check if a character is available
+        if (UARTCharsAvail(UART_USB_BASE))
+        {
+            // Read the character from the UART
+            char c = UARTCharGetNonBlocking(UART_USB_BASE);
+
+            // Check for newline or carriage return
+            if (c == '\n' || c == '\r')
+            {
+                break;
+            }
+
+            // Store the character in the buffer
+            pucBuffer[index++] = c;
+        }
+        else
+        {
+            // If no characters are available, break out of the loop
+            break;
+        }
+    }
+
+    // Null-terminate the string
+    pucBuffer[index] = '\0';
+
+    // Return the number of characters received
+    return index;
+}
 
 //*****************************************************************************
 // PlotSerialHal - Send four values over serial for plotting
@@ -133,6 +205,6 @@ uint32_t ReceiveSerialHal(char *pucBuffer, uint32_t bufferSize)
 void PlotSerialHal(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
 {
     usprintf(sendStr, "%d, %d, %d, %d\r\n", value1, value2, value3, value4);
-    SendSerialHal(sendStr);
+    SendBlockingSerialHal(sendStr);
 }
 

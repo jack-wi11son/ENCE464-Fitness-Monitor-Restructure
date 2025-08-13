@@ -23,8 +23,8 @@
 //*****************************************************************************
 // Static variables
 //*****************************************************************************
-static char sendStr[MAX_SERIAL_STR_LEN];
-static char receiveBuffer[MAX_SERIAL_STR_LEN];
+// static char sendStr[MAX_SERIAL_STR_LEN];
+// static char receiveBuffer[MAX_SERIAL_STR_LEN];
 
 
 //*****************************************************************************
@@ -41,9 +41,11 @@ void InitSerial(void) {
 // EchoSerial - Receives a string over UART and echoes it back
 //*****************************************************************************
 void EchoSerial(void) {
+    char receiveBuffer[MAX_SERIAL_STR_LEN] = {0};
     // Receive a string over UART
-    ReceiveSerialHal(receiveBuffer, MAX_SERIAL_STR_LEN);
+     if (ReceiveNonBlockingSerialHal(receiveBuffer, MAX_SERIAL_STR_LEN) > 0) {
+        // Echo the received string back over UART
+        SendBlockingSerialHal(receiveBuffer);
+     }
     
-    // Echo the received string back over UART
-    SendSerialHal(receiveBuffer);
 }

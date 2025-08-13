@@ -204,6 +204,10 @@ void TaskDisplay(void* args) {
         }
         uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
         UpdateDisplay(*deviceState, secondsElapsed);
+
+        // TEST
+        EchoSerial(); // Echo serial commands for debugging
+        // END TEST
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
     }
 }
