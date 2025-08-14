@@ -67,3 +67,5 @@ add_unity_test(test_command_manager
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
 )
 target_include_directories(test_command_manager PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${LIBS_DIR} ${TIVAWARE_DIR} ${TARGET_DIR} ${FREERTOS_PORTABLE_DIR} ${FREERTOS_INCLUDE_DIR})
+
+

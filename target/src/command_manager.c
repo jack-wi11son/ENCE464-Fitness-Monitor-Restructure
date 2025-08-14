@@ -38,7 +38,7 @@ static QueueHandle_t commandQueue = NULL;
 typedef void (*commandFunc_t)(uint32_t param);
 
 static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
-    [CMD_NEXT_SCREEN] = NextScreenDisplay,
+    //[CMD_NEXT_SCREEN] = NextScreenDisplay,
     // [CMD_PREV_SCREEN] = PrevScreenDisplay,
     // [CMD_SELECT_DISPLAY_MODE] = SelectModeDisplay,
     // [CMD_SELECT_UNITS] = SelectUnitsDisplay,
@@ -57,7 +57,7 @@ static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
 //*****************************************************************************
 commandStatus_t SendCommand(command_t cmd) {
     if (commandQueue != NULL) {
-        if (cmd.ID < NUM_CMD_IDS && commandFunctions[cmd.ID] != NULL) {
+        if (cmd.ID < NUM_CMD_IDS ){//&& commandFunctions[cmd.ID] != NULL) {
 
             if (xQueueSend(commandQueue, &cmd, 0) == pdPASS) {
                 return CMD_SUCCESS;

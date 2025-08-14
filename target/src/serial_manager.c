@@ -25,7 +25,7 @@
 //*****************************************************************************
 // Constants
 //*****************************************************************************
-
+#define EMPTY_STR 1 // Empty string has length 1 (null terminator, \0)
 
 //*****************************************************************************
 // Static variables
@@ -55,36 +55,44 @@ void TaskSerial(void* params)
 {
     while (1) {
         char receiveBuffer[MAX_SERIAL_STR_LEN] = {0};
-        if (ReceiveNonBlockingSerialHal(receiveBuffer, MAX_SERIAL_STR_LEN) > 3)
+        if (ReceiveNonBlockingSerialHal(receiveBuffer, MAX_SERIAL_STR_LEN) > EMPTY_STR)
         {
+            SendBlockingSerialHal("Echo:");
+            SendBlockingSerialHal(receiveBuffer);
+            SendBlockingSerialHal("\r\n");
             // Check prefix
             if (ustrncmp(receiveBuffer, "fm!", 3) != 0)
             {
-                SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Missing prefix\"}\r\n");
-                return;
+                SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Command Prefix Error\"}\r\n");
+                continue;
             }
 
             // Find command and optional parameter
             char *cmdStr = receiveBuffer + 3;
-            char *split = "!";
-            char *paramStr = ustrstr(cmdStr, split);
+            char *paramStr = ustrstr(cmdStr, "!");
 
             uint32_t param;
+            SendBlockingSerialHal(cmdStr);
+            SendBlockingSerialHal("\r\n");
+            SendBlockingSerialHal(paramStr);
+            SendBlockingSerialHal("\r\n");
 
-            if (paramStr)
+            if (paramStr != NULL)
             {
                 *paramStr = '\0'; // Split command and param
                 paramStr++;
+                SendBlockingSerialHal(paramStr);
+                SendBlockingSerialHal("\r\n");
                 param = (uint32_t)atoi(paramStr);
 
             } else {
                 SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Command Error\"}\r\n");
-                return;
+                continue;
             }
 
             command_t cmd;
             cmd.param = param;
-
+            SendBlockingSerialHal("Successish\r\n");
             // Map string to commandType_t
             if (ustrcmp(cmdStr, "CMD_NEXT_SCREEN") == 0)
                 cmd.ID = CMD_NEXT_SCREEN;
@@ -111,7 +119,7 @@ void TaskSerial(void* params)
             else
             {
                 SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Unknown command\"}\r\n");
-                return;
+                continue;
             }
 
             // Send command to manager
@@ -126,7 +134,7 @@ void TaskSerial(void* params)
 
             SendBlockingSerialHal(response);
         }
-        vTaskDelay(pdMS_TO_TICKS(50)); // Adjust delay as needed
+        vTaskDelay(pdMS_TO_TICKS(5)); // Adjust delay as needed
     }
 
 }
@@ -140,5 +148,5 @@ void InitSerial(void) {
     InitSerialHal();
     
     // MOVE THIS TO MAIN FUNCTION WHEN CREATING TASKS
-    xTaskCreate(TaskSerial, "Serial_Task", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
+    xTaskCreate(TaskSerial, "Serial_Task", 512, NULL, tskIDLE_PRIORITY + 1, NULL);
 }

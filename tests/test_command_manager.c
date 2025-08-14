@@ -38,7 +38,7 @@ void assert_f1_called_before_f2(void* f1, void* f2)
 
 /* Custom fakes */
 BaseType_t xQueueReceive_custom_fake(QueueHandle_t queue, void* cmd, TickType_t ticks) {
-    command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
+    command_t testCommand = { .ID = CMD_NEXT_SCREEN, .param = 42 };
     *(command_t*)cmd = testCommand; // Simulate receiving the test command
     return pdPASS;
 }
@@ -133,11 +133,11 @@ void test_InitCommand_handles_task_creation_failure(void)
 void test_SendCommand_sends_command_to_queue(void)
 {
     // Arrange
-    command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
+    command_t testCommand = { .ID = CMD_NEXT_SCREEN, .param = 42 };
     xQueueSend_fake.return_val = pdPASS; // Simulate successful queue send
 
     // Act
-    commandStatus_t Response = SendCommand(&testCommand);
+    commandStatus_t Response = SendCommand(testCommand);
 
     // Assert
     TEST_ASSERT_EQUAL(1, xQueueSend_fake.call_count); // Ensure xQueueSend was called once
@@ -152,10 +152,10 @@ void test_SendCommand_handles_null_queue(void)
 {
     // Arrange
     ResetCommandQueue(); // Set commandQueue to NULL
-    command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
+    command_t testCommand = { .ID = CMD_NEXT_SCREEN, .param = 42 };
 
     // Act
-    commandStatus_t Response = SendCommand(&testCommand);
+    commandStatus_t Response = SendCommand(testCommand);
 
     // Assert
     TEST_ASSERT_EQUAL(0, xQueueSend_fake.call_count); // Ensure xQueueSend was not called
@@ -166,17 +166,21 @@ void test_SendCommand_handles_full_queue(void)
 {
     // Arrange
     xQueueSend_fake.return_val = errQUEUE_FULL; // Simulate a full queue
-    command_t testCommand = { .type = CMD_NEXT_SCREEN, .param = 42 };
+    command_t testCommand = { .ID = CMD_NEXT_SCREEN, .param = 42 };
 
     // Act
-    commandStatus_t Response = SendCommand(&testCommand);
+    commandStatus_t Response = SendCommand(testCommand);
 
     printf("Response: %d\n", Response); // For debugging
 
     // Assert
     TEST_ASSERT_EQUAL(1, xQueueSend_fake.call_count); // Ensure xQueueSend was called
     TEST_ASSERT_EQUAL_PTR(GetCommandQueue(), xQueueSend_fake.arg0_val); // Check queue handle
-    TEST_ASSERT_EQUAL_PTR(&testCommand, xQueueSend_fake.arg1_val);      // Check command pointer
+
+    // CANT ACCESS THE COMMAND POINTER IN the sendCommand func anymore
+    TEST_ASSERT_EQUAL(testCommand.ID, ((command_t*)xQueueSend_fake.arg1_val)->ID); // Check command pointer
+    TEST_ASSERT_EQUAL(testCommand.param, ((command_t*)xQueueSend_fake.arg1_val)->param); 
+
     TEST_ASSERT_EQUAL(0, xQueueSend_fake.arg2_val);                    // Check timeout
     TEST_ASSERT_EQUAL(Response, CMD_QUEUE_FULL); // Ensure response indicates queue full
 }

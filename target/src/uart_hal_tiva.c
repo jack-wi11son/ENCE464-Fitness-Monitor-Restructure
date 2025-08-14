@@ -165,38 +165,35 @@ uint32_t ReceiveBlockingSerialHal(char *pucBuffer, uint32_t bufferSize)
 //*****************************************************************************
 uint32_t ReceiveNonBlockingSerialHal(char *pucBuffer, uint32_t bufferSize)
 {
-    uint32_t index = 0;
+    static char lineBuffer[MAX_SERIAL_STR_LEN];
+    static uint32_t idx = 0;
 
-    // Loop until the buffer is full or a newline/carriage return is received
-    while (index < (bufferSize - 1))
+    while (UARTCharsAvail(UART_USB_BASE))
     {
-        // Check if a character is available
-        if (UARTCharsAvail(UART_USB_BASE))
+        char c = UARTCharGetNonBlocking(UART_USB_BASE);
+
+        if (c == '\r' || c == '\n')
         {
-            // Read the character from the UART
-            char c = UARTCharGetNonBlocking(UART_USB_BASE);
-
-            // Check for newline or carriage return
-            if (c == '\n' || c == '\r')
+            if (idx > 0)
             {
-                break;
-            }
+                lineBuffer[idx] = '\0';
+                ustrncpy(pucBuffer, lineBuffer, bufferSize);
 
-            // Store the character in the buffer
-            pucBuffer[index++] = c;
+                //uint32_t charsReceived = idx + 1;
+                idx = 0;  // ready for next line
+                return 10;
+            }
         }
         else
         {
-            // If no characters are available, break out of the loop
-            break;
+            if (idx < MAX_SERIAL_STR_LEN - 1)
+                lineBuffer[idx++] = c;
+            else
+                idx = 0; // overflow, reset
         }
     }
 
-    // Null-terminate the string
-    pucBuffer[index] = '\0';
-
-    // Return the number of characters received
-    return index;
+    return 0; // no complete line yet, no characters ready
 }
 
 //*****************************************************************************
