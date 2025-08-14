@@ -30,19 +30,14 @@
 //*****************************************************************************
 static QueueHandle_t commandQueue = NULL;
 
-
+// THESE COULD GO TO A COMMAND CONFIG.H FILE
 //*****************************************************************************
 // Command Function pointers and mapping
 //*****************************************************************************
 
 typedef void (*commandFunc_t)(uint32_t param);
 
-typedef struct {
-    commandFunc_t func;
-    uint32_t param;
-} command_t;
-
-static const commandFunc_t commandFunctions[NUM_CMD_TYPES] = {
+static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
     [CMD_NEXT_SCREEN] = NextScreenDisplay,
     // [CMD_PREV_SCREEN] = PrevScreenDisplay,
     // [CMD_SELECT_DISPLAY_MODE] = SelectModeDisplay,
@@ -60,12 +55,9 @@ static const commandFunc_t commandFunctions[NUM_CMD_TYPES] = {
 // SendCommand - Sends a command to the command queue, called by various sources
 // Returns CMD_SUCCESS if the command was successfully sent, or an error code otherwise
 //*****************************************************************************
-commandStatus_t SendCommand(commandID_t cmdID, uint32_t param) {
+commandStatus_t SendCommand(command_t cmd) {
     if (commandQueue != NULL) {
-        if (cmdID < NUM_CMD_TYPES && commandFunctions[cmdID] != NULL) {
-            command_t cmd;
-            cmd.func = commandFunctions[cmdID];
-            cmd.param = param;
+        if (cmd.ID < NUM_CMD_IDS && commandFunctions[cmd.ID] != NULL) {
 
             if (xQueueSend(commandQueue, &cmd, 0) == pdPASS) {
                 return CMD_SUCCESS;
@@ -73,8 +65,8 @@ commandStatus_t SendCommand(commandID_t cmdID, uint32_t param) {
                 return CMD_QUEUE_FULL; // Queue is full
             }
         }
-    }
-    return CMD_QUEUE_ERROR; // Queue is not initialized
+    } 
+    return CMD_QUEUE_ERROR; // Queue is not initialized or command ID is invalid
 }
 
 
@@ -87,7 +79,9 @@ commandStatus_t SendCommand(commandID_t cmdID, uint32_t param) {
 static commandStatus_t ProcessCommand(const command_t* cmd) {
     if (commandQueue != NULL) {
         if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
-            cmd->func(cmd->param); // Call the command function with the parameter
+
+            commandFunctions[cmd->ID](cmd->param); // Call the corresponding function with the parameter
+            
             return CMD_SUCCESS; // Command processed successfully
         }
         return CMD_QUEUE_EMPTY; // Queue is empty, no command to process
