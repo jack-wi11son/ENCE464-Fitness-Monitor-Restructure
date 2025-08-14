@@ -15,7 +15,6 @@
 #include "FreeRTOS.h"
 #include "queue.h"
 
-//#include "button_manager.h"
 #include "display_manager.h"
 #include "accl_manager.h"
 
@@ -33,15 +32,46 @@ static QueueHandle_t commandQueue = NULL;
 
 
 //*****************************************************************************
+// Command Function pointers and mapping
+//*****************************************************************************
+
+typedef void (*commandFunc_t)(uint32_t param);
+
+typedef struct {
+    commandFunc_t func;
+    uint32_t param;
+} command_t;
+
+static const commandFunc_t commandFunctions[NUM_CMD_TYPES] = {
+    [CMD_NEXT_SCREEN] = NextScreenDisplay,
+    // [CMD_PREV_SCREEN] = PrevScreenDisplay,
+    // [CMD_SELECT_DISPLAY_MODE] = SelectModeDisplay,
+    // [CMD_SELECT_UNITS] = SelectUnitsDisplay,
+    // [CMD_SET_STEP_GOAL] = SetStepGoal,
+    // [CMD_RESET_COUNTER] = ResetDisplay,
+    // [CMD_NOTIFY_GOAL_COMPLETE] = NotifyGoalComplete,
+    // [CMD_ENTER_TEST_MODE] = EnterTestModeStepCounter,
+    // [CMD_EXIT_TEST_MODE] = ExitTestModeStepCounter,
+    // [CMD_SET_STEP_COUNT] = SetStepCountStepCounter,
+    // [CMD_SET_DISTANCE] = SetDistanceStepCounter
+};
+
+//*****************************************************************************
 // SendCommand - Sends a command to the command queue, called by various sources
 // Returns CMD_SUCCESS if the command was successfully sent, or an error code otherwise
 //*****************************************************************************
-commandStatus_t SendCommand(command_t* cmd) {
+commandStatus_t SendCommand(commandID_t cmdID, uint32_t param) {
     if (commandQueue != NULL) {
-        if (xQueueSend(commandQueue, cmd, 0) == pdPASS) {
-            return CMD_SUCCESS;
-        } else {
-            return CMD_QUEUE_FULL; // Queue is full
+        if (cmdID < NUM_CMD_TYPES && commandFunctions[cmdID] != NULL) {
+            command_t cmd;
+            cmd.func = commandFunctions[cmdID];
+            cmd.param = param;
+
+            if (xQueueSend(commandQueue, &cmd, 0) == pdPASS) {
+                return CMD_SUCCESS;
+            } else {
+                return CMD_QUEUE_FULL; // Queue is full
+            }
         }
     }
     return CMD_QUEUE_ERROR; // Queue is not initialized
@@ -57,49 +87,7 @@ commandStatus_t SendCommand(command_t* cmd) {
 static commandStatus_t ProcessCommand(const command_t* cmd) {
     if (commandQueue != NULL) {
         if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
-            // Dispatch command to appropriate module
-            switch (cmd->type) {
-                case CMD_NEXT_SCREEN:
-                    // NextScreenDisplay();
-                    break;
-                case CMD_PREV_SCREEN:
-                    // PrevScreenDisplay();
-                    break;
-                case CMD_SELECT_DISPLAY_MODE:
-                    // SelectModeDisplay((displayMode_t)cmd->param);
-                    break;
-                case CMD_SELECT_UNITS:
-                    // SelectUnitsDisplay((displayUnits_t)cmd->param);
-                    break;
-                case CMD_SET_STEP_GOAL:
-                    // SetStepGoal(cmd->param);
-                    break;
-                case CMD_RESET_COUNTER:
-                    // ResetDisplay();
-                    // ResetStepCounter();
-                    break;
-                case CMD_NOTIFY_GOAL_COMPLETE:
-                    // NotifyGoalComplete();//???????????
-                    break;
-                case CMD_ENTER_TEST_MODE:
-                    // EnterTestModeStepCounter();
-                    break;
-                case CMD_EXIT_TEST_MODE:
-                    // ExitTestModeStepCounter();
-                    break;
-                case CMD_SET_STEP_COUNT:
-                    // Need to notify back that step count can't be set in normal mode!?
-                    // SetStepCountStepCounter(cmd->param);
-                    break;
-                case CMD_SET_DISTANCE:
-                    // Need to notify back that distance can't be set in normal mode!?
-                    // SetDistanceStepCounter(cmd->param); 
-                    break;
-                // Add more cases as needed for other commands
-                default:
-                    // Handle unknown commands
-                    break;
-            }
+            cmd->func(cmd->param); // Call the command function with the parameter
             return CMD_SUCCESS; // Command processed successfully
         }
         return CMD_QUEUE_EMPTY; // Queue is empty, no command to process
@@ -112,10 +100,11 @@ static commandStatus_t ProcessCommand(const command_t* cmd) {
 // CommandManagerTask - Task that processes commands from the queue
 // This task should be created in the main function or initialization code
 //*****************************************************************************
-static void TaskCommand(void* params) {
+void TaskCommand(void* params) {
     command_t cmd;
     while (1) {
         ProcessCommand(&cmd);
+        vTaskDelay(pdMS_TO_TICKS(10)); // Adjust delay as needed
     }
 }
 

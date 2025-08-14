@@ -11,6 +11,9 @@
 // 
 // *******************************************************
 
+#include <stdint.h>
+#include <string.h>
+
 #include "serial_manager.h"
 #include "serial_hal.h"
 #include "command_manager.h"
@@ -69,39 +72,39 @@ void CommandSerial(void)
         // Find command and optional parameter
         char *cmdStr = receiveBuffer + 3;
         char *paramStr = strchr(cmdStr, '!');
-        command_t cmd = {0};
-        cmd.param = 0;
+        commandID_t cmd;
+        uint32_t param = 0;
 
         if (paramStr)
         {
             *paramStr = '\0'; // Split command and param
             paramStr++;
-            cmd.param = (uint32_t)atoi(paramStr);
+            param = (uint32_t)atoi(paramStr);
         }
 
         // Map string to commandType_t
         if (strcmp(cmdStr, "CMD_NEXT_SCREEN") == 0)
-            cmd.type = CMD_NEXT_SCREEN;
+            cmd = CMD_NEXT_SCREEN;
         else if (strcmp(cmdStr, "CMD_PREV_SCREEN") == 0)
-            cmd.type = CMD_PREV_SCREEN;
+            cmd = CMD_PREV_SCREEN;
         else if (strcmp(cmdStr, "CMD_SELECT_DISPLAY_MODE") == 0)
-            cmd.type = CMD_SELECT_DISPLAY_MODE;
+            cmd = CMD_SELECT_DISPLAY_MODE;
         else if (strcmp(cmdStr, "CMD_SELECT_UNITS") == 0)
-            cmd.type = CMD_SELECT_UNITS;
+            cmd = CMD_SELECT_UNITS;
         else if (strcmp(cmdStr, "CMD_SET_STEP_GOAL") == 0)
-            cmd.type = CMD_SET_STEP_GOAL;
+            cmd = CMD_SET_STEP_GOAL;
         else if (strcmp(cmdStr, "CMD_RESET_COUNTER") == 0)
-            cmd.type = CMD_RESET_COUNTER;
+            cmd = CMD_RESET_COUNTER;
         else if (strcmp(cmdStr, "CMD_NOTIFY_GOAL_COMPLETE") == 0)
-            cmd.type = CMD_NOTIFY_GOAL_COMPLETE;
+            cmd = CMD_NOTIFY_GOAL_COMPLETE;
         else if (strcmp(cmdStr, "CMD_ENTER_TEST_MODE") == 0)
-            cmd.type = CMD_ENTER_TEST_MODE;
+            cmd = CMD_ENTER_TEST_MODE;
         else if (strcmp(cmdStr, "CMD_EXIT_TEST_MODE") == 0)
-            cmd.type = CMD_EXIT_TEST_MODE;
+            cmd = CMD_EXIT_TEST_MODE;
         else if (strcmp(cmdStr, "CMD_SET_STEP_COUNT") == 0)
-            cmd.type = CMD_SET_STEP_COUNT;
+            cmd = CMD_SET_STEP_COUNT;
         else if (strcmp(cmdStr, "CMD_SET_DISTANCE") == 0)
-            cmd.type = CMD_SET_DISTANCE;
+            cmd = CMD_SET_DISTANCE;
         else
         {
             SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Unknown command\"}\r\n");

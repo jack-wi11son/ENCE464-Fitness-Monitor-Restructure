@@ -222,3 +222,15 @@ static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_
     LineDisplay(toDraw, row, alignment);
 }
 
+
+// Test for commands
+void NextScreenDisplay(uint32_t param)
+{
+    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
+    // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
+    if (deviceStateInfo -> displayMode > 0) {
+        deviceStateInfo -> displayMode--;
+    } else {
+        deviceStateInfo -> displayMode = DISPLAY_NUM_STATES-1;
+    }
+}

@@ -32,12 +32,9 @@ typedef enum {
     CMD_EXIT_TEST_MODE,        // Exit test mode
     CMD_SET_STEP_COUNT,        // Directly set step count (test mode)
     CMD_SET_DISTANCE,          // Directly set distance (test mode)
-} commandType_t;
+    NUM_CMD_TYPES,             // Total number of command types
+} commandID_t;
 
-typedef struct {
-    commandType_t type;
-    uint32_t param;
-} command_t;
 
 typedef enum {
     CMD_SUCCESS,       // Command was successfully sent
@@ -47,7 +44,10 @@ typedef enum {
 } commandStatus_t;
 
 // Called by sources
-commandStatus_t SendCommand(command_t* cmd); 
+commandStatus_t SendCommand(commandID_t cmdID, uint32_t param);
+
+// Processes commands from the command queue
+void TaskCommand(void* params);
 
 // Initializes the command manager, creating necessary queues and tasks
 void InitCommand(void);
