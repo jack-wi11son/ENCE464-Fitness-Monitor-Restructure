@@ -43,6 +43,7 @@
 #include "display_manager.h"
 #include "button_manager.h"
 #include "serial_manager.h"
+#include "command_manager.h"
 
 #include "device_state.h"
 
@@ -251,6 +252,7 @@ int main(void)
     InitAccl();
     InitGoal();
     
+    InitCommand();
     InitSerial();
 
 

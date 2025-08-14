@@ -98,7 +98,7 @@ void TaskCommand(void* params) {
     command_t cmd;
     while (1) {
         ProcessCommand(&cmd);
-        vTaskDelay(pdMS_TO_TICKS(10)); // Adjust delay as needed
+        vTaskDelay(pdMS_TO_TICKS(50)); // Adjust delay as needed
     }
 }
 

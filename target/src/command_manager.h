@@ -51,7 +51,7 @@ typedef enum {
 commandStatus_t SendCommand(command_t cmd);
 
 // Processes commands from the command queue
-void TaskCommand(void* params);
+//void TaskCommand(void* params);
 
 // Initializes the command manager, creating necessary queues and tasks
 void InitCommand(void);
