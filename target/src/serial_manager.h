@@ -3,7 +3,7 @@
 
 // *******************************************************
 // 
-// uart_manager.c
+// serial_manager.h
 //
 // An interface for receiving and sending mainly serial
 // commands over UART.

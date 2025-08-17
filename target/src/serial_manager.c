@@ -1,6 +1,6 @@
 // *******************************************************
 // 
-// uart_manager.c
+// serial_manager.c
 //
 // An interface for receiving and sending mainly serial
 // commands over UART.
@@ -13,6 +13,7 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include "utils/ustdlib.h"
 
 #include "FreeRTOS.h"
@@ -67,7 +68,7 @@ void TaskSerial(void* params)
                 continue;
             }
 
-            // Find command and optional parameter
+            // Find command and parameter
             char *cmdStr = receiveBuffer + 3;
             char *paramStr = ustrstr(cmdStr, "!");
 
@@ -93,31 +94,9 @@ void TaskSerial(void* params)
             command_t cmd;
             cmd.param = param;
             SendBlockingSerialHal("Successish\r\n");
-            // Map string to commandType_t
-            if (ustrcmp(cmdStr, "CMD_NEXT_SCREEN") == 0)
-                cmd.ID = CMD_NEXT_SCREEN;
-            // else if (strcmp(cmdStr, "CMD_PREV_SCREEN") == 0)
-            //     cmd.ID = CMD_PREV_SCREEN;
-            // else if (strcmp(cmdStr, "CMD_SELECT_DISPLAY_MODE") == 0)
-            //     cmd.ID = CMD_SELECT_DISPLAY_MODE;
-            // else if (strcmp(cmdStr, "CMD_SELECT_UNITS") == 0)
-            //     cmd.ID = CMD_SELECT_UNITS;
-            // else if (strcmp(cmdStr, "CMD_SET_STEP_GOAL") == 0)
-            //     cmd.ID = CMD_SET_STEP_GOAL;
-            // else if (strcmp(cmdStr, "CMD_RESET_COUNTER") == 0)
-            //     cmd.ID = CMD_RESET_COUNTER;
-            // else if (strcmp(cmdStr, "CMD_NOTIFY_GOAL_COMPLETE") == 0)
-            //     cmd.ID = CMD_NOTIFY_GOAL_COMPLETE;
-            // else if (strcmp(cmdStr, "CMD_ENTER_TEST_MODE") == 0)
-            //     cmd.ID = CMD_ENTER_TEST_MODE;
-            // else if (strcmp(cmdStr, "CMD_EXIT_TEST_MODE") == 0)
-            //     cmd.ID = CMD_EXIT_TEST_MODE;
-            // else if (strcmp(cmdStr, "CMD_SET_STEP_COUNT") == 0)
-            //     cmd.ID = CMD_SET_STEP_COUNT;
-            // else if (strcmp(cmdStr, "CMD_SET_DISTANCE") == 0)
-            //     cmd.ID = CMD_SET_DISTANCE;
-            else
-            {
+            
+            // Map string to commandID_t, if it fails, send error
+            if (StringToIDCommand(cmdStr, &cmd) == false) {
                 SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Unknown command\"}\r\n");
                 continue;
             }

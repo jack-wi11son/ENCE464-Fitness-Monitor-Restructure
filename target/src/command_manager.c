@@ -12,6 +12,7 @@
 // *******************************************************
 
 #include "command_manager.h"
+#include "utils/ustdlib.h"
 #include "FreeRTOS.h"
 #include "queue.h"
 #include "task.h"
@@ -24,6 +25,7 @@
 // Constants
 //*****************************************************************************
 #define COMMAND_QUEUE_LENGTH 2
+#define MAX_COMMAND_STR_LEN 64
 
 
 //*****************************************************************************
@@ -53,6 +55,40 @@ static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
     // [CMD_SET_DISTANCE] = SetDistanceStepCounter
 };
 
+// Array of strings indexed by enum values
+static const char* const commandNames[NUM_CMD_IDS] = {
+    [CMD_NEXT_SCREEN] = "CMD_NEXT_SCREEN",
+    [CMD_PREV_SCREEN] = "CMD_PREV_SCREEN",
+    [CMD_SELECT_DISPLAY_MODE] = "CMD_SELECT_DISPLAY_MODE",
+    [CMD_SELECT_UNITS] = "CMD_SELECT_UNITS",
+    [CMD_SET_STEP_GOAL] = "CMD_SET_STEP_GOAL",
+    [CMD_RESET_COUNTER] = "CMD_RESET_COUNTER",
+    [CMD_NOTIFY_GOAL_COMPLETE] = "CMD_NOTIFY_GOAL_COMPLETE",
+    [CMD_ENTER_TEST_MODE] = "CMD_ENTER_TEST_MODE",
+    [CMD_EXIT_TEST_MODE] = "CMD_EXIT_TEST_MODE",
+    [CMD_SET_STEP_COUNT] = "CMD_SET_STEP_COUNT",
+    [CMD_SET_DISTANCE] = "CMD_SET_DISTANCE",
+};
+
+//*****************************************************************************
+// StringToIDCommand - Converts a string command to a commandID_t enum and 
+// fills the command_t struct with the ID and parameter.
+// Returns true if the command was successfully converted, false otherwise.
+//*****************************************************************************
+bool StringToIDCommand(const char* str, command_t* cmd) {
+    // Split param if needed
+    char cmdCopy[MAX_COMMAND_STR_LEN];
+    ustrncpy(cmdCopy, str, ustrlen(str) + 1);
+
+    for (int i = 0; i < NUM_CMD_IDS; i++) {
+        if (ustrcmp(cmdCopy, commandNames[i]) == 0) {
+            cmd->ID = i;
+            return true;
+        }
+    }
+    return false;
+}
+
 //*****************************************************************************
 // SendCommand - Sends a command to the command queue, called by various sources
 // Returns CMD_SUCCESS if the command was successfully sent, or an error code otherwise
@@ -71,29 +107,8 @@ commandStatus_t SendCommand(command_t cmd) {
     return CMD_QUEUE_ERROR; // Queue is not initialized or command ID is invalid
 }
 
-
 //*****************************************************************************
-// ProcessCommand - Processes a command from the queue
-// This function should be called by a task that continuously checks the queue
-// Returns CMD_SUCCESS if the command was processed, CMD_QUEUE_EMPTY if no command is available,
-// or CMD_QUEUE_ERROR if there was an error processing the command
-//*****************************************************************************
-// static commandStatus_t ProcessCommand(const command_t* cmd) {
-//     if (commandQueue != NULL) {
-//         if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
-
-//             commandFunctions[cmd->ID](cmd->param); // Call the corresponding function with the parameter
-            
-//             return CMD_SUCCESS; // Command processed successfully
-//         }
-//         return CMD_QUEUE_EMPTY; // Queue is empty, no command to process
-//     }
-//     return CMD_QUEUE_ERROR; // If queue is NULL or command processing fails
-    
-// }
-
-//*****************************************************************************
-// CommandManagerTask - Task that processes commands from the queue
+// TaskCommand - Task that processes commands from the queue
 // This task should be created in the main function or initialization code
 //*****************************************************************************
 void TaskCommand(void* params) {
