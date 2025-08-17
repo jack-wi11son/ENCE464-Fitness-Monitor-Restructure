@@ -40,7 +40,7 @@ static commandStatus_t status;
 typedef void (*commandFunc_t)(uint32_t param);
 
 static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
-    //[CMD_NEXT_SCREEN] = NextScreenDisplay,
+    [CMD_NEXT_SCREEN] = NextScreenDisplay,
     // [CMD_PREV_SCREEN] = PrevScreenDisplay,
     // [CMD_SELECT_DISPLAY_MODE] = SelectModeDisplay,
     // [CMD_SELECT_UNITS] = SelectUnitsDisplay,
@@ -116,11 +116,11 @@ void TaskCommand(void* params) {
 }
 
 void InitCommand(void) {
-    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(uint8_t));
+    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
     
     if (commandQueue == NULL) {
         // Oh no! The queue could not be created.
-        NextScreenDisplay(0);
+        //NextScreenDisplay(0);
     }
 
     // MOVE THIS TO MAIN FUNCTION WHEN CREATING TASKS
