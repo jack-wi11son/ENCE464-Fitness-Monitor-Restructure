@@ -181,6 +181,19 @@ uint32_t ReceiveNonBlockingSerialHal(char *pucBuffer, uint32_t bufferSize)
 
                 //uint32_t charsReceived = idx + 1;
                 idx = 0;  // ready for next line
+
+                // *** eat any extra \r or \n still in FIFO ***
+                while (UARTCharsAvail(UART_USB_BASE))
+                {
+                    char next = UARTCharGetNonBlocking(UART_USB_BASE);
+                    if (next != '\r' && next != '\n')
+                    {
+                        // put back in buffer start of next line
+                        lineBuffer[idx++] = next;
+                        break;
+                    }
+                }
+
                 return 10;
             }
         }
