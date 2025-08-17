@@ -1,3 +1,16 @@
+// *******************************************************
+// 
+// average.c
+//
+// Average calculation module
+// 
+// 
+//
+// Mae Cradock
+// Last modified: 27/07/25
+// 
+// *******************************************************
+
 #include "average.h"
 #include <stdbool.h>
 #include <stdlib.h>

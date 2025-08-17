@@ -1,48 +1,43 @@
-/*
- * display_manager.c
- *
- * Handles drawing to the device's screen, given its current state
- *
- *  Created on: 23/03/2022
- *      Author: Matthew Suter
- *
- *  FitnessThur9-1
- */
+// *******************************************************
+// 
+// display_manager.c
+//
+// Handles drawing to the device's screen, given its current state
+//
+//
+// Mae Cradock
+// Last modified:  
+// 
+// *******************************************************
 
-
-#include <stdint.h>
-#include <stdbool.h>
-#include <stdlib.h>
-#include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
-#include "inc/hw_ints.h"
-#include "driverlib/gpio.h"
-#include "driverlib/sysctl.h"
-#include "driverlib/systick.h"
-#include "driverlib/debug.h"
-#include "driverlib/pin_map.h"
-#include "utils/ustdlib.h"
-#include "stdio.h"
 #include "stdlib.h"
 #include "OrbitOLED/OrbitOLEDInterface.h"
 #include "utils/ustdlib.h"
-
-#include "serial_sender.h"
 #include "display_manager.h"
-
-#include "device_state.h"
 #include "step_counter_main.h"
 #include "new_goal_reader.h"
+#include "FreeRTOS.h"
+#include "task.h"
 
+// typedef enum {
+//     UNITS_SI = 0,       // Steps  /km
+//     UNITS_ALTERNATE,    // Percent/miles
+//     UNITS_NUM_TYPES,
+// } displayUnits_t;
 
 //********************************************************
 // Constants and static vars
 //********************************************************
-
 #define KM_TO_MILES 62/100 // Multiply by 0.6215 to convert, this should be good enough
 #define MS_TO_KMH 36/10
 #define TIME_UNIT_SCALE 60
+#define MS_PER_SECOND 1000
+#define RATE_DISPLAY_UPDATE_HZ 5
+#define RATE_SYSTICK_HZ 1000
 
+
+// static displayMode_t displayMode = DISPLAY_STEPS;
+// static displayUnits_t displayUnits= UNITS_SI;
 
 /*******************************************
  *      Local prototypes
@@ -222,3 +217,21 @@ static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_
     LineDisplay(toDraw, row, alignment);
 }
 
+// Display Task
+void TaskDisplay(void* args) {
+    deviceStateInfo_t *deviceState = GetDeviceState();
+    TickType_t lastWakeTime = xTaskGetTickCount();
+    for (;;) {
+        if (deviceState->flashTicksLeft > 0) {
+            deviceState->flashTicksLeft--;
+        }
+        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
+        UpdateDisplay(*deviceState, secondsElapsed);
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
+        
+    }
+}
+
+// displayMode_t* GetDisplayMode(void) {
+//     return &displayMode;
+// }

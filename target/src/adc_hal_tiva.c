@@ -1,3 +1,15 @@
+// *******************************************************
+// 
+// adc_hal_tiva.c
+//
+// ADC HAL for Tiva C Series
+// 
+// 
+//
+// Jack Willson
+// Last modified: 10/08/25
+// 
+// *******************************************************
 
 // Includes for ADC HAL on Tiva C Series
 // This file provides an interface for ADC operations on Tiva C Series microcontrollers.

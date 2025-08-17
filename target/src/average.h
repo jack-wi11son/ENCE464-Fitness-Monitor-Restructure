@@ -1,21 +1,20 @@
 #ifndef AVERAGE_H_
 #define AVERAGE_H_
 
+// *******************************************************
+// 
+// average.h
+//
+// Average calculation module
+// 
+// 
+//
+// Mae Cradock
+// Last modified: 27/07/25
+// 
+// *******************************************************
+
 #include <stdint.h>
-
-
-/*******************************************************
- *
- * average.h
- *
- * Support for calculating the average of a set of values.
- *
- * Mae Cradock
- * Last modified:  27/7/25
- *
- ********************************************************/
-
-
 
 typedef struct AverageStruct average_t;
 
