@@ -3,9 +3,9 @@
 
 // *******************************************************
 // Header file for switch reading module
+// 
 // Daniel Rabbidge
-//
-// FitnessThur9-1
+// Last modified: 21/4/22
 //
 // *******************************************************
 

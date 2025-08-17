@@ -1,29 +1,22 @@
-/*
- * Button_management.c
- *
- * Modifies the device's state according to the user's button and switch input
- *
- *  Created on: 31/03/2022
- *      Author: Daniel Rabbidge
- *
- *  FitnessThur9-1
- */
+// *******************************************************
+// 
+// button_manager.c
+//
+// Modifies the device's state according to the user's button 
+// and switch input
+// 
+//
+// Jack Willson
+// Last modified: 
+// 
+// *******************************************************
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
-#include "driverlib/gpio.h"
-#include "driverlib/sysctl.h"
-#include "driverlib/debug.h"
-#include "inc/tm4c123gh6pm.h"
 #include "buttons4.h"
-#include "display_manager.h"
 #include "button_manager.h"
 #include "switches.h"
-
 #include "step_counter_main.h"
-
 #include "new_goal_reader.h"
 
 

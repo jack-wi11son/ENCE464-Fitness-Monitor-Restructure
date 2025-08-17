@@ -1,14 +1,20 @@
-/*
- * accl_manager.h
- *
- *  Created on: 23/03/2022
- *      Author: Matt Suter
- *
- *  FitnessThur9-1
- */
-
 #ifndef ACCL_MANAGER_H_
 #define ACCL_MANAGER_H_
+
+// *******************************************************
+// 
+// accl_manager.h
+//
+// Reads and processes data from the ADXL345 accelerometer
+// 
+// 
+//
+// Ollie Saxton
+// Last modified: 
+// 
+// *******************************************************
+
+
 
 #include <stdint.h> // needed to init the vector type
 typedef struct{

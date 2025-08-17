@@ -1,17 +1,18 @@
 #ifndef ACC_H_
 #define ACC_H_
 
-/*******************************************************
- *
- * acc.h
- *
- * Support for interfacing with the ADXL345 accelerometer
- * on the Orbit BoosterPack.
- *
- * C.P. Moore
- * Last modified:  24/02/2020
- *
-*******************************************************/
+// *******************************************************
+// 
+// acc.h
+//
+// Support for interfacing with the ADXL345 accelerometer
+// on the Orbit BoosterPack.
+// 
+//
+// C.P. Moore
+// Last modified:  24/02/2020
+// 
+// *******************************************************
 
 /*
  * Accl Interrupt Pins
