@@ -11,6 +11,10 @@ To keep our codebase consistent and readable, please follow these naming convent
 - Use `camelCase_t` for typedef names.
 - **Example:** `vector3_t`, `deviceStateInfo_t`
 
+## Structs
+- Use `camelCase_t` for struct names.
+- **Example:** `commandStruct`
+
 ## Enums
 - Use all uppercase letters with underscores for enum values.
 - **Example:** `STATE_IDLE`, `DISPLAY_STEPS`

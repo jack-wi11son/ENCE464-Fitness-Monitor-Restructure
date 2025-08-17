@@ -52,17 +52,17 @@
 /**********************************************************
  * Constants and types
  **********************************************************/
-#define RATE_SYSTICK_HZ 1000
+
 #define RATE_IO_HZ 75
 #define RATE_ACCL_HZ 200
-#define RATE_DISPLAY_UPDATE_HZ 5
 #define FLASH_MESSAGE_TIME 2 // seconds
 
 #ifdef SERIAL_PLOTTING_ENABLED
 #define RATE_SERIAL_PLOT_HZ 100
 #endif // SERIAL_PLOTTING_ENABLED
 
-
+#define MS_PER_SECOND 1000
+#define RATE_DISPLAY_UPDATE_HZ 5
 
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
@@ -70,7 +70,7 @@
 
 #define TARGET_DISTANCE_DEFAULT 1000
 
-#define MS_PER_SECOND 1000
+
 #define TASK_STACK_SIZE_DEFAULT 512
 #define TASK_STACK_SIZE_SERIAL 256
 
@@ -196,19 +196,7 @@ void TaskAccl(void* args) {
     }
 }
 
-// Display Task
-void TaskDisplay(void* args) {
-    TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
-        if (deviceState->flashTicksLeft > 0) {
-            deviceState->flashTicksLeft--;
-        }
-        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
-        UpdateDisplay(*deviceState, secondsElapsed);
 
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
-    }
-}
 
 // Serial Task (if enabled)
 #ifdef SERIAL_PLOTTING_ENABLED
@@ -235,11 +223,9 @@ int main(void)
     // Device state
     deviceState = GetDeviceState();
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    deviceState->displayMode = DISPLAY_STEPS;
     deviceState->stepsTaken = 0;
     deviceState->currentGoal = TARGET_DISTANCE_DEFAULT;
     deviceState->debugMode = false;
-    deviceState->displayUnits= UNITS_SI;
     deviceState->workoutStartTick = 0;
     deviceState->flashTicksLeft = 0;
     deviceState->flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));

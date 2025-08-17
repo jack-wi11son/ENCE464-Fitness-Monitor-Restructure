@@ -1,18 +1,20 @@
-/*
- * button_manager.h
- *
- *  Created on: 1/04/2022
- *      Author: Daniel Rabbidge
- *
- *  FitnessThur9-1
- */
-
 #ifndef BUTTON_MANAGER_H_
 #define BUTTON_MANAGER_H_
-//#include "step_counter_main.h"
+
+// *******************************************************
+// 
+// button_manager.h
+//
+// Modifies the device's state according to the user's button 
+// and switch input
+// 
+//
+// Jack Willson
+// Last modified: 
+// 
+// *******************************************************
 
 #include "device_state.h"
-
 
 // Init this library
 void InitButton(void);

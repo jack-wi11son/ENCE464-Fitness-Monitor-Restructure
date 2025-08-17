@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+
 typedef enum {
     DISPLAY_STEPS = 0,
     DISPLAY_DISTANCE,
@@ -12,7 +13,7 @@ typedef enum {
     DISPLAY_NUM_STATES, // Automatically enumerates to the number of display states there can be
 } displayMode_t;
 
-
+//delete
 typedef enum {
     UNITS_SI = 0,       // Steps  /km
     UNITS_ALTERNATE,    // Percent/miles
@@ -33,6 +34,7 @@ typedef struct {
 } deviceStateInfo_t;
 
 deviceStateInfo_t* GetDeviceState(void);
+displayMode_t* GetDisplayMode(void);
 
 
 #endif /* DEVICE_STATE_H_ */
