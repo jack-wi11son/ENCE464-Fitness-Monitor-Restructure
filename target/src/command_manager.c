@@ -14,6 +14,7 @@
 #include "command_manager.h"
 #include "FreeRTOS.h"
 #include "queue.h"
+#include "task.h"
 
 #include "display_manager.h"
 #include "accl_manager.h"
@@ -22,13 +23,14 @@
 //*****************************************************************************
 // Constants
 //*****************************************************************************
-#define COMMAND_QUEUE_LENGTH 10
+#define COMMAND_QUEUE_LENGTH 2
 
 
 //*****************************************************************************
 // Static variables
 //*****************************************************************************
 static QueueHandle_t commandQueue = NULL;
+static commandStatus_t status;
 
 // THESE COULD GO TO A COMMAND CONFIG.H FILE
 //*****************************************************************************
@@ -76,19 +78,19 @@ commandStatus_t SendCommand(command_t cmd) {
 // Returns CMD_SUCCESS if the command was processed, CMD_QUEUE_EMPTY if no command is available,
 // or CMD_QUEUE_ERROR if there was an error processing the command
 //*****************************************************************************
-static commandStatus_t ProcessCommand(const command_t* cmd) {
-    if (commandQueue != NULL) {
-        if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
+// static commandStatus_t ProcessCommand(const command_t* cmd) {
+//     if (commandQueue != NULL) {
+//         if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
 
-            commandFunctions[cmd->ID](cmd->param); // Call the corresponding function with the parameter
+//             commandFunctions[cmd->ID](cmd->param); // Call the corresponding function with the parameter
             
-            return CMD_SUCCESS; // Command processed successfully
-        }
-        return CMD_QUEUE_EMPTY; // Queue is empty, no command to process
-    }
-    return CMD_QUEUE_ERROR; // If queue is NULL or command processing fails
+//             return CMD_SUCCESS; // Command processed successfully
+//         }
+//         return CMD_QUEUE_EMPTY; // Queue is empty, no command to process
+//     }
+//     return CMD_QUEUE_ERROR; // If queue is NULL or command processing fails
     
-}
+// }
 
 //*****************************************************************************
 // CommandManagerTask - Task that processes commands from the queue
@@ -97,14 +99,30 @@ static commandStatus_t ProcessCommand(const command_t* cmd) {
 void TaskCommand(void* params) {
     command_t cmd;
     while (1) {
-        ProcessCommand(&cmd);
-        vTaskDelay(pdMS_TO_TICKS(50)); // Adjust delay as needed
+        if (commandQueue != NULL) {
+            if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
+
+                commandFunctions[cmd.ID](cmd.param); // Call the corresponding function with the parameter
+                
+                status = CMD_SUCCESS; // Command processed successfully
+            }
+            status = CMD_QUEUE_EMPTY; // Queue is empty, no command to process
+        } else {
+            // If queue is NULL or command processing fails
+            status = CMD_QUEUE_ERROR;
+            vTaskDelay(pdMS_TO_TICKS(100)); // Wait before retrying
+        }
     }
 }
 
 void InitCommand(void) {
-    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
+    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(uint8_t));
     
+    if (commandQueue == NULL) {
+        // Oh no! The queue could not be created.
+        NextScreenDisplay(0);
+    }
+
     // MOVE THIS TO MAIN FUNCTION WHEN CREATING TASKS
     xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
 }

@@ -252,7 +252,7 @@ int main(void)
     InitAccl();
     InitGoal();
     
-    //InitCommand();
+    InitCommand();
     InitSerial();
 
 
