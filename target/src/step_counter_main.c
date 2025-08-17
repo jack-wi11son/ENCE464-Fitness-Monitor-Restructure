@@ -30,7 +30,7 @@
 #include "utils/ustdlib.h"
 #include "acc.h"
 #include "math.h"
-#include "adc_read.h"
+#include "new_goal_reader.h"
 #include "average.h"
 #include "FreeRTOS.h"
 #include "task.h"
@@ -42,6 +42,8 @@
 #include "accl_manager.h"
 #include "display_manager.h"
 #include "button_manager.h"
+
+#include "device_state.h"
 
 #include "step_counter_main.h"
 
@@ -59,14 +61,13 @@
 #endif // SERIAL_PLOTTING_ENABLED
 
 
-#define STEP_GOAL_ROUNDING 100
+
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
 #define DEFAULT_AVERAGE_ACCELEROMETER_SIZE 20
 
 #define TARGET_DISTANCE_DEFAULT 1000
 
-#define POT_SCALE_COEFF 20000/4095 // in steps, adjusting to account for the potentiometer's maximum possible reading
 #define MS_PER_SECOND 1000
 #define TASK_STACK_SIZE_DEFAULT 512
 #define TASK_STACK_SIZE_SERIAL 256
@@ -84,12 +85,14 @@ void InitClock (void);
 /*******************************************
  *      Globals
  *******************************************/
-deviceStateInfo_t deviceState; // Stored as one global so it can be accessed by other helper libs within this main module
+
 static average_t* average_x;
 static average_t* average_y;
 static average_t* average_z;
 static int16_t x, y, z;
 static uint8_t stepHigh;
+
+static deviceStateInfo_t* deviceState; // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
 
 
 
@@ -120,16 +123,16 @@ unsigned long readCurrentTick(void)
 // Flash a message onto the screen, overriding everything else
 void FlashMessage(char* toShow)
 {
-    deviceState.flashTicksLeft = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME;
+    deviceState->flashTicksLeft = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME;
 
     uint8_t i = 0;
     while (toShow[i] != '\0' && i < MAX_STR_LEN) {
-        (deviceState.flashMessage)[i] = toShow[i];
+        (deviceState->flashMessage)[i] = toShow[i];
 
         i++;
     }
 
-    deviceState.flashMessage[i] = '\0';
+    deviceState->flashMessage[i] = '\0';
     
 }
 
@@ -138,6 +141,29 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
     (void)pcFile; // unused
     (void)ulLine; // unused
     while (true);
+}
+
+void PollAcclAndUpdateSteps(void)
+{
+    vector3_t acc = GetAccl();
+    AddValueAverage(average_x, acc.x);
+    AddValueAverage(average_y, acc.y);
+    AddValueAverage(average_z, acc.z);
+    x = AvgRunningAverage(average_x);
+    y = AvgRunningAverage(average_y);
+    z = AvgRunningAverage(average_z);
+
+    uint16_t combined = sqrt(x*x + y*y + z*z);
+
+    if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
+        stepHigh = true;
+        deviceState->stepsTaken++;
+        if (deviceState->stepsTaken == deviceState->currentGoal && deviceState->flashTicksLeft == 0) {
+            FlashMessage("Goal reached!");
+        }
+    } else if (combined <= STEP_THRESHOLD_LOW) {
+        stepHigh = false;
+    }
 }
 
 
@@ -149,15 +175,8 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
 void TaskIO(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        UpdateStateButton(&deviceState);
-        PollADC();
-        
-
-        deviceState.newGoal = ReadADC() * POT_SCALE_COEFF;
-        deviceState.newGoal = (deviceState.newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
-        if (deviceState.newGoal == 0) {
-            deviceState.newGoal = STEP_GOAL_ROUNDING;
-        }
+        UpdateStateButton(deviceState);
+        UpdateGoal();
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_IO_HZ));
     }
 }
@@ -166,28 +185,10 @@ void TaskIO(void* args) {
 void TaskAccl(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        vector3_t acc = GetAccl();
-        AddValueAverage(average_x, acc.x);
-        AddValueAverage(average_y, acc.y);
-        AddValueAverage(average_z, acc.z);
-        x = AvgRunningAverage(average_x);
-        y = AvgRunningAverage(average_y);
-        z = AvgRunningAverage(average_z);
+        PollAcclAndUpdateSteps();
 
-        uint16_t combined = sqrt(x*x + y*y + z*z);
-
-        if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
-            stepHigh = true;
-            deviceState.stepsTaken++;
-            if (deviceState.stepsTaken == deviceState.currentGoal && deviceState.flashTicksLeft == 0) {
-                FlashMessage("Goal reached!");
-            }
-        } else if (combined <= STEP_THRESHOLD_LOW) {
-            stepHigh = false;
-        }
-
-        if (deviceState.stepsTaken == 0) {
-            deviceState.workoutStartTick = xTaskGetTickCount();
+        if (deviceState->stepsTaken == 0) {
+            deviceState->workoutStartTick = xTaskGetTickCount();
         }
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_ACCL_HZ));
     }
@@ -197,11 +198,11 @@ void TaskAccl(void* args) {
 void TaskDisplay(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        if (deviceState.flashTicksLeft > 0) {
-            deviceState.flashTicksLeft--;
+        if (deviceState->flashTicksLeft > 0) {
+            deviceState->flashTicksLeft--;
         }
-        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState.workoutStartTick) / RATE_SYSTICK_HZ;
-        UpdateDisplay(deviceState, secondsElapsed);
+        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
+        UpdateDisplay(*deviceState, secondsElapsed);
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
     }
 }
@@ -211,7 +212,7 @@ void TaskDisplay(void* args) {
 void TaskSerial(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        PlotSerial(deviceState.stepsTaken, x, y, z);
+        PlotSerial(deviceState->stepsTaken, x, y, z);
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_SERIAL_PLOT_HZ));
     }
 }
@@ -229,15 +230,16 @@ int main(void)
 {
 
     // Device state
+    deviceState = GetDeviceState();
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    deviceState.displayMode = DISPLAY_STEPS;
-    deviceState.stepsTaken = 0;
-    deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
-    deviceState.debugMode = false;
-    deviceState.displayUnits= UNITS_SI;
-    deviceState.workoutStartTick = 0;
-    deviceState.flashTicksLeft = 0;
-    deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+    deviceState->displayMode = DISPLAY_STEPS;
+    deviceState->stepsTaken = 0;
+    deviceState->currentGoal = TARGET_DISTANCE_DEFAULT;
+    deviceState->debugMode = false;
+    deviceState->displayUnits= UNITS_SI;
+    deviceState->workoutStartTick = 0;
+    deviceState->flashTicksLeft = 0;
+    deviceState->flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
 
 
     // Init libs
@@ -245,7 +247,7 @@ int main(void)
     InitDisplay();
     InitButton();
     InitAccl();
-    InitADC();
+    InitGoal();
     
     #ifdef SERIAL_PLOTTING_ENABLED
     InitSerial ();

@@ -22,6 +22,10 @@
 #include "button_manager.h"
 #include "switches.h"
 
+#include "step_counter_main.h"
+
+#include "new_goal_reader.h"
+
 
 //********************************************************
 // Constants and static vars
@@ -110,7 +114,8 @@ void UpdateStateButton(deviceStateInfo_t* deviceStateInfo)
             }
         } else {
             if ((currentDisplayMode == DISPLAY_SET_GOAL) && CheckButton(DOWN) == PUSHED) {
-                deviceStateInfo -> currentGoal = deviceStateInfo -> newGoal;
+                uint32_t newGoal = GetNewGoal();
+                deviceStateInfo -> currentGoal = newGoal;
                 deviceStateInfo -> displayMode = DISPLAY_STEPS;
 
                 allowLongPress = false; // Hacky solution: Protection against double-registering as a short press then a long press

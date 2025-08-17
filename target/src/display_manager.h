@@ -12,7 +12,8 @@
 #ifndef DISPLAY_MANAGER_H_
 #define DISPLAY_MANAGER_H_
 
-#include "step_counter_main.h"
+//#include "step_counter_main.h"
+#include "device_state.h"
 
 typedef enum {
     ALIGN_LEFT = 0,
