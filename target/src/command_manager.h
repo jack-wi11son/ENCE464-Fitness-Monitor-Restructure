@@ -22,18 +22,16 @@
 #endif
 
 typedef enum {
+    get,                       // Get device data and send JSON (e.g., steps, distance)
     CMD_NEXT_SCREEN,           // Cycle to next display screen
     CMD_PREV_SCREEN,           // Cycle to previous display screen
-    CMD_SELECT_DISPLAY_MODE,   // Choose steps or distance display
-    CMD_SELECT_UNITS,          // Change units (e.g., km/miles)
-    CMD_SET_STEP_GOAL,         // Set a new step goal
+    CMD_CHANGE_UNITS,          // Change units (e.g., km/miles, steps/dist)
+    CMD_SET_STEP_GOAL_VAL,     // Set a new step goal
+    CMD_SET_STEP_GOAL_ADC,      // Set a new step goal using ADC value
     CMD_RESET_COUNTER,         // Reset device state/data
-    CMD_NOTIFY_GOAL_COMPLETE,  // Notify user goal is completed
-    CMD_ENTER_TEST_MODE,       // Enter test mode
-    CMD_EXIT_TEST_MODE,        // Exit test mode
-    CMD_SET_STEP_COUNT,        // Directly set step count (test mode)
-    CMD_SET_DISTANCE,          // Directly set distance (test mode)
-    NUM_CMD_IDS,             // Total number of command types
+    CMD_NOTIFY_GOAL_COMPLETE,  // Notify user goal is completed ******UNSURE IF THIS IS NEEDED
+    CMD_SET_STEP_COUNT,        // Directly set step count
+    NUM_CMD_IDS,               // Total number of command types
 } commandID_t;
 
 typedef struct {

@@ -42,32 +42,28 @@ static commandStatus_t status;
 typedef void (*commandFunc_t)(uint32_t param);
 
 static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
+    // [get] = GetDeviceData,
     [CMD_NEXT_SCREEN] = NextScreenDisplay,
-    // [CMD_PREV_SCREEN] = PrevScreenDisplay,
-    // [CMD_SELECT_DISPLAY_MODE] = SelectModeDisplay,
-    // [CMD_SELECT_UNITS] = SelectUnitsDisplay,
-    // [CMD_SET_STEP_GOAL] = SetStepGoal,
+    [CMD_PREV_SCREEN] = PrevScreenDisplay,
+    [CMD_CHANGE_UNITS] = ChangeUnitsDisplay,
+    // [CMD_SET_STEP_GOAL_VAL] = SetStepGoalVal,
+    // [CMD_SET_STEP_GOAL_ADC] = SetStepGoalADC,
     // [CMD_RESET_COUNTER] = ResetDisplay,
     // [CMD_NOTIFY_GOAL_COMPLETE] = NotifyGoalComplete,
-    // [CMD_ENTER_TEST_MODE] = EnterTestModeStepCounter,
-    // [CMD_EXIT_TEST_MODE] = ExitTestModeStepCounter,
     // [CMD_SET_STEP_COUNT] = SetStepCountStepCounter,
-    // [CMD_SET_DISTANCE] = SetDistanceStepCounter
 };
 
 // Array of strings indexed by enum values
 static const char* const commandNames[NUM_CMD_IDS] = {
+    [get] = "get",
     [CMD_NEXT_SCREEN] = "CMD_NEXT_SCREEN",
     [CMD_PREV_SCREEN] = "CMD_PREV_SCREEN",
-    [CMD_SELECT_DISPLAY_MODE] = "CMD_SELECT_DISPLAY_MODE",
-    [CMD_SELECT_UNITS] = "CMD_SELECT_UNITS",
-    [CMD_SET_STEP_GOAL] = "CMD_SET_STEP_GOAL",
+    [CMD_CHANGE_UNITS] = "CMD_CHANGE_UNITS",
+    [CMD_SET_STEP_GOAL_VAL] = "CMD_SET_STEP_GOAL_VAL",
+    [CMD_SET_STEP_GOAL_ADC] = "CMD_SET_STEP_GOAL_ADC",
     [CMD_RESET_COUNTER] = "CMD_RESET_COUNTER",
     [CMD_NOTIFY_GOAL_COMPLETE] = "CMD_NOTIFY_GOAL_COMPLETE",
-    [CMD_ENTER_TEST_MODE] = "CMD_ENTER_TEST_MODE",
-    [CMD_EXIT_TEST_MODE] = "CMD_EXIT_TEST_MODE",
     [CMD_SET_STEP_COUNT] = "CMD_SET_STEP_COUNT",
-    [CMD_SET_DISTANCE] = "CMD_SET_DISTANCE",
 };
 
 //*****************************************************************************
@@ -95,7 +91,7 @@ bool StringToIDCommand(const char* str, command_t* cmd) {
 //*****************************************************************************
 commandStatus_t SendCommand(command_t cmd) {
     if (commandQueue != NULL) {
-        if (cmd.ID < NUM_CMD_IDS ){//&& commandFunctions[cmd.ID] != NULL) {
+        if (cmd.ID < NUM_CMD_IDS && commandFunctions[cmd.ID] != NULL) {
 
             if (xQueueSend(commandQueue, &cmd, 0) == pdPASS) {
                 return CMD_SUCCESS;

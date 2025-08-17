@@ -234,3 +234,21 @@ void NextScreenDisplay(uint32_t param)
         deviceStateInfo -> displayMode = DISPLAY_NUM_STATES-1;
     }
 }
+
+
+void PrevScreenDisplay(uint32_t param)
+{
+    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
+    // Can't use mod, as enums behave like an unsigned int, so (n+1)%n != 0
+    deviceStateInfo -> displayMode = (deviceStateInfo -> displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
+}
+
+void ChangeUnitsDisplay(uint32_t param)
+{
+    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
+    if (deviceStateInfo -> displayUnits == UNITS_SI) {
+        deviceStateInfo -> displayUnits = UNITS_ALTERNATE;
+    } else {
+        deviceStateInfo -> displayUnits = UNITS_SI;
+    }
+}
