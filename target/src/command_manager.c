@@ -24,7 +24,7 @@
 //*****************************************************************************
 // Constants
 //*****************************************************************************
-#define COMMAND_QUEUE_LENGTH 2
+#define COMMAND_QUEUE_LENGTH 5
 #define MAX_COMMAND_STR_LEN 64
 
 
@@ -32,15 +32,13 @@
 // Static variables
 //*****************************************************************************
 static QueueHandle_t commandQueue = NULL;
-static commandStatus_t status;
+static commandStatus_t status; //Unused 
 
 // THESE COULD GO TO A COMMAND CONFIG.H FILE
-//*****************************************************************************
-// Command Function pointers and mapping
-//*****************************************************************************
-
+// Command Function pointer
 typedef void (*commandFunc_t)(uint32_t param);
 
+// Array of command functions indexed by commandID_t
 static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
     // [get] = GetDeviceData,
     [CMD_NEXT_SCREEN] = NextScreenDisplay,
@@ -65,6 +63,8 @@ static const char* const commandNames[NUM_CMD_IDS] = {
     [CMD_NOTIFY_GOAL_COMPLETE] = "CMD_NOTIFY_GOAL_COMPLETE",
     [CMD_SET_STEP_COUNT] = "CMD_SET_STEP_COUNT",
 };
+
+
 
 //*****************************************************************************
 // StringToIDCommand - Converts a string command to a commandID_t enum and 
