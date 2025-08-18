@@ -19,7 +19,7 @@ host-test:
   script:
     - cmake -B build tests
     - cmake --build build --parallel
-    - ctest --test-dir build --output-on-error --output-junit results.xml
+    - ctest --test-dir build --output-on-failure --output-junit results.xml
   artifacts:
     when: always
     reports:

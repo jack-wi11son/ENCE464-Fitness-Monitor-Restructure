@@ -86,9 +86,14 @@ variables boxes. Then click **New** to add each path.
 ## In-circuit debugger driver
 
 You will need to download the [Stellaris ICDI Drivers](https://www.ti.com/tool/STELLARIS_ICDI_DRIVERS).
-Follow the instructions in the installation guide in the link. Note that if you
-have installed Code Composer Studio (e.g. for ENCE361), then the drivers will
-already be installed.
+Carefully follow the instructions in section 3 (p. 7, "Driver Installation Using
+Windows 7 or Windows 8") of the installation guide PDF linked under the
+"Technical Documentation" section of that page. Make sure you manually install
+the driver for *all three* interfaces listed under the "Other devices" section
+of *Device Manager* as explained in the instructions.
+
+Note that if you have installed Code Composer Studio (e.g. for ENCE361), then
+the drivers may already be installed.
 
 ## Embedded and host toolchains
 

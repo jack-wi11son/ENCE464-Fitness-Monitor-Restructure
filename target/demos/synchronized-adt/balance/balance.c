@@ -28,7 +28,7 @@ Balance* Balance_new(void) {
 
     // If there's not enough memory to allocate the balance then
     // something is badly wrong with our program...
-    ASSERT(balance != nullptr && mutex != nullptr);
+    ASSERT(balance != NULL && mutex != NULL);
 
     balance->mutex = mutex;
     balance->amount = 0;
@@ -42,14 +42,14 @@ Balance* Balance_new(void) {
 // the mutex. 
 
 void Balance_add(Balance* self, uint32_t value) {
-    ASSERT(self != nullptr);
+    ASSERT(self != NULL);
     lock(self);
     self->amount += value;
     unlock(self);
 }
 
 void Balance_remove(Balance* self, uint32_t value) {
-    ASSERT(self != nullptr);
+    ASSERT(self != NULL);
     lock(self);
     if (value > self->amount) {
         self->overdrawn = true;
@@ -61,7 +61,7 @@ void Balance_remove(Balance* self, uint32_t value) {
 }
 
 uint32_t Balance_getAmount(Balance* self) {
-    ASSERT(self != nullptr);
+    ASSERT(self != NULL);
     lock(self);
     uint32_t localAmount = self->amount;
     unlock(self);
@@ -69,7 +69,7 @@ uint32_t Balance_getAmount(Balance* self) {
 }
 
 bool Balance_isOverdrawn(Balance* self) {
-    ASSERT(self != nullptr);
+    ASSERT(self != NULL);
     lock(self);
     bool localOverdrawn = self->overdrawn;
     unlock(self);
