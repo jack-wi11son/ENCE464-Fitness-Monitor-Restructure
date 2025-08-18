@@ -11,6 +11,7 @@
 */
 
 #include <stdint.h>
+#include <stdbool.h>
 
 // Hardware platform libraries
 #include "OrbitOLED/OrbitOLEDInterface.h"
@@ -106,17 +107,17 @@ Balance* balance;
 
 // The updateA task has delays of 0, which means that it essentially
 // runs continuously unless preempted.
-UpdateTaskParams updateA = {.balance = nullptr,
+UpdateTaskParams updateA = {.balance = NULL,
                             .amount = 1,
                             .add_delay_ticks = 0,
                             .remove_delay_ticks = 0,
                             .loop_limit = 100};
-UpdateTaskParams updateB = {.balance = nullptr,
+UpdateTaskParams updateB = {.balance = NULL,
                             .amount = 2,
                             .add_delay_ticks = 3,
                             .remove_delay_ticks = 5,
                             .loop_limit = 1000};
-UpdateTaskParams updateC = {.balance = nullptr,
+UpdateTaskParams updateC = {.balance = NULL,
                             .amount = 4,
                             .add_delay_ticks = 17,
                             .remove_delay_ticks = 23,
@@ -148,8 +149,9 @@ int main(void) {
 
 // This is an error handling function called when FreeRTOS asserts.
 // Should be used for debugging purposes
-void vAssertCalled([[maybe_unused]] const char* pcFile,
-                   [[maybe_unused]] unsigned long ulLine) {
+void vAssertCalled(const char* pcFile, unsigned long ulLine) {
+    (void)pcFile;
+    (void)ulLine;
     while (1) {
         continue;
     }

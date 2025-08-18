@@ -1,5 +1,5 @@
 add_tiva_executable(synchronized-adt synchronized-adt.c balance/balance.c)
 add_program_target(synchronized-adt)
-set_target_properties(synchronized-adt PROPERTIES C_STANDARD 23)
+set_target_properties(synchronized-adt PROPERTIES C_STANDARD 11)
 target_link_libraries(synchronized-adt PRIVATE tivaware freertos::heap-4 OrbitOLED)
 target_include_directories(synchronized-adt PUBLIC . balance)

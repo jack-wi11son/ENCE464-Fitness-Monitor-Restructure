@@ -6,6 +6,7 @@
 */
 
 #include <stdint.h>
+#include <stdbool.h>
 
 // Hardware platform libraries
 #include <driverlib/gpio.h>
@@ -78,15 +79,15 @@ void PingTask_init() {
     button_timer =
         xTimerCreate("ButtonTimer", pdMS_TO_TICKS(BUTTON_INTERVAL_MSEC), pdTRUE,
                      NULL, timer_button_poll);
-    ASSERT(button_timer != nullptr);
+    ASSERT(button_timer != NULL);
 
     // The 1 second repeating timer is activated in the PINGING state
     ping_timer = xTimerCreate("PingTimer", pdMS_TO_TICKS(PING_INTERVAL_MSEC),
                               pdTRUE, NULL, timer_tick);
-    ASSERT(ping_timer != nullptr);
+    ASSERT(ping_timer != NULL);
 
     input = xQueueCreate(INPUT_QUEUE_SIZE, sizeof(Message));
-    ASSERT(input != nullptr);
+    ASSERT(input != NULL);
 }
 
 // The task is structured as an event-driven state machine that blocks waiting
@@ -96,10 +97,10 @@ void PingTask(void* arg) {
     Message msg;
     TaskState task_state;
 
-    ASSERT(arg != nullptr);
+    ASSERT(arg != NULL);
 
     config = (PingTaskConfig*)arg;
-    ASSERT(config->reflectors != nullptr);
+    ASSERT(config->reflectors != NULL);
 
     // Initial state
     task_state = ping_state_idle_enter();
@@ -210,7 +211,8 @@ static TaskState ping_state_pinging(const Message* msg) {
 
 // Callback used by the PINGING timer. Generates a "timer tick" event
 // each time the timer fires
-static void timer_tick([[maybe_unused]] TimerHandle_t timer) {
+static void timer_tick(TimerHandle_t timer) {
+    (void)timer;
     const Message msg = {.event = EV_TIMER_TICK};
     xQueueSend(input, &msg, 0);
 }

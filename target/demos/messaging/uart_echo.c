@@ -6,6 +6,7 @@
 */
 
 #include <stdint.h>
+#include <stdbool.h>
 #include <string.h>
 
 // Hardware platform libraries
@@ -42,8 +43,8 @@ static char msg[MSG_BUF_LEN];
 static const char ECHO_STRING[] = "Echo: ";
 static char echo[sizeof(msg) + sizeof(ECHO_STRING)];
 
-// Note: for C prior to C23 use _Static_assert
-static_assert(sizeof(msg) > RX_BUF_LEN,
+// Note: for C23 and above use static_assert
+_Static_assert(sizeof(msg) > RX_BUF_LEN,
               "Message buffer must be larger than receive FIFO");
 
 // FreeRTOS channel between ISR and Task
@@ -67,7 +68,7 @@ void UartEcho_init(void) {
     // Create the ISR message buffer
     const size_t message_buffer_bytes = 128;
     uart_msg_buf = xMessageBufferCreate(message_buffer_bytes);
-    ASSERT(uart_msg_buf != nullptr);
+    ASSERT(uart_msg_buf != NULL);
 
     // Setup hardware
     SysCtlPeripheralEnable(SYSCTL_PERIPH_UART0);
@@ -106,11 +107,11 @@ void UartEcho_init(void) {
     UARTEnable(UART0_BASE);
 }
 
-void UartEchoTask([[maybe_unused]] void* arg) {
+void UartEchoTask(void* arg) {
     size_t rcv_bytes = 0;
     uint32_t msg_index = 0;
 
-    ASSERT(arg != nullptr);
+    ASSERT(arg != NULL);
     uint32_t line = ((UartEchoTaskConfig*)arg)->oled_line;
 
     OledTask_print("Echoing...", 0, line);
@@ -190,7 +191,7 @@ static void uart_receive_isr(void) {
 }
 
 static void uart_string_out(char* str) {
-    ASSERT(str != nullptr);
+    ASSERT(str != NULL);
     while (*str) {
         UARTCharPut(UART0_BASE, *str++);
     }

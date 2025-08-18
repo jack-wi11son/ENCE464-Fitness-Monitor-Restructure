@@ -6,6 +6,7 @@
 */
 
 #include <stdint.h>
+#include <stdbool.h>
 
 // Hardware platform libraries
 #include "FreeRTOSConfig.h"
@@ -59,7 +60,7 @@ static const char blankLine[OLED_LINE_LEN + 1] = "                ";
 
 static void OledTask_setup();
 static void OledTask_dispatch(const OledMsg* msg);
-static void OledTask([[maybe_unused]] void* params);
+static void OledTask(void* params);
 
 
 //-----------------------------------------------------------------------------
@@ -76,7 +77,7 @@ void OledTask_clear_line(uint32_t row) {
 }
 
 void OledTask_print(const char* str, uint32_t column, uint32_t row) {
-    ASSERT(str != nullptr);
+    ASSERT(str != NULL);
     
     OledMsg printMsg = {.event = PRINT, .str = {0}};
 
@@ -92,7 +93,7 @@ void OledTask_create(int16_t priority) {
     OLEDInitialise();
 
     queue = xQueueCreate(OLED_QUEUE_SIZE, sizeof(OledMsg));
-    ASSERT(queue != nullptr);
+    ASSERT(queue != NULL);
 
     xTaskCreate(&OledTask, "OLED", OLED_STACK_SIZE, NULL, priority, NULL);
 }
@@ -101,8 +102,9 @@ void OledTask_create(int16_t priority) {
 // Internal implementation
 
 // Update the OLED on demand
-static void OledTask([[maybe_unused]] void* params) {
-
+static void OledTask(void* params) {
+    (void)params;
+    
     static OledMsg message;
 
     for (;;) {

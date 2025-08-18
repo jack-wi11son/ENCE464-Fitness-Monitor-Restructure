@@ -24,6 +24,7 @@
 #define BALANCE_H_
 
 #include <stdint.h>
+#include <stdbool.h>
 
 // Set BALANCE_SYNCHRONIZED to 1 to use synchronized access to the balance.
 // Set BALANCE_SYNCHRONIZED to 0 if you'd like to experiment with
