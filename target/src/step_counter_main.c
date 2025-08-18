@@ -41,7 +41,7 @@
 
 #include "accl_manager.h"
 #include "display_manager.h"
-#include "button_manager.h"
+#include "input_manager.h"
 #include "serial_manager.h"
 #include "command_manager.h"
 

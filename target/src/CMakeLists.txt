@@ -1,7 +1,7 @@
 add_tiva_executable(fitness-tracker
     accl_manager.c
     new_goal_reader.c
-    button_manager.c
+    input_manager.c
     buttons4.c
     display_manager.c
     i2c_driver.c

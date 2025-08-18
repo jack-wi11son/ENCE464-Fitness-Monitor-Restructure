@@ -1,9 +1,9 @@
-#ifndef BUTTON_MANAGER_H_
-#define BUTTON_MANAGER_H_
+#ifndef INPUT_MANAGER_H_
+#define INPUT_MANAGER_H_
 
 // *******************************************************
 // 
-// button_manager.c
+// input_manager.h
 //
 // Queues Commands from the input command module based
 // on button and switch state.
@@ -22,4 +22,4 @@ void InitButton(void);
 // Run at a fixed rate, modifies the device state according to the user's button and switch inputs
 void UpdateStateButton(void);
 
-#endif /* BUTTON_MANAGER_H_ */
+#endif /* INPUT_MANAGER_H_ */

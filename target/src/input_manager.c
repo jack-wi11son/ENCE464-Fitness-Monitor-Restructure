@@ -1,6 +1,6 @@
 // *******************************************************
 // 
-// button_manager.c
+// input_manager.c
 //
 // Queues Commands from the input command module based
 // on button and switch state.
@@ -14,7 +14,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "buttons4.h"
-#include "button_manager.h"
+#include "input_manager.h"
 #include "switches.h"
 #include "step_counter_main.h"
 #include "input_commands.h"
