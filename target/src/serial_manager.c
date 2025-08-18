@@ -20,7 +20,7 @@
 #include "task.h"
 
 #include "serial_manager.h"
-#include "serial_hal.h"
+#include "HAL/serial_hal.h"
 #include "command_manager.h"
 
 //*****************************************************************************

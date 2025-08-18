@@ -14,8 +14,20 @@
 #include "inc/hw_memmap.h"
 #include "driverlib/gpio.h"
 #include "driverlib/sysctl.h"
-#include "switches.h"
+#include "switches_hal.h"
 
+//*****************************************************************************
+// Constants
+//*****************************************************************************
+//enum SWNames {UP = 0, DOWN, LEFT, RIGHT, NUM_BUTS};
+enum SWStates {SW_UP = 0, SW_DOWN, SW_NO_CHANGE};
+// SW1
+#define SW1_PERIPH  SYSCTL_PERIPH_GPIOA
+#define SW1_PORT_BASE  GPIO_PORTA_BASE
+#define SW1_PIN  GPIO_PIN_7
+#define SW1_NORMAL  false
+
+#define NUM_SW_POLLS 3
 
 // *******************************************************
 // Globals to module
