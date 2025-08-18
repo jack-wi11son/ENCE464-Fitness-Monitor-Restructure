@@ -13,13 +13,12 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "buttons4.h"
 #include "input_manager.h"
-#include "switches.h"
-#include "step_counter_main.h"
 #include "input_commands.h"
 
-#include "serial_hal.h"
+#include "buttons4.h"
+#include "switches.h"
+
 
 //********************************************************
 // Constants and static vars
