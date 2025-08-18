@@ -29,8 +29,8 @@ typedef struct {
     unsigned long workoutStartTick;
 
     // For displaying temporary messages over the top of everything else
-    char *flashMessage;
-    unsigned long flashTicksLeft;
+    // char *flashMessage;
+    // unsigned long flashTicksLeft;
 } deviceStateInfo_t;
 
 deviceStateInfo_t* GetDeviceState(void);
