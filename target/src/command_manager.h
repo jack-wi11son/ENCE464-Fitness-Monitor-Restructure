@@ -26,11 +26,14 @@ typedef enum {
     CMD_NEXT_SCREEN,           // Cycle to next display screen
     CMD_PREV_SCREEN,           // Cycle to previous display screen
     CMD_CHANGE_UNITS,          // Change units (e.g., km/miles, steps/dist)
+    CMD_SET_DEBUG_MODE,
     CMD_SET_STEP_GOAL_VAL,     // Set a new step goal
     CMD_SET_STEP_GOAL_ADC,      // Set a new step goal using ADC value
     CMD_RESET_COUNTER,         // Reset device state/data
     CMD_NOTIFY_GOAL_COMPLETE,  // Notify user goal is completed ******UNSURE IF THIS IS NEEDED
     CMD_SET_STEP_COUNT,        // Directly set step count
+    CMD_INC_STEP_COUNT,         // Increment step count
+    CMD_DEC_STEP_COUNT,         // Decrement step count
     NUM_CMD_IDS,               // Total number of command types
 } commandID_t;
 

@@ -44,6 +44,7 @@ static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
     [CMD_NEXT_SCREEN] = NextScreenDisplay,
     [CMD_PREV_SCREEN] = PrevScreenDisplay,
     [CMD_CHANGE_UNITS] = ChangeUnitsDisplay,
+    [CMD_SET_DEBUG_MODE] = SetDebugModeDisplay,
     // [CMD_SET_STEP_GOAL_VAL] = SetStepGoalVal,
     // [CMD_SET_STEP_GOAL_ADC] = SetStepGoalADC,
     // [CMD_RESET_COUNTER] = ResetDisplay,

@@ -49,6 +49,7 @@ static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_
 
 static displayMode_t displayMode;
 static displayUnits_t displayUnits;
+static bool debugMode = false;
 
 /*******************************************
  *      Global functions
@@ -266,3 +267,21 @@ void ChangeUnitsDisplay(uint32_t param)
     }
 }
 
+void SetDebugModeDisplay(uint32_t param)
+{
+    if (param == 0) {
+        debugMode = false;
+    } else {
+        debugMode = true;
+    }
+}
+
+displayMode_t GetModeDisplay(void)
+{
+    return displayMode;
+}
+
+bool GetDebugModeDisplay(void)
+{
+    return debugMode;
+}

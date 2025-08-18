@@ -3,14 +3,14 @@
 
 // *******************************************************
 // 
-// button_manager.h
+// button_manager.c
 //
-// Modifies the device's state according to the user's button 
-// and switch input
+// Queues Commands from the input command module based
+// on button and switch state.
 // 
 //
-// Jack Willson
-// Last modified: 
+// Mae Cradock
+// Last modified: 18/08/2025
 // 
 // *******************************************************
 

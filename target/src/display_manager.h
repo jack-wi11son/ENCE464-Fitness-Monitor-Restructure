@@ -48,8 +48,11 @@ void TaskDisplay(void* args);
 void NextScreenDisplay(uint32_t param);
 void PrevScreenDisplay(uint32_t param);
 void ChangeUnitsDisplay(uint32_t param);
+void SetDebugModeDisplay(uint32_t param);
 
-displayMode_t GetDisplayMode(void);
+displayMode_t GetModeDisplay(void);
+
+bool GetDebugModeDisplay(void);
 
 
 #endif /* DISPLAY_MANAGER_H_ */
