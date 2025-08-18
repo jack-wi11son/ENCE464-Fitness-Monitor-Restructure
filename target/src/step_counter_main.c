@@ -10,7 +10,7 @@
  */
 
 // Comment this out to disable serial plotting
-//#define SERIAL_PLOTTING_ENABLED
+// #define SERIAL_PLOTTING_ENABLED
 
 
 #include <stdint.h>
@@ -35,13 +35,15 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-#ifdef SERIAL_PLOTTING_ENABLED
-#include "serial_sender.h"
-#endif //SERIAL_PLOTTING_ENABLED
+#ifdef UNIT_TEST
+#include "serial_hal.h"
+#endif
 
 #include "accl_manager.h"
 #include "display_manager.h"
 #include "button_manager.h"
+#include "serial_manager.h"
+#include "command_manager.h"
 
 #include "device_state.h"
 
@@ -236,9 +238,8 @@ int main(void)
     InitAccl();
     InitGoal();
     
-    #ifdef SERIAL_PLOTTING_ENABLED
-    InitSerial ();
-    #endif // SERIAL_PLOTTING_ENABLED
+    InitCommand();
+    InitSerial();
 
 
     // Allocate shared resources
@@ -253,6 +254,8 @@ int main(void)
     xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
     xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
 
+
+    // Eventually remove this!!!
     #ifdef SERIAL_PLOTTING_ENABLED
     xTaskCreate(TaskSerial, "TaskSerial", TASK_STACK_SIZE_SERIAL, NULL, 1, NULL);
     #endif // SERIAL_PLOTTING_ENABLED

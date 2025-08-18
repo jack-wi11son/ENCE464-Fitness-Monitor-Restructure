@@ -13,6 +13,7 @@
 #include "stdlib.h"
 #include "OrbitOLED/OrbitOLEDInterface.h"
 #include "utils/ustdlib.h"
+
 #include "display_manager.h"
 #include "step_counter_main.h"
 #include "new_goal_reader.h"
@@ -217,6 +218,7 @@ static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_
     LineDisplay(toDraw, row, alignment);
 }
 
+
 // Display Task
 void TaskDisplay(void* args) {
     deviceStateInfo_t *deviceState = GetDeviceState();
@@ -232,6 +234,33 @@ void TaskDisplay(void* args) {
     }
 }
 
-// displayMode_t* GetDisplayMode(void) {
-//     return &displayMode;
-// }
+
+// Test for commands
+void NextScreenDisplay(uint32_t param)
+{
+    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
+    // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
+    if (deviceStateInfo -> displayMode > 0) {
+        deviceStateInfo -> displayMode--;
+    } else {
+        deviceStateInfo -> displayMode = DISPLAY_NUM_STATES-1;
+    }
+}
+
+
+void PrevScreenDisplay(uint32_t param)
+{
+    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
+    // Can't use mod, as enums behave like an unsigned int, so (n+1)%n != 0
+    deviceStateInfo -> displayMode = (deviceStateInfo -> displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
+}
+
+void ChangeUnitsDisplay(uint32_t param)
+{
+    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
+    if (deviceStateInfo -> displayUnits == UNITS_SI) {
+        deviceStateInfo -> displayUnits = UNITS_ALTERNATE;
+    } else {
+        deviceStateInfo -> displayUnits = UNITS_SI;
+    }
+}

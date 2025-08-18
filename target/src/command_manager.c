@@ -1,0 +1,160 @@
+// *******************************************************
+// 
+// command_manager.c
+//
+// An interface for managing commands from vaious sources.
+//
+// 
+//
+// Jack Willson
+// Last modified:  12-08-2025
+// 
+// *******************************************************
+
+#include "command_manager.h"
+#include "utils/ustdlib.h"
+#include "FreeRTOS.h"
+#include "queue.h"
+#include "task.h"
+
+#include "display_manager.h"
+#include "accl_manager.h"
+
+
+//*****************************************************************************
+// Constants
+//*****************************************************************************
+#define COMMAND_QUEUE_LENGTH 5
+#define MAX_COMMAND_STR_LEN 64
+
+
+//*****************************************************************************
+// Static variables
+//*****************************************************************************
+static QueueHandle_t commandQueue = NULL;
+static commandStatus_t status; //Unused 
+
+// THESE COULD GO TO A COMMAND CONFIG.H FILE
+// Command Function pointer
+typedef void (*commandFunc_t)(uint32_t param);
+
+// Array of command functions indexed by commandID_t
+static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
+    // [get] = GetDeviceData,
+    [CMD_NEXT_SCREEN] = NextScreenDisplay,
+    [CMD_PREV_SCREEN] = PrevScreenDisplay,
+    [CMD_CHANGE_UNITS] = ChangeUnitsDisplay,
+    // [CMD_SET_STEP_GOAL_VAL] = SetStepGoalVal,
+    // [CMD_SET_STEP_GOAL_ADC] = SetStepGoalADC,
+    // [CMD_RESET_COUNTER] = ResetDisplay,
+    // [CMD_NOTIFY_GOAL_COMPLETE] = NotifyGoalComplete,
+    // [CMD_SET_STEP_COUNT] = SetStepCountStepCounter,
+};
+
+// Array of strings indexed by enum values
+static const char* const commandNames[NUM_CMD_IDS] = {
+    [get] = "get",
+    [CMD_NEXT_SCREEN] = "CMD_NEXT_SCREEN",
+    [CMD_PREV_SCREEN] = "CMD_PREV_SCREEN",
+    [CMD_CHANGE_UNITS] = "CMD_CHANGE_UNITS",
+    [CMD_SET_STEP_GOAL_VAL] = "CMD_SET_STEP_GOAL_VAL",
+    [CMD_SET_STEP_GOAL_ADC] = "CMD_SET_STEP_GOAL_ADC",
+    [CMD_RESET_COUNTER] = "CMD_RESET_COUNTER",
+    [CMD_NOTIFY_GOAL_COMPLETE] = "CMD_NOTIFY_GOAL_COMPLETE",
+    [CMD_SET_STEP_COUNT] = "CMD_SET_STEP_COUNT",
+};
+
+
+
+//*****************************************************************************
+// StringToIDCommand - Converts a string command to a commandID_t enum and 
+// fills the command_t struct with the ID and parameter.
+// Returns true if the command was successfully converted, false otherwise.
+//*****************************************************************************
+bool StringToIDCommand(const char* str, command_t* cmd) {
+    // Split param if needed
+    char cmdCopy[MAX_COMMAND_STR_LEN];
+    ustrncpy(cmdCopy, str, ustrlen(str) + 1);
+
+    for (int i = 0; i < NUM_CMD_IDS; i++) {
+        if (ustrcmp(cmdCopy, commandNames[i]) == 0) {
+            cmd->ID = i;
+            return true;
+        }
+    }
+    return false;
+}
+
+//*****************************************************************************
+// SendCommand - Sends a command to the command queue, called by various sources
+// Returns CMD_SUCCESS if the command was successfully sent, or an error code otherwise
+//*****************************************************************************
+commandStatus_t SendCommand(command_t cmd) {
+    if (commandQueue != NULL) {
+        if (cmd.ID < NUM_CMD_IDS && commandFunctions[cmd.ID] != NULL) {
+
+            if (xQueueSend(commandQueue, &cmd, 0) == pdPASS) {
+                return CMD_SUCCESS;
+            } else {
+                return CMD_QUEUE_FULL; // Queue is full
+            }
+        }
+    } 
+    return CMD_QUEUE_ERROR; // Queue is not initialized or command ID is invalid
+}
+
+//*****************************************************************************
+// TaskCommand - Task that processes commands from the queue
+// This task should be created in the main function or initialization code
+//*****************************************************************************
+void TaskCommand(void* params) {
+    command_t cmd;
+    while (1) {
+        if (commandQueue != NULL) {
+            if (xQueueReceive(commandQueue, &cmd, portMAX_DELAY) == pdPASS) {
+
+                commandFunctions[cmd.ID](cmd.param); // Call the corresponding function with the parameter
+                
+                status = CMD_SUCCESS; // Command processed successfully
+            }
+            status = CMD_QUEUE_EMPTY; // Queue is empty, no command to process
+        } else {
+            // If queue is NULL or command processing fails
+            status = CMD_QUEUE_ERROR;
+            vTaskDelay(pdMS_TO_TICKS(100)); // Wait before retrying
+        }
+    }
+}
+
+void InitCommand(void) {
+    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
+    
+    if (commandQueue == NULL) {
+        // Oh no! The queue could not be created.
+        //NextScreenDisplay(0);
+    }
+
+    // MOVE THIS TO MAIN FUNCTION WHEN CREATING TASKS
+    xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
+}
+
+//*****************************************************************************
+// Unit Test Functions
+//*****************************************************************************
+#ifdef UNIT_TEST
+QueueHandle_t GetCommandQueue(void) {
+    return commandQueue;
+}
+
+void* GetTaskCommandFunction(void) {
+    return (void*)TaskCommand;
+}
+
+void ResetCommandQueue(void) {
+    commandQueue = NULL;
+}
+
+void* GetProcessCommandFunction(void) {
+    return (void*)ProcessCommand;
+}
+#endif // UNIT_TEST
