@@ -18,6 +18,7 @@
 #include "switches.h"
 #include "step_counter_main.h"
 #include "new_goal_reader.h"
+#include "command_manager.h"
 
 
 //********************************************************
@@ -25,17 +26,43 @@
 //********************************************************
 #define LONG_PRESS_CYCLES 20
 
-static uint16_t longPressCount = 0;
+static uint16_t longPressLeftCount = 0;
+static uint16_t longPressRightCount = 0;
+static uint16_t longPressUpCount = 0;
+static uint16_t longPressDownCount = 0;
 static bool allowLongPress = true;
+static bool debugMode = false;
+
+// Struct for storing the current command state
+static struct commandStruct {
+    command_t left;
+    command_t right;
+    command_t up;
+    command_t down;
+    command_t leftLong;
+    command_t rightLong;
+    command_t upLong;
+    command_t downLong;
+    command_t switchOne;
+    command_t switchTwo;
+} currentCMD;
 
 
-//********************************************************
-// Init buttons and switch I/O handlers
-//********************************************************
-void InitButton(void)
+void UpdateInputCommands(void)
 {
-    InitButtons();
-    InitSwitch();
+    // Set the current command state
+    currentCMD.left.ID = CMD_PREV_SCREEN;
+    currentCMD.right.ID = CMD_NEXT_SCREEN;
+    currentCMD.up.ID = CMD_CHANGE_UNITS;
+    currentCMD.down.ID = CMD_SET_STEP_GOAL_VAL;
+    currentCMD.switchOne.ID = CMD_SET_STEP_COUNT;
+
+    // Set the parameters to 0, as they are not used in this case
+    currentCMD.left.param = 0;
+    currentCMD.right.param = 0;
+    currentCMD.up.param = 0;
+    currentCMD.down.param = 0;
+    currentCMD.switchOne.param = 0;
 }
 
 
@@ -47,28 +74,30 @@ void UpdateStateButton(deviceStateInfo_t* deviceStateInfo)
     UpdateButtons();
     UpdateSwitch();
 
-    displayMode_t currentDisplayMode = deviceStateInfo ->displayMode;
+    // Enable/Disable test mode
+    if (IsUpSwitch() != debugMode) {
+        debugMode = IsUpSwitch();
+        SendCommand(currentCMD.switchOne);
+    }
 
     // Changing screens
     if (CheckButton(LEFT) == PUSHED) {
-        deviceStateInfo -> displayMode = (deviceStateInfo -> displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
+        SendCommand(currentCMD.left);
 
-    } else if (CheckButton(RIGHT) == PUSHED) {
+    }
+    
+    if (CheckButton(RIGHT) == PUSHED) {
         // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
-        if (deviceStateInfo -> displayMode > 0) {
-            deviceStateInfo -> displayMode--;
-        } else {
-            deviceStateInfo -> displayMode = DISPLAY_NUM_STATES-1;
-        }
+        SendCommand(currentCMD.right);
     }
 
-    // Enable/Disable test mode
-    if (IsUpSwitch()) {
-        deviceStateInfo -> debugMode = true;
-    } else {
-        deviceStateInfo -> debugMode = false;
+    if (CheckButton(UP) == PUSHED) {
+        SendCommand(currentCMD.up);
+    } 
+    
+    if (CheckButton(DOWN) == PUSHED) {
+        SendCommand(currentCMD.down);
     }
-
 
     // Usage of UP and DOWN buttons
     if (deviceStateInfo -> debugMode) {
@@ -126,3 +155,11 @@ void UpdateStateButton(deviceStateInfo_t* deviceStateInfo)
 }
 
 
+//********************************************************
+// Init buttons and switch I/O handlers
+//********************************************************
+void InitButton(void)
+{
+    InitButtons();
+    InitSwitch();
+}

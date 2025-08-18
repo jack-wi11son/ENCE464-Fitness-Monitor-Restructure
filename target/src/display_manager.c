@@ -20,11 +20,11 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-// typedef enum {
-//     UNITS_SI = 0,       // Steps  /km
-//     UNITS_ALTERNATE,    // Percent/miles
-//     UNITS_NUM_TYPES,
-// } displayUnits_t;
+typedef enum {
+    UNITS_SI = 0,       // Steps  /km
+    UNITS_ALTERNATE,    // Percent/miles
+    UNITS_NUM_TYPES,
+} displayUnits_t;
 
 //********************************************************
 // Constants and static vars
@@ -47,6 +47,8 @@ static void LineDisplay(char* inStr, uint8_t row, textAlignment_t alignment);
 static void ValueDisplay(char* prefix, char* suffix, int32_t value, uint8_t row, textAlignment_t alignment, bool thousandsFormatting);
 static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_t alignment);
 
+static displayMode_t displayMode;
+static displayUnits_t displayUnits;
 
 /*******************************************
  *      Global functions
@@ -62,6 +64,8 @@ void InitDisplay(void)
 // Update the display, called on a loop
 void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 {
+    
+
     // Check for flash message override
     if (deviceState.flashTicksLeft != 0) {
         char* emptyLine = "                ";
@@ -75,10 +79,10 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
     uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
 
-    switch (deviceState.displayMode) {
+    switch (displayMode) {
         case DISPLAY_STEPS:
             LineDisplay("", 0, ALIGN_CENTRE); // Clear the top line
-            if (deviceState.displayUnits == UNITS_SI) {
+            if (displayUnits == UNITS_SI) {
                 ValueDisplay("", "steps", deviceState.stepsTaken, 1, ALIGN_CENTRE, false);
             } else {
                 ValueDisplay("", "% of goal", deviceState.stepsTaken * 100 / deviceState.currentGoal, 1, ALIGN_CENTRE, false);
@@ -97,7 +101,7 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
                 speed = mTravelled * MS_TO_KMH; // if zero seconds elapsed, act as if it's at least one
             }
 
-            if (deviceState.displayUnits == UNITS_SI) {
+            if (displayUnits == UNITS_SI) {
                 ValueDisplay("Dist:", "km", mTravelled, 0, ALIGN_CENTRE, true);
                 ValueDisplay("Speed", "kph", speed, 2, ALIGN_CENTRE, false);
             } else {
@@ -114,15 +118,15 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
             char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
             uint32_t newGoal = GetNewGoal();
             uint16_t distance = newGoal * M_PER_STEP;
-            if (deviceState.displayUnits != UNITS_SI) {
+            if (displayUnits != UNITS_SI) {
                 distance = distance * KM_TO_MILES;
             }
 
             // if <10 km/miles, use a decimal point. Otherwise display whole units (to save space)
             if (distance < 10*1000) {
-                usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d.%01d%s", newGoal, distance / 1000, (distance % 1000)/100, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+                usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d.%01d%s", newGoal, distance / 1000, (distance % 1000)/100, displayUnits == UNITS_SI ? "km" : "mi");
             } else {
-                usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d%s", newGoal, distance / 1000, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+                usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d%s", newGoal, distance / 1000, displayUnits == UNITS_SI ? "km" : "mi");
             }
 
             LineDisplay(toDraw, 1, ALIGN_CENTRE);
@@ -238,29 +242,27 @@ void TaskDisplay(void* args) {
 // Test for commands
 void NextScreenDisplay(uint32_t param)
 {
-    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
     // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
-    if (deviceStateInfo -> displayMode > 0) {
-        deviceStateInfo -> displayMode--;
+    if (displayMode > 0) {
+        displayMode--;
     } else {
-        deviceStateInfo -> displayMode = DISPLAY_NUM_STATES-1;
+        displayMode = DISPLAY_NUM_STATES-1;
     }
 }
 
 
 void PrevScreenDisplay(uint32_t param)
 {
-    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
     // Can't use mod, as enums behave like an unsigned int, so (n+1)%n != 0
-    deviceStateInfo -> displayMode = (deviceStateInfo -> displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
+    displayMode = (displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
 }
 
 void ChangeUnitsDisplay(uint32_t param)
 {
-    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
-    if (deviceStateInfo -> displayUnits == UNITS_SI) {
-        deviceStateInfo -> displayUnits = UNITS_ALTERNATE;
+    if (displayUnits == UNITS_SI) {
+        displayUnits = UNITS_ALTERNATE;
     } else {
-        deviceStateInfo -> displayUnits = UNITS_SI;
+        displayUnits = UNITS_SI;
     }
 }
+
