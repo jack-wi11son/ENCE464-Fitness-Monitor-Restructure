@@ -42,7 +42,7 @@ void InitDisplay(void); // Initalize the display
 void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed); // Update the display, given the device's state and the length of the current workout
 void TaskDisplay(void* args);
 
-// Test for commands
+
 // Should be a return void with a uint32_t param as to follow the command manager
 // function pointer type
 void NextScreenDisplay(uint32_t param);
@@ -51,8 +51,9 @@ void ChangeUnitsDisplay(uint32_t param);
 void SetDebugModeDisplay(uint32_t param);
 
 displayMode_t GetModeDisplay(void);
-
 bool GetDebugModeDisplay(void);
 
+void NotifyGoalCompleteDisplay(uint32_t param);
+void NotifyResetDisplay(void);
 
 #endif /* DISPLAY_MANAGER_H_ */

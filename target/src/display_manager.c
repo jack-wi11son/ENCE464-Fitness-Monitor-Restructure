@@ -35,6 +35,7 @@ typedef enum {
 #define MS_PER_SECOND 1000
 #define RATE_DISPLAY_UPDATE_HZ 5
 #define RATE_SYSTICK_HZ 1000
+#define FLASH_MESSAGE_TIME 2 // seconds
 
 
 // static displayMode_t displayMode = DISPLAY_STEPS;
@@ -49,7 +50,9 @@ static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_
 
 static displayMode_t displayMode;
 static displayUnits_t displayUnits;
-static bool debugMode = false;
+static bool debugMode;
+static unsigned long flashTicksReamining;
+static char *flashMessage;
 
 /*******************************************
  *      Global functions
@@ -58,6 +61,19 @@ static bool debugMode = false;
 void InitDisplay(void)
 {
     OLEDInitialise();
+
+    displayMode = DISPLAY_STEPS;
+    displayUnits = UNITS_SI;
+    debugMode = false;
+    flashTicksReamining = 0;
+    flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+
+    if (flashMessage == NULL) {
+        // Handle memory allocation failure
+        OLEDStringDraw("Error: No mem", 0, 0);
+        while(1); 
+    }
+
 }
 
 
@@ -143,6 +159,21 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 }
 
 
+// Display Task
+void TaskDisplay(void* args) {
+    deviceStateInfo_t *deviceState = GetDeviceState();
+    TickType_t lastWakeTime = xTaskGetTickCount();
+    for (;;) {
+        if (deviceState->flashTicksLeft > 0) {
+            deviceState->flashTicksLeft--;
+        }
+        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
+        UpdateDisplay(*deviceState, secondsElapsed);
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
+        
+    }
+}
+
 /*******************************************
  *      Local Functions
  *******************************************/
@@ -224,23 +255,26 @@ static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_
 }
 
 
-// Display Task
-void TaskDisplay(void* args) {
-    deviceStateInfo_t *deviceState = GetDeviceState();
-    TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
-        if (deviceState->flashTicksLeft > 0) {
-            deviceState->flashTicksLeft--;
-        }
-        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
-        UpdateDisplay(*deviceState, secondsElapsed);
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
-        
+// Flash a message onto the screen, overriding everything else
+void FlashMessage(char* toShow)
+{
+    flashTicksReamining = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME;
+
+    uint8_t i = 0;
+    while (toShow[i] != '\0' && i < MAX_STR_LEN) {
+        (flashMessage)[i] = toShow[i];
+
+        i++;
     }
+
+    flashMessage[i] = '\0';
+    
 }
 
 
-// Test for commands
+// Functions to handle commands from the command manager
+// These functions are called by the command manager when a command is received
+
 void NextScreenDisplay(uint32_t param)
 {
     // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
@@ -284,4 +318,17 @@ displayMode_t GetModeDisplay(void)
 bool GetDebugModeDisplay(void)
 {
     return debugMode;
+}
+
+void NotifyGoalCompleteDisplay(uint32_t param)
+{
+    // Flash a message to the screen
+    FlashMessage("Goal reached!");
+
+}
+
+void NotifyResetDisplay(void)
+{
+    // Flash a message to the screen
+    FlashMessage("Resetting...");
 }

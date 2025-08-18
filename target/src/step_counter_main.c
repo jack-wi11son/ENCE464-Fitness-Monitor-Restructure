@@ -55,7 +55,7 @@
 
 #define RATE_IO_HZ 75
 #define RATE_ACCL_HZ 200
-#define FLASH_MESSAGE_TIME 2 // seconds
+
 
 #ifdef SERIAL_PLOTTING_ENABLED
 #define RATE_SERIAL_PLOT_HZ 100
@@ -120,23 +120,6 @@ unsigned long readCurrentTick(void)
     return xTaskGetTickCount();
 }
 
-
-
-// Flash a message onto the screen, overriding everything else
-void FlashMessage(char* toShow)
-{
-    deviceState->flashTicksLeft = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME;
-
-    uint8_t i = 0;
-    while (toShow[i] != '\0' && i < MAX_STR_LEN) {
-        (deviceState->flashMessage)[i] = toShow[i];
-
-        i++;
-    }
-
-    deviceState->flashMessage[i] = '\0';
-    
-}
 
 void vAssertCalled( const char * pcFile, unsigned long ulLine ) 
 {
@@ -225,10 +208,10 @@ int main(void)
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
     deviceState->stepsTaken = 0;
     deviceState->currentGoal = TARGET_DISTANCE_DEFAULT;
-    deviceState->debugMode = false;
+    //deviceState->debugMode = false;
     deviceState->workoutStartTick = 0;
-    deviceState->flashTicksLeft = 0;
-    deviceState->flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+    //deviceState->flashTicksLeft = 0;
+    //deviceState->flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
 
 
     // Init libs

@@ -34,6 +34,12 @@
 static QueueHandle_t commandQueue = NULL;
 static commandStatus_t status; //Unused 
 
+//*****************************************************************************
+// Function prototypes
+//*****************************************************************************
+static void ResetDeviceHelper(uint32_t param); // Helper function to reset the device state
+
+
 // THESE COULD GO TO A COMMAND CONFIG.H FILE
 // Command Function pointer
 typedef void (*commandFunc_t)(uint32_t param);
@@ -47,9 +53,11 @@ static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
     [CMD_SET_DEBUG_MODE] = SetDebugModeDisplay,
     // [CMD_SET_STEP_GOAL_VAL] = SetStepGoalVal,
     // [CMD_SET_STEP_GOAL_ADC] = SetStepGoalADC,
-    // [CMD_RESET_COUNTER] = ResetDisplay,
-    // [CMD_NOTIFY_GOAL_COMPLETE] = NotifyGoalComplete,
+    [CMD_RESET_COUNTER] = ResetDeviceHelper,                // Helper function needed as multiple functions called
+    [CMD_NOTIFY_GOAL_COMPLETE] = NotifyGoalCompleteDisplay,
     // [CMD_SET_STEP_COUNT] = SetStepCountStepCounter,
+    // [CMD_INC_STEP_COUNT] = IncrementStepCounter,
+    // [CMD_DEC_STEP_COUNT] = DecrementStepCounter,
 };
 
 // Array of strings indexed by enum values
@@ -137,6 +145,12 @@ void InitCommand(void) {
 
     // MOVE THIS TO MAIN FUNCTION WHEN CREATING TASKS
     xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
+}
+
+static void ResetDeviceHelper(uint32_t param) {
+    // Reset the device state, e.g., steps taken, current goal, and flash screen
+    //ResetStepCouter();
+    NotifyResetDisplay();
 }
 
 //*****************************************************************************
