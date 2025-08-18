@@ -1,16 +1,16 @@
-#ifndef BUTTON_MANAGER_H_
-#define BUTTON_MANAGER_H_
+#ifndef INPUT_MANAGER_H_
+#define INPUT_MANAGER_H_
 
 // *******************************************************
 // 
-// button_manager.h
+// input_manager.h
 //
-// Modifies the device's state according to the user's button 
-// and switch input
+// Queues Commands from the input command module based
+// on button and switch state.
 // 
 //
-// Jack Willson
-// Last modified: 
+// Mae Cradock
+// Last modified: 18/08/2025
 // 
 // *******************************************************
 
@@ -20,6 +20,6 @@
 void InitButton(void);
 
 // Run at a fixed rate, modifies the device state according to the user's button and switch inputs
-void UpdateStateButton(deviceStateInfo_t* deviceStateInfo);
+void UpdateStateButton(void);
 
-#endif /* BUTTON_MANAGER_H_ */
+#endif /* INPUT_MANAGER_H_ */

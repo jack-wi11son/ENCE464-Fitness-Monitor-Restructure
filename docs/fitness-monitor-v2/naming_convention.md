@@ -5,7 +5,7 @@ To keep our codebase consistent and readable, please follow these naming convent
 ## File Names
 - Use all lowercase letters.
 - Separate words with underscores.
-- **Example:** `button_manager.c`, `step_counter_main.h`
+- **Example:** `input_manager.c`, `step_counter_main.h`
 
 ## Typedefs
 - Use `camelCase_t` for typedef names.

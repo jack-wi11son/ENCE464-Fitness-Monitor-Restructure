@@ -20,11 +20,11 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-// typedef enum {
-//     UNITS_SI = 0,       // Steps  /km
-//     UNITS_ALTERNATE,    // Percent/miles
-//     UNITS_NUM_TYPES,
-// } displayUnits_t;
+typedef enum {
+    UNITS_SI = 0,       // Steps  /km
+    UNITS_ALTERNATE,    // Percent/miles
+    UNITS_NUM_TYPES,
+} displayUnits_t;
 
 //********************************************************
 // Constants and static vars
@@ -35,6 +35,7 @@
 #define MS_PER_SECOND 1000
 #define RATE_DISPLAY_UPDATE_HZ 5
 #define RATE_SYSTICK_HZ 1000
+#define FLASH_MESSAGE_TIME 2 // seconds
 
 
 // static displayMode_t displayMode = DISPLAY_STEPS;
@@ -47,6 +48,11 @@ static void LineDisplay(char* inStr, uint8_t row, textAlignment_t alignment);
 static void ValueDisplay(char* prefix, char* suffix, int32_t value, uint8_t row, textAlignment_t alignment, bool thousandsFormatting);
 static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_t alignment);
 
+static displayMode_t displayMode;
+static displayUnits_t displayUnits;
+static bool debugMode;
+static unsigned long flashTicksReamining;
+static char *flashMessage;
 
 /*******************************************
  *      Global functions
@@ -55,6 +61,19 @@ static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_
 void InitDisplay(void)
 {
     OLEDInitialise();
+
+    displayMode = DISPLAY_STEPS;
+    displayUnits = UNITS_SI;
+    debugMode = false;
+    flashTicksReamining = 0;
+    flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+
+    if (flashMessage == NULL) {
+        // Handle memory allocation failure
+        OLEDStringDraw("Error: No mem", 0, 0);
+        while(1); 
+    }
+
 }
 
 
@@ -62,6 +81,8 @@ void InitDisplay(void)
 // Update the display, called on a loop
 void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 {
+    
+
     // Check for flash message override
     if (deviceState.flashTicksLeft != 0) {
         char* emptyLine = "                ";
@@ -75,10 +96,10 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
     uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
 
-    switch (deviceState.displayMode) {
+    switch (displayMode) {
         case DISPLAY_STEPS:
             LineDisplay("", 0, ALIGN_CENTRE); // Clear the top line
-            if (deviceState.displayUnits == UNITS_SI) {
+            if (displayUnits == UNITS_SI) {
                 ValueDisplay("", "steps", deviceState.stepsTaken, 1, ALIGN_CENTRE, false);
             } else {
                 ValueDisplay("", "% of goal", deviceState.stepsTaken * 100 / deviceState.currentGoal, 1, ALIGN_CENTRE, false);
@@ -97,7 +118,7 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
                 speed = mTravelled * MS_TO_KMH; // if zero seconds elapsed, act as if it's at least one
             }
 
-            if (deviceState.displayUnits == UNITS_SI) {
+            if (displayUnits == UNITS_SI) {
                 ValueDisplay("Dist:", "km", mTravelled, 0, ALIGN_CENTRE, true);
                 ValueDisplay("Speed", "kph", speed, 2, ALIGN_CENTRE, false);
             } else {
@@ -114,15 +135,15 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
             char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
             uint32_t newGoal = GetNewGoal();
             uint16_t distance = newGoal * M_PER_STEP;
-            if (deviceState.displayUnits != UNITS_SI) {
+            if (displayUnits != UNITS_SI) {
                 distance = distance * KM_TO_MILES;
             }
 
             // if <10 km/miles, use a decimal point. Otherwise display whole units (to save space)
             if (distance < 10*1000) {
-                usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d.%01d%s", newGoal, distance / 1000, (distance % 1000)/100, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+                usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d.%01d%s", newGoal, distance / 1000, (distance % 1000)/100, displayUnits == UNITS_SI ? "km" : "mi");
             } else {
-                usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d%s", newGoal, distance / 1000, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+                usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d%s", newGoal, distance / 1000, displayUnits == UNITS_SI ? "km" : "mi");
             }
 
             LineDisplay(toDraw, 1, ALIGN_CENTRE);
@@ -137,6 +158,21 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
     }
 }
 
+
+// Display Task
+void TaskDisplay(void* args) {
+    deviceStateInfo_t *deviceState = GetDeviceState();
+    TickType_t lastWakeTime = xTaskGetTickCount();
+    for (;;) {
+        if (deviceState->flashTicksLeft > 0) {
+            deviceState->flashTicksLeft--;
+        }
+        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
+        UpdateDisplay(*deviceState, secondsElapsed);
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
+        
+    }
+}
 
 /*******************************************
  *      Local Functions
@@ -219,48 +255,80 @@ static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_
 }
 
 
-// Display Task
-void TaskDisplay(void* args) {
-    deviceStateInfo_t *deviceState = GetDeviceState();
-    TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
-        if (deviceState->flashTicksLeft > 0) {
-            deviceState->flashTicksLeft--;
-        }
-        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
-        UpdateDisplay(*deviceState, secondsElapsed);
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
-        
+// Flash a message onto the screen, overriding everything else
+void FlashMessage(char* toShow)
+{
+    flashTicksReamining = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME;
+
+    uint8_t i = 0;
+    while (toShow[i] != '\0' && i < MAX_STR_LEN) {
+        (flashMessage)[i] = toShow[i];
+
+        i++;
     }
+
+    flashMessage[i] = '\0';
+    
 }
 
 
-// Test for commands
+// Functions to handle commands from the command manager
+// These functions are called by the command manager when a command is received
+
 void NextScreenDisplay(uint32_t param)
 {
-    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
     // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
-    if (deviceStateInfo -> displayMode > 0) {
-        deviceStateInfo -> displayMode--;
+    if (displayMode > 0) {
+        displayMode--;
     } else {
-        deviceStateInfo -> displayMode = DISPLAY_NUM_STATES-1;
+        displayMode = DISPLAY_NUM_STATES-1;
     }
 }
 
 
 void PrevScreenDisplay(uint32_t param)
 {
-    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
     // Can't use mod, as enums behave like an unsigned int, so (n+1)%n != 0
-    deviceStateInfo -> displayMode = (deviceStateInfo -> displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
+    displayMode = (displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
 }
 
 void ChangeUnitsDisplay(uint32_t param)
 {
-    deviceStateInfo_t* deviceStateInfo = GetDeviceState();
-    if (deviceStateInfo -> displayUnits == UNITS_SI) {
-        deviceStateInfo -> displayUnits = UNITS_ALTERNATE;
+    if (displayUnits == UNITS_SI) {
+        displayUnits = UNITS_ALTERNATE;
     } else {
-        deviceStateInfo -> displayUnits = UNITS_SI;
+        displayUnits = UNITS_SI;
     }
+}
+
+void SetDebugModeDisplay(uint32_t param)
+{
+    if (param == 0) {
+        debugMode = false;
+    } else {
+        debugMode = true;
+    }
+}
+
+displayMode_t GetModeDisplay(void)
+{
+    return displayMode;
+}
+
+bool GetDebugModeDisplay(void)
+{
+    return debugMode;
+}
+
+void NotifyGoalCompleteDisplay(uint32_t param)
+{
+    // Flash a message to the screen
+    FlashMessage("Goal reached!");
+
+}
+
+void NotifyResetDisplay(void)
+{
+    // Flash a message to the screen
+    FlashMessage("Resetting...");
 }

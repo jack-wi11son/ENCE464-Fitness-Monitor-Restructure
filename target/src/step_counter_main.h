@@ -13,9 +13,6 @@
 #define M_PER_STEP 9/10
 #define MAX_STR_LEN 16
 
-#define DEBUG_STEP_INCREMENT 100
-#define DEBUG_STEP_DECREMENT 500
-
 
 
 void FlashMessage(char* toShow);
