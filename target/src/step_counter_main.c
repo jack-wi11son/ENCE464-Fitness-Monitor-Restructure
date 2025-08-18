@@ -177,7 +177,7 @@ void PollAcclAndUpdateSteps(void)
 void TaskIO(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        UpdateStateButton(deviceState);
+        UpdateStateButton();
         UpdateGoal();
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_IO_HZ));
     }

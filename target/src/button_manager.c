@@ -19,12 +19,12 @@
 #include "step_counter_main.h"
 #include "input_commands.h"
 
+#include "serial_hal.h"
 
 //********************************************************
 // Constants and static vars
 //********************************************************
-#define LONG_PRESS_CYCLES 20
-#define NUM_BUTTONS 4
+#define LONG_PRESS_CYCLES 150
 
 typedef enum butNames button_t;
 
@@ -35,9 +35,9 @@ typedef struct {
 } buttonPressTracker_t;
 
 
-static bool allowLongPress = true;
+
 static bool switchOneUp = false;
-static buttonPressTracker_t buttonTrackers[NUM_BUTTONS]; // LEFT, RIGHT, UP, DOWN
+static buttonPressTracker_t buttonTrackers[NUM_BUTS]; // LEFT, RIGHT, UP, DOWN
 
 static inputCMD_t currentCMD;
 
@@ -48,7 +48,7 @@ void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd);
 //********************************************************
 // Run at a fixed rate, modifies the device's state depending on button presses
 //********************************************************
-void UpdateStateButton(deviceStateInfo_t* deviceStateInfo)
+void UpdateStateButton(void)
 {
     currentCMD = GetCurrentInputCommands();
     UpdateButtons();
@@ -80,15 +80,18 @@ void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd) {
         tracker->pressCount++;
         tracker->pressed = true;
 
-        if (tracker->pressCount == LONG_PRESS_CYCLES) {
-            // Trigger long press action
+        // Long press detection
+        if (tracker->pressCount >= LONG_PRESS_CYCLES && longCmd.ID != CMD_NULL) {
             SendCommand(longCmd);
+
+            // Prevent double-registering as short press
+            tracker->pressCount = 0;
+            tracker->pressed = false;
         }
     } 
     else if (tracker->pressed) {
         // Button was just released
-        if (tracker->pressCount < LONG_PRESS_CYCLES) {
-            // Short press action
+        if (tracker->pressCount > 0 && tracker->pressCount < LONG_PRESS_CYCLES && shortCmd.ID != CMD_NULL) {
             SendCommand(shortCmd);
         }
 
@@ -97,6 +100,7 @@ void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd) {
         tracker->pressed = false;
     }
 }
+
 
 
 //********************************************************

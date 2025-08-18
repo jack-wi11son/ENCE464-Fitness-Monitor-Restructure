@@ -20,6 +20,6 @@
 void InitButton(void);
 
 // Run at a fixed rate, modifies the device state according to the user's button and switch inputs
-void UpdateStateButton(deviceStateInfo_t* deviceStateInfo);
+void UpdateStateButton(void);
 
 #endif /* BUTTON_MANAGER_H_ */

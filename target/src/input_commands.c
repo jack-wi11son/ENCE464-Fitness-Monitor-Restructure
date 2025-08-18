@@ -11,6 +11,7 @@
 // 
 // *******************************************************
 
+#include <stddef.h>
 #include "input_commands.h"
 #include "display_manager.h"
 
@@ -75,7 +76,6 @@ static const InputCommandMap inputCommandMap[] = {
 
 inputCMD_t GetCurrentInputCommands(void)
 {
-    inputCMD_t currentCommands = {0};
 
     // Get the current display mode
     displayMode_t displayMode = GetModeDisplay();

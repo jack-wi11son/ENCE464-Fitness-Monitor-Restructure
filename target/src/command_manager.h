@@ -22,6 +22,7 @@
 #endif
 
 typedef enum {
+    CMD_NULL,                  // No command
     get,                       // Get device data and send JSON (e.g., steps, distance)
     CMD_NEXT_SCREEN,           // Cycle to next display screen
     CMD_PREV_SCREEN,           // Cycle to previous display screen
