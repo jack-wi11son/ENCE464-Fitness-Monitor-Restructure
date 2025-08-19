@@ -67,11 +67,14 @@ static const char* const commandNames[NUM_CMD_IDS] = {
     [CMD_NEXT_SCREEN] = "CMD_NEXT_SCREEN",
     [CMD_PREV_SCREEN] = "CMD_PREV_SCREEN",
     [CMD_CHANGE_UNITS] = "CMD_CHANGE_UNITS",
+    [CMD_SET_DEBUG_MODE] = "CMD_SET_DEBUG_MODE",
     [CMD_SET_STEP_GOAL_VAL] = "CMD_SET_STEP_GOAL_VAL",
     [CMD_SET_STEP_GOAL_ADC] = "CMD_SET_STEP_GOAL_ADC",
     [CMD_RESET_COUNTER] = "CMD_RESET_COUNTER",
     [CMD_NOTIFY_GOAL_COMPLETE] = "CMD_NOTIFY_GOAL_COMPLETE",
     [CMD_SET_STEP_COUNT] = "CMD_SET_STEP_COUNT",
+    [CMD_INC_STEP_COUNT] = "CMD_INC_STEP_COUNT",
+    [CMD_DEC_STEP_COUNT] = "CMD_DEC_STEP_COUNT",
 };
 
 // Array of commands that require parameters
@@ -100,6 +103,11 @@ bool StringToIDCommand(const char* str, command_t* cmd) {
     char cmdCopy[MAX_COMMAND_STR_LEN];
     ustrncpy(cmdCopy, str, ustrlen(str) + 1);
 
+    // Check if the string is empty or NULL
+    if (str == NULL || *str == '\0') {
+        return false;  // empty command
+    }
+
     for (int i = 0; i < NUM_CMD_IDS; i++) {
         if (ustrcmp(cmdCopy, commandNames[i]) == 0) {
             cmd->ID = i;
@@ -116,7 +124,7 @@ bool StringToIDCommand(const char* str, command_t* cmd) {
 commandStatus_t SendCommand(command_t cmd) {
     if (commandQueue != NULL) {
         if (cmd.ID < NUM_CMD_IDS && commandFunctions[cmd.ID] != CMD_NULL) {
-            
+
             // If the command requires a parameter but none was given, return an error
             if (cmd.param == UINT32_MAX && commandRequiresParam[cmd.ID]) {
                 return CMD_PARAM_ERROR;
