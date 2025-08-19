@@ -56,4 +56,9 @@ bool GetDebugModeDisplay(void);
 void NotifyGoalCompleteDisplay(uint32_t param);
 void NotifyResetDisplay(void);
 
+char* GetStepUnitStrDisplay(void);
+char* GetDistUnitStrDisplay(void);
+char* GetModeStrDisplay(void);
+char* GetDebugModeStrDisplay(void);
+
 #endif /* DISPLAY_MANAGER_H_ */

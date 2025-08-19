@@ -19,6 +19,7 @@
 
 #include "display_manager.h"
 #include "accl_manager.h"
+#include "get_response.h"
 
 
 //*****************************************************************************
@@ -46,7 +47,7 @@ typedef void (*commandFunc_t)(uint32_t param);
 
 // Array of command functions indexed by commandID_t
 static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
-    // [get] = GetDeviceData,
+    [get] = SendGetResponse,
     [CMD_NEXT_SCREEN] = NextScreenDisplay,
     [CMD_PREV_SCREEN] = PrevScreenDisplay,
     [CMD_CHANGE_UNITS] = ChangeUnitsDisplay,
@@ -73,7 +74,21 @@ static const char* const commandNames[NUM_CMD_IDS] = {
     [CMD_SET_STEP_COUNT] = "CMD_SET_STEP_COUNT",
 };
 
-
+// Array of commands that require parameters
+static const bool commandRequiresParam[NUM_CMD_IDS] = {
+    [get] = false,
+    [CMD_NEXT_SCREEN] = false,
+    [CMD_PREV_SCREEN] = false,
+    [CMD_CHANGE_UNITS] = false,
+    [CMD_SET_DEBUG_MODE] = true, // Requires 0 or 1
+    [CMD_SET_STEP_GOAL_VAL] = true, // Requires a value
+    [CMD_SET_STEP_GOAL_ADC] = false, // Gets ADC value automatically
+    [CMD_RESET_COUNTER] = false, // No param needed
+    [CMD_NOTIFY_GOAL_COMPLETE] = false, // No param needed
+    [CMD_SET_STEP_COUNT] = true, // Requires a value
+    [CMD_INC_STEP_COUNT] = true, // Requires a value
+    [CMD_DEC_STEP_COUNT] = true, // Requires a value
+};
 
 //*****************************************************************************
 // StringToIDCommand - Converts a string command to a commandID_t enum and 
@@ -100,7 +115,12 @@ bool StringToIDCommand(const char* str, command_t* cmd) {
 //*****************************************************************************
 commandStatus_t SendCommand(command_t cmd) {
     if (commandQueue != NULL) {
-        if (cmd.ID < NUM_CMD_IDS && commandFunctions[cmd.ID] != NULL) {
+        if (cmd.ID < NUM_CMD_IDS && commandFunctions[cmd.ID] != CMD_NULL) {
+            
+            // If the command requires a parameter but none was given, return an error
+            if (cmd.param == UINT32_MAX && commandRequiresParam[cmd.ID]) {
+                return CMD_PARAM_ERROR;
+            }
 
             if (xQueueSend(commandQueue, &cmd, 0) == pdPASS) {
                 return CMD_SUCCESS;

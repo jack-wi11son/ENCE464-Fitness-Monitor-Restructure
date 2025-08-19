@@ -45,6 +45,7 @@ typedef struct {
 
 typedef enum {
     CMD_SUCCESS,       // Command was successfully sent
+    CMD_PARAM_ERROR,   // Parameter error (e.g., invalid value)
     CMD_QUEUE_FULL,    // Queue is full
     CMD_QUEUE_EMPTY,   // Queue is empty
     CMD_QUEUE_ERROR    // Queue is uninitialized or other error
