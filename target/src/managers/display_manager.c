@@ -19,6 +19,7 @@
 #include "new_goal_reader.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "semphr.h"
 
 typedef enum {
     UNITS_SI = 0,       // Steps  /km
@@ -53,6 +54,7 @@ static displayUnits_t displayUnits;
 static bool debugMode;
 static unsigned long flashTicksReamining;
 static char *flashMessage;
+static SemaphoreHandle_t mutex;
 
 // String lookup tables
 static const char* stepUnitStrs[UNITS_NUM_TYPES] = {
@@ -92,6 +94,7 @@ void InitDisplay(void)
     debugMode = false;
     flashTicksReamining = 0;
     flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+    mutex = xSemaphoreCreateMutex();
 
     if (flashMessage == NULL) {
         // Handle memory allocation failure
@@ -337,7 +340,10 @@ void SetDebugModeDisplay(uint32_t param)
 
 displayMode_t GetModeDisplay(void)
 {
-    return displayMode;
+    xSemaphoreTake(mutex, portMAX_DELAY);
+    displayMode_t currentMode = displayMode;
+    xSemaphoreGive(mutex);
+    return currentMode;
 }
 
 bool GetDebugModeDisplay(void)
@@ -381,5 +387,6 @@ char* GetModeStrDisplay(void)
 
 char* GetDebugModeStrDisplay(void)
 {
+
     return (char*)debugModeStrs[debugMode ? 1 : 0];
 }
