@@ -19,7 +19,7 @@
 #include "driverlib/sysctl.h"
 #include "driverlib/pin_map.h"
 #include "acc.h"
-#include "i2c_driver.h"
+#include "drivers/i2c_driver.h"
 #include "accl_manager.h"
 
 

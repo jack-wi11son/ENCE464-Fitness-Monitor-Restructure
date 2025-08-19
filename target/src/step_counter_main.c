@@ -143,9 +143,9 @@ void PollAcclAndUpdateSteps(void)
     if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
         stepHigh = true;
         deviceState->stepsTaken++;
-        if (deviceState->stepsTaken == deviceState->currentGoal && deviceState->flashTicksLeft == 0) {
-            FlashMessage("Goal reached!");
-        }
+        // if (deviceState->stepsTaken == deviceState->currentGoal && deviceState->flashTicksLeft == 0) {
+        //     FlashMessage("Goal reached!");
+        // }
     } else if (combined <= STEP_THRESHOLD_LOW) {
         stepHigh = false;
     }
