@@ -16,8 +16,8 @@
 #include "input_manager.h"
 #include "input_commands.h"
 
-#include "HAL/buttons4_hal.h"
-#include "HAL/switches_hal.h"
+#include "buttons4_hal.h"
+#include "switches_hal.h"
 
 
 //********************************************************

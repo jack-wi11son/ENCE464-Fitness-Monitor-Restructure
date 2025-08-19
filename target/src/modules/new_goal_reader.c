@@ -10,7 +10,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "HAL/adc_hal.h"
+#include "adc_hal.h"
 #include "average.h"
 
 //*****************************************************************************
