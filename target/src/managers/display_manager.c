@@ -54,7 +54,7 @@ static displayUnits_t displayUnits;
 static bool debugMode;
 static unsigned long flashTicksReamining;
 static char *flashMessage;
-static SemaphoreHandle_t mutex;
+static SemaphoreHandle_t displayMutex;
 
 // String lookup tables
 static const char* stepUnitStrs[UNITS_NUM_TYPES] = {
@@ -94,7 +94,7 @@ void InitDisplay(void)
     debugMode = false;
     flashTicksReamining = 0;
     flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
-    mutex = xSemaphoreCreateMutex();
+    displayMutex = xSemaphoreCreateMutex();
 
     if (flashMessage == NULL) {
         // Handle memory allocation failure
@@ -109,8 +109,8 @@ void InitDisplay(void)
 // Update the display, called on a loop
 void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 {
-    // Take the mutex for the entire function of display update for a consistant state
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    // Take the displayMutex for the entire function of display update for a consistant state
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
 
 
     // Check for flash message override
@@ -187,8 +187,8 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
             break;
     }
 
-    //Give the mutex back to allow other tasks to use it
-    xSemaphoreGive(mutex);
+    //Give the displayMutex back to allow other tasks to use it
+    xSemaphoreGive(displayMutex);
 }
 
 
@@ -291,8 +291,8 @@ static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_
 // Flash a message onto the screen, overriding everything else
 void FlashMessage(char* toShow)
 {
-    // Take the mutex for the entire function of display update for a consistant state 
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    // Take the displayMutex for the entire function of display update for a consistant state 
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
 
     flashTicksReamining = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME;
 
@@ -305,8 +305,8 @@ void FlashMessage(char* toShow)
 
     flashMessage[i] = '\0';
 
-    //Give the mutex back to allow other tasks to use it 
-    xSemaphoreGive(mutex);
+    //Give the displayMutex back to allow other tasks to use it 
+    xSemaphoreGive(displayMutex);
 }
 
 
@@ -315,8 +315,8 @@ void FlashMessage(char* toShow)
 
 void NextScreenDisplay(uint32_t param)
 {
-    // Take the mutex for the entire function of display update for a consistant state 
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    // Take the displayMutex for the entire function of display update for a consistant state 
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
 
     // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
     if (displayMode > 0) {
@@ -325,27 +325,27 @@ void NextScreenDisplay(uint32_t param)
         displayMode = DISPLAY_NUM_STATES-1;
     }
 
-    //Give the mutex back to allow other tasks to use it 
-    xSemaphoreGive(mutex);
+    //Give the displayMutex back to allow other tasks to use it 
+    xSemaphoreGive(displayMutex);
 }
 
 
 void PrevScreenDisplay(uint32_t param)
 {   
-    // Take the mutex for the entire function of display update for a consistant state 
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    // Take the displayMutex for the entire function of display update for a consistant state 
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
 
     // Can't use mod, as enums behave like an unsigned int, so (n+1)%n != 0
     displayMode = (displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
 
-    //Give the mutex back to allow other tasks to use it 
-    xSemaphoreGive(mutex);
+    //Give the displayMutex back to allow other tasks to use it 
+    xSemaphoreGive(displayMutex);
 }
 
 void ChangeUnitsDisplay(uint32_t param)
 {
-    // Take the mutex for the entire function of display update for a consistant state 
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    // Take the displayMutex for the entire function of display update for a consistant state 
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
 
     if (displayUnits == UNITS_SI) {
         displayUnits = UNITS_ALTERNATE;
@@ -353,14 +353,14 @@ void ChangeUnitsDisplay(uint32_t param)
         displayUnits = UNITS_SI;
     }
 
-    //Give the mutex back to allow other tasks to use it 
-    xSemaphoreGive(mutex);
+    //Give the displayMutex back to allow other tasks to use it 
+    xSemaphoreGive(displayMutex);
 }
 
 void SetDebugModeDisplay(uint32_t param)
 {
-    // Take the mutex for the entire function of display update for a consistant state 
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    // Take the displayMutex for the entire function of display update for a consistant state 
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
 
     if (param == 0) {
         debugMode = false;
@@ -368,23 +368,23 @@ void SetDebugModeDisplay(uint32_t param)
         debugMode = true;
     }
 
-    //Give the mutex back to allow other tasks to use it 
-    xSemaphoreGive(mutex);
+    //Give the displayMutex back to allow other tasks to use it 
+    xSemaphoreGive(displayMutex);
 }
 
 displayMode_t GetModeDisplay(void)
 {
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
     displayMode_t currentMode = displayMode;
-    xSemaphoreGive(mutex);
+    xSemaphoreGive(displayMutex);
     return currentMode;
 }
 
 bool GetDebugModeDisplay(void)
 {
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
     bool currentDebugMode = debugMode;
-    xSemaphoreGive(mutex);
+    xSemaphoreGive(displayMutex);
     return currentDebugMode;
 }
 
@@ -406,25 +406,25 @@ void NotifyResetDisplay(uint32_t param)
 
 char* GetStepUnitStrDisplay(void)
 {
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
     displayUnits_t currentUnits = displayUnits;
-    xSemaphoreGive(mutex);
+    xSemaphoreGive(displayMutex);
     return (char*)stepUnitStrs[currentUnits];
 }
 
 char* GetDistUnitStrDisplay(void)
 {
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
     displayUnits_t currentUnits = displayUnits;
-    xSemaphoreGive(mutex);
+    xSemaphoreGive(displayMutex);
     return (char*)distUnitStrs[currentUnits];
 }
 
 char* GetModeStrDisplay(void)
 {
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
     displayMode_t currentMode = displayMode;
-    xSemaphoreGive(mutex);
+    xSemaphoreGive(displayMutex);
     if (currentMode < DISPLAY_NUM_STATES) {
         return (char*)modeStrs[currentMode];
     }
@@ -433,8 +433,8 @@ char* GetModeStrDisplay(void)
 
 char* GetDebugModeStrDisplay(void)
 {
-    xSemaphoreTake(mutex, portMAX_DELAY);
+    xSemaphoreTake(displayMutex, portMAX_DELAY);
     bool currentDebugMode = debugMode;
-    xSemaphoreGive(mutex);
+    xSemaphoreGive(displayMutex);
     return (char*)debugModeStrs[currentDebugMode ? 1 : 0];
 }
