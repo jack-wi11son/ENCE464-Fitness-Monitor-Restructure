@@ -352,7 +352,7 @@ void NotifyGoalCompleteDisplay(uint32_t param)
 
 }
 
-void NotifyResetDisplay(void)
+void NotifyResetDisplay(uint32_t param)
 {
     // Flash a message to the screen
     FlashMessage("Resetting...");

@@ -46,6 +46,7 @@ static void ResetDeviceHelper(uint32_t param); // Helper function to reset the d
 typedef void (*commandFunc_t)(uint32_t param);
 
 // Array of command functions indexed by commandID_t
+// ALL OF THESE FUNCTIONS SHOULD ACCEPT A PARAMETER OF TYPE uint32_t
 static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
     [get] = SendGetResponse,
     [CMD_NEXT_SCREEN] = NextScreenDisplay,
@@ -160,6 +161,9 @@ void TaskCommand(void* params) {
             status = CMD_QUEUE_ERROR;
             vTaskDelay(pdMS_TO_TICKS(100)); // Wait before retrying
         }
+        #ifdef UNIT_TEST
+        break; // Break after processing one command for unit tests
+        #endif // UNIT_TEST
     }
 }
 
@@ -178,7 +182,7 @@ void InitCommand(void) {
 static void ResetDeviceHelper(uint32_t param) {
     // Reset the device state, e.g., steps taken, current goal, and flash screen
     //ResetStepCouter();
-    NotifyResetDisplay();
+    NotifyResetDisplay(param);
 }
 
 //*****************************************************************************
@@ -189,15 +193,8 @@ QueueHandle_t GetCommandQueue(void) {
     return commandQueue;
 }
 
-void* GetTaskCommandFunction(void) {
-    return (void*)TaskCommand;
-}
-
 void ResetCommandQueue(void) {
     commandQueue = NULL;
 }
 
-void* GetProcessCommandFunction(void) {
-    return (void*)ProcessCommand;
-}
 #endif // UNIT_TEST
