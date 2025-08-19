@@ -1,21 +1,32 @@
 add_tiva_executable(fitness-tracker
-    accl_manager.c
-    new_goal_reader.c
-    input_manager.c
-    buttons4.c
-    display_manager.c
-    i2c_driver.c
-    uart_hal_tiva.c
     step_counter_main.c
-    switches.c
-    average.c
-    adc_hal_tiva.c
+    drivers/i2c_driver.c
+    HAL/buttons4_hal_tiva.c
+    HAL/uart_hal_tiva.c
+    HAL/switches_hal_tiva.c
+    HAL/adc_hal_tiva.c
+    
+    managers/command_manager.c
+    managers/serial_manager.c
+    managers/input_manager.c
+    managers/display_manager.c
+    modules/input_commands.c
+    modules/new_goal_reader.c
+    modules/average.c
+
+    accl_manager.c
     device_state.c
-    command_manager.c
-    serial_manager.c
-    input_commands.c
     get_response.c
 )
+
+target_include_directories(fitness-tracker PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/drivers
+    ${CMAKE_CURRENT_SOURCE_DIR}/HAL
+    ${CMAKE_CURRENT_SOURCE_DIR}/managers
+    ${CMAKE_CURRENT_SOURCE_DIR}/modules
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
 target_compile_options(fitness-tracker PRIVATE -Wall)
 target_link_libraries(fitness-tracker PRIVATE tivaware OrbitOLED freertos::heap-4 m)
 add_program_target(fitness-tracker PROGRAM_TARGET program DEBUG_TARGET debug)
