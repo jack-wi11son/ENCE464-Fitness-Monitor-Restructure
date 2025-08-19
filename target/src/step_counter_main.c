@@ -44,6 +44,7 @@
 #include "input_manager.h"
 #include "serial_manager.h"
 #include "command_manager.h"
+#include "step_manager.h"
 
 #include "device_state.h"
 
@@ -88,13 +89,7 @@ void InitClock (void);
  *      Globals
  *******************************************/
 
-static average_t* average_x;
-static average_t* average_y;
-static average_t* average_z;
-static int16_t x, y, z;
-static uint8_t stepHigh;
 
-static deviceStateInfo_t* deviceState; // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
 
 
 
@@ -128,29 +123,6 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
     while (true);
 }
 
-void PollAcclAndUpdateSteps(void)
-{
-    vector3_t acc = GetAccl();
-    AddValueAverage(average_x, acc.x);
-    AddValueAverage(average_y, acc.y);
-    AddValueAverage(average_z, acc.z);
-    x = AvgRunningAverage(average_x);
-    y = AvgRunningAverage(average_y);
-    z = AvgRunningAverage(average_z);
-
-    uint16_t combined = sqrt(x*x + y*y + z*z);
-
-    if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
-        stepHigh = true;
-        deviceState->stepsTaken++;
-        if (deviceState->stepsTaken == deviceState->currentGoal && deviceState->flashTicksLeft == 0) {
-            FlashMessage("Goal reached!");
-        }
-    } else if (combined <= STEP_THRESHOLD_LOW) {
-        stepHigh = false;
-    }
-}
-
 
 /***********************************************************
  * Task functions
@@ -170,11 +142,9 @@ void TaskIO(void* args) {
 void TaskAccl(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        PollAcclAndUpdateSteps();
+        vector3_t acc = GetAccl();
+        StepCounter_UpdateFromAccl(acc);
 
-        if (deviceState->stepsTaken == 0) {
-            deviceState->workoutStartTick = xTaskGetTickCount();
-        }
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_ACCL_HZ));
     }
 }
@@ -186,7 +156,7 @@ void TaskAccl(void* args) {
 void TaskSerial(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        PlotSerial(deviceState->stepsTaken, x, y, z);
+        PlotSerial(StepCounter_GetSteps(), StepCounter_GetX(), StepCounter_GetY(), StepCounter_GetZ());
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_SERIAL_PLOT_HZ));
     }
 }
@@ -202,18 +172,6 @@ void TaskSerial(void* args) {
 
 int main(void)
 {
-
-    // Device state
-    deviceState = GetDeviceState();
-    // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    deviceState->stepsTaken = 0;
-    deviceState->currentGoal = TARGET_DISTANCE_DEFAULT;
-    //deviceState->debugMode = false;
-    deviceState->workoutStartTick = 0;
-    //deviceState->flashTicksLeft = 0;
-    //deviceState->flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
-
-
     // Init libs
     InitClock();
     InitDisplay();
@@ -223,13 +181,10 @@ int main(void)
     
     InitCommand();
     InitSerial();
+    StepCounter_Init();
 
 
     // Allocate shared resources
-    average_x = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_y = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_z = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    stepHigh = false;
     
     // Fitness Monitor 1.0 initialisation
     // ...
@@ -248,6 +203,8 @@ int main(void)
     return 0; // Should never reach here
    
 }
+
+
 
 
 
