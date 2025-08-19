@@ -16,6 +16,7 @@ add_tiva_executable(fitness-tracker
 
     accl_manager.c
     device_state.c
+    get_response.c
 )
 
 target_include_directories(fitness-tracker PRIVATE

@@ -49,11 +49,16 @@ void NextScreenDisplay(uint32_t param);
 void PrevScreenDisplay(uint32_t param);
 void ChangeUnitsDisplay(uint32_t param);
 void SetDebugModeDisplay(uint32_t param);
+void NotifyGoalCompleteDisplay(uint32_t param);
+void NotifyResetDisplay(uint32_t param);
+
 
 displayMode_t GetModeDisplay(void);
 bool GetDebugModeDisplay(void);
 
-void NotifyGoalCompleteDisplay(uint32_t param);
-void NotifyResetDisplay(void);
+char* GetStepUnitStrDisplay(void);
+char* GetDistUnitStrDisplay(void);
+char* GetModeStrDisplay(void);
+char* GetDebugModeStrDisplay(void);
 
 #endif /* DISPLAY_MANAGER_H_ */

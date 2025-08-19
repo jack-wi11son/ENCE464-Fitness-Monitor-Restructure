@@ -54,6 +54,31 @@ static bool debugMode;
 static unsigned long flashTicksReamining;
 static char *flashMessage;
 
+// String lookup tables
+static const char* stepUnitStrs[UNITS_NUM_TYPES] = {
+    "steps",        // UNITS_SI
+    "% of goal",    // UNITS_ALTERNATE
+};
+
+static const char* distUnitStrs[UNITS_NUM_TYPES] = {
+    "km",   // UNITS_SI
+    "mi",   // UNITS_ALTERNATE
+};
+
+static const char* modeStrs[DISPLAY_NUM_STATES] = {
+    "Steps",     // DISPLAY_STEPS
+    "Distance",  // DISPLAY_DISTANCE
+    "Set Goal",  // DISPLAY_SET_GOAL
+    // DISPLAY_NUM_STATES is the size, so no string needed for it
+};
+
+static const char* debugModeStrs[2] = {
+    "Operational Mode", // false (0)
+    "Test Mode",        // true (1)
+};
+
+
+
 /*******************************************
  *      Global functions
  *******************************************/
@@ -327,8 +352,34 @@ void NotifyGoalCompleteDisplay(uint32_t param)
 
 }
 
-void NotifyResetDisplay(void)
+void NotifyResetDisplay(uint32_t param)
 {
     // Flash a message to the screen
     FlashMessage("Resetting...");
+}
+
+
+// Return strings for displaying names
+
+char* GetStepUnitStrDisplay(void)
+{
+    return (char*)stepUnitStrs[displayUnits];
+}
+
+char* GetDistUnitStrDisplay(void)
+{
+    return (char*)distUnitStrs[displayUnits];
+}
+
+char* GetModeStrDisplay(void)
+{
+    if (displayMode < DISPLAY_NUM_STATES) {
+        return (char*)modeStrs[displayMode];
+    }
+    return "Unknown Mode"; // safety fallback
+}
+
+char* GetDebugModeStrDisplay(void)
+{
+    return (char*)debugModeStrs[debugMode ? 1 : 0];
 }

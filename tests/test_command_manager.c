@@ -6,8 +6,9 @@ DEFINE_FFF_GLOBALS;
 
 #include "tiva_mocks/sysctl_mock.h"
 #include "FreeRTOS_mock.h"
+#include "display_manager_mock.h"
 
-#define COMMAND_QUEUE_LENGTH 10
+#define COMMAND_QUEUE_LENGTH 5
 
 /* Helper functions */      
 void reset_fff(void)
@@ -41,6 +42,21 @@ BaseType_t xQueueReceive_custom_fake(QueueHandle_t queue, void* cmd, TickType_t 
     command_t testCommand = { .ID = CMD_NEXT_SCREEN, .param = 42 };
     *(command_t*)cmd = testCommand; // Simulate receiving the test command
     return pdPASS;
+}
+
+static command_t lastSentCommand;
+BaseType_t xQueueSend_custom_fake(QueueHandle_t queue, const void* cmd, TickType_t ticks) {
+    // Copy the struct being sent so it survives after SendCommand returns
+    memcpy(&lastSentCommand, cmd, sizeof(command_t));
+    // Simulate successful send
+    return pdPASS;
+}
+
+BaseType_t xQueueSend_custom_fake_full(QueueHandle_t queue, const void* cmd, TickType_t ticks) {
+    // Copy the struct being sent so it survives after SendCommand returns
+    memcpy(&lastSentCommand, cmd, sizeof(command_t));
+    // Simulate successful send
+    return errQUEUE_FULL;
 }
 
 /* Unity setup and teardown */
@@ -88,7 +104,7 @@ void test_InitCommand_creates_task(void)
 
     // Assert
     TEST_ASSERT_EQUAL(1, xTaskCreate_fake.call_count); // Ensure xTaskCreate was called
-    TEST_ASSERT_EQUAL_PTR(GetTaskCommandFunction(), xTaskCreate_fake.arg0_val); // Check task function
+    TEST_ASSERT_EQUAL_PTR(TaskCommand, xTaskCreate_fake.arg0_val); // Check task function
     TEST_ASSERT_EQUAL_STRING("Command_Task", xTaskCreate_fake.arg1_val); // Check task name
     TEST_ASSERT_EQUAL(configMINIMAL_STACK_SIZE, xTaskCreate_fake.arg2_val); // Check stack size
     TEST_ASSERT_EQUAL(NULL, xTaskCreate_fake.arg3_val); // Check parameters
@@ -133,8 +149,9 @@ void test_InitCommand_handles_task_creation_failure(void)
 void test_SendCommand_sends_command_to_queue(void)
 {
     // Arrange
-    command_t testCommand = { .ID = CMD_NEXT_SCREEN, .param = 42 };
+    command_t testCommand = { .ID = CMD_NEXT_SCREEN, .param = 3 };
     xQueueSend_fake.return_val = pdPASS; // Simulate successful queue send
+    xQueueSend_fake.custom_fake = xQueueSend_custom_fake; // Use custom fake to simulate command send
 
     // Act
     commandStatus_t Response = SendCommand(testCommand);
@@ -142,9 +159,8 @@ void test_SendCommand_sends_command_to_queue(void)
     // Assert
     TEST_ASSERT_EQUAL(1, xQueueSend_fake.call_count); // Ensure xQueueSend was called once
     TEST_ASSERT_EQUAL_PTR(GetCommandQueue(), xQueueSend_fake.arg0_val); // Check queue handle
-    TEST_ASSERT_EQUAL_PTR(&testCommand, xQueueSend_fake.arg1_val);      // Check command pointer
+    TEST_ASSERT_EQUAL_MEMORY(&testCommand, &lastSentCommand, sizeof(command_t)); // Check if the command was sent correctly
     TEST_ASSERT_EQUAL(0, xQueueSend_fake.arg2_val);                    // Check timeout
-    TEST_ASSERT_EQUAL(1, xQueueSend_fake.call_count);                  // Ensure xQueueSend was called once
     TEST_ASSERT_EQUAL(Response, CMD_SUCCESS); // Ensure response indicates success
 }
 
@@ -165,50 +181,44 @@ void test_SendCommand_handles_null_queue(void)
 void test_SendCommand_handles_full_queue(void)
 {
     // Arrange
+    command_t testCommand = { .ID = CMD_PREV_SCREEN, .param = 32 };
+    xQueueSend_fake.custom_fake = xQueueSend_custom_fake_full; // Use custom fake to simulate command send
     xQueueSend_fake.return_val = errQUEUE_FULL; // Simulate a full queue
-    command_t testCommand = { .ID = CMD_NEXT_SCREEN, .param = 42 };
 
     // Act
     commandStatus_t Response = SendCommand(testCommand);
 
-    printf("Response: %d\n", Response); // For debugging
-
     // Assert
     TEST_ASSERT_EQUAL(1, xQueueSend_fake.call_count); // Ensure xQueueSend was called
     TEST_ASSERT_EQUAL_PTR(GetCommandQueue(), xQueueSend_fake.arg0_val); // Check queue handle
-
-    // CANT ACCESS THE COMMAND POINTER IN the sendCommand func anymore
-    TEST_ASSERT_EQUAL(testCommand.ID, ((command_t*)xQueueSend_fake.arg1_val)->ID); // Check command pointer
-    TEST_ASSERT_EQUAL(testCommand.param, ((command_t*)xQueueSend_fake.arg1_val)->param); 
-
+    TEST_ASSERT_EQUAL_MEMORY(&testCommand, &lastSentCommand, sizeof(command_t)); // Check if the command was sent correctly
     TEST_ASSERT_EQUAL(0, xQueueSend_fake.arg2_val);                    // Check timeout
-    TEST_ASSERT_EQUAL(Response, CMD_QUEUE_FULL); // Ensure response indicates queue full
+    TEST_ASSERT_EQUAL(CMD_QUEUE_FULL, Response); // Ensure response indicates queue full
 }
 
-void test_ProcessCommand_handles_null_queue(void)
+void test_TaskCommand_handles_null_queue(void)
 {
     // Arrange
     ResetCommandQueue(); // Set commandQueue to NULL
-    commandStatus_t (*ProcessCommand_ptr)(const command_t*) = (commandStatus_t (*)(const command_t*))GetProcessCommandFunction(); // Get and cast the task function pointer
 
     // Act
-    commandStatus_t Response = ProcessCommand_ptr(NULL); // Call the task function directly
+    TaskCommand(NULL); // Call the task function directly
 
     // Assert
     TEST_ASSERT_EQUAL(0, xQueueReceive_fake.call_count); // Ensure xQueueSend was not called
-    TEST_ASSERT_EQUAL(Response, CMD_QUEUE_ERROR); // Ensure response indicates queue error
 }
 
-void test_ProcessCommand_processes_commands(void)
+void test_TaskCommand_processes_commands(void)
 {
     // Arrange
-    void (*ProcessCommand_ptr)(void*) = (void (*)(void*))GetProcessCommandFunction(); // Get and cast the task function pointer
+    xQueueReceive_fake.custom_fake = xQueueReceive_custom_fake; // Use custom fake to simulate command reception
 
     // Act
-    ProcessCommand_ptr(NULL); // Call the task function directly
+    TaskCommand(NULL); // Call the task function directly
 
     // Assert
     TEST_ASSERT_EQUAL(1, xQueueReceive_fake.call_count); // Ensure xQueueReceive was called
+    TEST_ASSERT_EQUAL(1, NextScreenDisplay_fake.call_count); // Ensure NextScreenDisplay was called
 }
 
 // void test_InitCommand_handles_queue_creation_failure(void)

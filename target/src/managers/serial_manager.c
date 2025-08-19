@@ -11,6 +11,8 @@
 // 
 // *******************************************************
 
+#define DEBUG
+
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -54,13 +56,17 @@ void EchoSerial(void) {
 //*****************************************************************************
 void TaskSerial(void* params)
 {
+    vTaskDelay(pdMS_TO_TICKS(100));
     while (1) {
         char receiveBuffer[MAX_SERIAL_STR_LEN] = {0};
         if (ReceiveNonBlockingSerialHal(receiveBuffer, MAX_SERIAL_STR_LEN) > EMPTY_STR)
         {
+            #ifdef DEBUG
             SendBlockingSerialHal("Echo:");
             SendBlockingSerialHal(receiveBuffer);
             SendBlockingSerialHal("\r\n");
+            #endif // DEBUG
+
             // Check prefix
             if (ustrncmp(receiveBuffer, "fm!", 3) != 0)
             {
@@ -68,48 +74,86 @@ void TaskSerial(void* params)
                 continue;
             }
 
-            // Find command and parameter
-            char *cmdStr = receiveBuffer + 3;
+            // Find command and optional parameter
+            char *cmdStr = receiveBuffer + 3; // skip "fm!"
             char *paramStr = ustrstr(cmdStr, "!");
 
-            uint32_t param;
-            SendBlockingSerialHal(cmdStr);
-            SendBlockingSerialHal("\r\n");
-            SendBlockingSerialHal(paramStr);
-            SendBlockingSerialHal("\r\n");
+            uint32_t param = UINT32_MAX;   // default if no param given
+            bool hasParam = false;
 
+            // Clip cmdStr at '!' if it exists, and set paramStr to the rest
             if (paramStr != NULL)
             {
-                *paramStr = '\0'; // Split command and param
-                paramStr++;
-                SendBlockingSerialHal(paramStr);
-                SendBlockingSerialHal("\r\n");
-                param = (uint32_t)atoi(paramStr);
+                *paramStr = '\0';   // terminate command string
+                paramStr++;         // move to param
 
-            } else {
-                SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Command Error\"}\r\n");
-                continue;
+                // If nothing after the '!', fail the command
+                if (*paramStr == '\0') {
+                    SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Parameter missing\"}\r\n");
+                    continue;
+                }
+
+                param = (uint32_t)atoi(paramStr);
+                hasParam = true;
             }
 
+            // Build command struct
             command_t cmd;
-            cmd.param = param;
-            SendBlockingSerialHal("Successish\r\n");
-            
+
+            #ifdef DEBUG
+            // Debug prints
+            SendBlockingSerialHal("cmd:[");
+            SendBlockingSerialHal(cmdStr);
+            SendBlockingSerialHal("]\r\n");
+            #endif // DEBUG
+
             // Map string to commandID_t, if it fails, send error
             if (StringToIDCommand(cmdStr, &cmd) == false) {
                 SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Unknown command\"}\r\n");
                 continue;
             }
 
+
+            #ifdef DEBUG
+            // Debug prints
+            char paramNum[20];
+            if (hasParam) {
+                SendBlockingSerialHal("paramStr:[");
+                SendBlockingSerialHal(paramStr);
+                SendBlockingSerialHal("]\r\n");
+                usprintf(paramNum, "paramNum:[%u]\r\n", param);
+                SendBlockingSerialHal(paramNum);
+            } else {
+                SendBlockingSerialHal("no param\r\n");
+            }
+            #endif // DEBUG
+
+            
+            cmd.param = param;  // still set something, even if unused
+
+
+            #ifdef DEBUG
+            // Valid cmd created
+            SendBlockingSerialHal("Successish\r\n");
+            #endif // DEBUG
+
             // Send command to manager
             commandStatus_t status = SendCommand(cmd);
 
             // Format JSON response
             char response[MAX_SERIAL_STR_LEN];
-            if (status == CMD_SUCCESS)
+            if (status == CMD_SUCCESS) {
+                if (cmd.ID == get) {
+                    continue; // Don't send a response here, as it's handled in the SendGetResponse function
+                }
+
                 usprintf(response, "{\"status\":\"ok\"}\r\n");
-            else
-                usprintf(response, "{\"status\":\"error\",\"msg\":\"cmd failed\"}\r\n");
+
+            } else if (status == CMD_PARAM_ERROR) {
+                usprintf(response, "{\"status\":\"error\",\"msg\":\"Param Required\"}\r\n");
+            } else {
+                usprintf(response, "{\"status\":\"error\",\"msg\":\"Queue Error\"}\r\n");
+            }
 
             SendBlockingSerialHal(response);
         }

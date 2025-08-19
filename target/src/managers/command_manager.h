@@ -45,6 +45,7 @@ typedef struct {
 
 typedef enum {
     CMD_SUCCESS,       // Command was successfully sent
+    CMD_PARAM_ERROR,   // Parameter error (e.g., invalid value)
     CMD_QUEUE_FULL,    // Queue is full
     CMD_QUEUE_EMPTY,   // Queue is empty
     CMD_QUEUE_ERROR    // Queue is uninitialized or other error
@@ -55,7 +56,7 @@ bool StringToIDCommand(const char* str, command_t* cmd);
 commandStatus_t SendCommand(command_t cmd);
 
 // Processes commands from the command queue
-//void TaskCommand(void* params);
+void TaskCommand(void* params);
 
 // Initializes the command manager, creating necessary queues and tasks
 void InitCommand(void);
@@ -63,9 +64,7 @@ void InitCommand(void);
 
 #ifdef UNIT_TEST
 QueueHandle_t GetCommandQueue(void);
-void* GetTaskCommandFunction(void);
 void ResetCommandQueue(void);
-void* GetProcessCommandFunction(void);
 #endif // UNIT_TEST
 
 #endif // COMMAND_MANAGER_H_
