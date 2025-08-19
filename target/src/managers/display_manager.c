@@ -84,10 +84,10 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
     
 
     // Check for flash message override
-    if (deviceState.flashTicksLeft != 0) {
+    if (flashTicksReamining != 0) {
         char* emptyLine = "                ";
         OLEDStringDraw (emptyLine, 0, 0);
-        LineDisplay(deviceState.flashMessage, 1, ALIGN_CENTRE);
+        LineDisplay(flashMessage, 1, ALIGN_CENTRE);
         OLEDStringDraw (emptyLine, 0, 2);
         OLEDStringDraw (emptyLine, 0, 3);
         return;
@@ -164,8 +164,8 @@ void TaskDisplay(void* args) {
     deviceStateInfo_t *deviceState = GetDeviceState();
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        if (deviceState->flashTicksLeft > 0) {
-            deviceState->flashTicksLeft--;
+        if (flashTicksReamining > 0) {
+            flashTicksReamining--;
         }
         uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
         UpdateDisplay(*deviceState, secondsElapsed);
