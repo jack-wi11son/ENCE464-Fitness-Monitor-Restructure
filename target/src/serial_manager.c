@@ -56,6 +56,7 @@ void EchoSerial(void) {
 //*****************************************************************************
 void TaskSerial(void* params)
 {
+    vTaskDelay(pdMS_TO_TICKS(100));
     while (1) {
         char receiveBuffer[MAX_SERIAL_STR_LEN] = {0};
         if (ReceiveNonBlockingSerialHal(receiveBuffer, MAX_SERIAL_STR_LEN) > EMPTY_STR)

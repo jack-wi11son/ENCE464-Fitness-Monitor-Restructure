@@ -76,6 +76,11 @@ void InitSerialHal (void)
             UART_CONFIG_PAR_NONE);
     UARTFIFOEnable(UART_USB_BASE);
     UARTEnable(UART_USB_BASE);
+
+    // Clear the UART receive FIFO
+    while (UARTCharsAvail(UART_USB_BASE)) {
+        UARTCharGetNonBlocking(UART_USB_BASE); // discard
+    }
 }
 
 
@@ -174,6 +179,10 @@ uint32_t ReceiveNonBlockingSerialHal(char *pucBuffer, uint32_t bufferSize)
 
         if (c == '\r' || c == '\n')
         {
+            if (idx == 0) {
+                // ignore empty lines
+                continue;
+            }
             if (idx > 0)
             {
                 lineBuffer[idx] = '\0';
