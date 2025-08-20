@@ -46,6 +46,7 @@ typedef enum {
 /*******************************************
  *      Local prototypes
  *******************************************/
+extern void vAssertCalled(const char * pcFile, unsigned long ulLine);
 static void LineDisplay(char* inStr, uint8_t row, textAlignment_t alignment);
 static void ValueDisplay(char* prefix, char* suffix, int32_t value, uint8_t row, textAlignment_t alignment, bool thousandsFormatting);
 static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_t alignment);
@@ -97,11 +98,8 @@ void InitDisplay(void)
     flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
     displayMutex = xSemaphoreCreateMutex();
 
-    if (flashMessage == NULL) {
-        // Handle memory allocation failure
-        OLEDStringDraw("Error: No mem", 0, 0);
-        while(1); 
-    }
+    configASSERT(flashMessage != NULL); // Ensure memory allocation was successful
+
 
 }
 

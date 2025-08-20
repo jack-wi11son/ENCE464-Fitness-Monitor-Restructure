@@ -28,10 +28,12 @@
 // Static variables
 //*****************************************************************************
 static uint32_t adcValue;
-static average_t* potentiometerBuffer;
+static average_t* potentiometerBuffer = NULL;
 static int16_t averagePotValue;
 static uint32_t newGoal = 0;           // Value from the potentiometer, processed to give a new goal
 static SemaphoreHandle_t newGoalMutex;
+
+extern void vAssertCalled(const char * pcFile, unsigned long ulLine);
 
 //*****************************************************************************
 // PollADC - Starts the ADC conversion for the potentiometer
@@ -104,5 +106,5 @@ void InitGoal (void)
     newGoalMutex = xSemaphoreCreateMutex();
     // Create the average buffer for the potentiometer
     potentiometerBuffer = CreateAverage(POTENTIOMETER_AVERAGE_BUF_SIZE);
-
+    configASSERT(potentiometerBuffer != NULL); // Ensure the average buffer was created successfully
 }

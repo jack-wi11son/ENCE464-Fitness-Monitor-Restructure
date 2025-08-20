@@ -182,7 +182,7 @@ void TaskCommand(void* params) {
 }
 
 void InitCommand(void) {
-    //commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
+    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
     
     // Oh no! The queue could not be created.
     configASSERT(commandQueue != NULL);
