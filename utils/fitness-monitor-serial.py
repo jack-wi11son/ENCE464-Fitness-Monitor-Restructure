@@ -74,10 +74,10 @@ class FitnessMonitorConsole(cmd.Cmd):
         the response. The response is expected to be interpretable as
         JSON, and should contain a "status" field: '{"status": "ok"}' 
         """
-        def handle_response(response):
+        def handle_response1(response):
             print(response['status'])
             print(response)
-        self.send_command(arg, handle_response)          
+        self.send_command(arg, handle_response1)          
 
     def do_get(self, arg):
         """
@@ -103,23 +103,23 @@ class FitnessMonitorConsole(cmd.Cmd):
 
     def do_nextscreen(self, arg):
         """Tell the device to go to the next screen"""
-        self.send_command("CMD_NEXT_SCREEN", lambda r: print(r))
+        self.send_command("CMD_NEXT_SCREEN", self.handle_response)
 
     def do_prevscreen(self, arg):
         """Tell the device to go to the previous screen"""
-        self.send_command("CMD_PREV_SCREEN", lambda r: print(r))
+        self.send_command("CMD_PREV_SCREEN", self.handle_response)
 
     def do_changeunits(self, arg):
         """Toggle between metric/imperial units"""
-        self.send_command("CMD_CHANGE_UNITS", lambda r: print(r))
+        self.send_command("CMD_CHANGE_UNITS", self.handle_response)
 
     def do_setdebugmode(self, arg):
         """Enable or disable debug mode (example: 'setdebugmode on' or 'off')"""
         mode = arg.strip().lower()
         if mode == "on":
-            self.send_command(f"CMD_SET_DEBUG_MODE!1", lambda r: print(r))
+            self.send_command(f"CMD_SET_DEBUG_MODE!1", self.handle_response)
         elif mode == "off":
-            self.send_command(f"CMD_SET_DEBUG_MODE!0", lambda r: print(r))
+            self.send_command(f"CMD_SET_DEBUG_MODE!0", self.handle_response)
         else:
             print("*** Invalid usage, must be 'on' or 'off'")
 
@@ -127,37 +127,37 @@ class FitnessMonitorConsole(cmd.Cmd):
         """Set a new step goal (example: 'setgoal_val 5000')"""
         try:
             value = int(arg.strip())
-            self.send_command(f"CMD_SET_STEP_GOAL_VAL!{value}", lambda r: print(r))
+            self.send_command(f"CMD_SET_STEP_GOAL_VAL!{value}", self.handle_response)
         except ValueError:
             print("*** Invalid number, usage: setgoal_val 5000")
 
     def do_setgoaladc(self, arg):
         """Set a new step goal using ADC value (example: 'setgoal_adc 1023')"""
-        self.send_command(f"CMD_SET_STEP_GOAL_ADC", lambda r: print(r))
+        self.send_command(f"CMD_SET_STEP_GOAL_ADC", self.handle_response)
 
     def do_resetcounter(self, arg):
         """Reset device state/data"""
-        self.send_command("CMD_RESET_COUNTER", lambda r: print(r))
+        self.send_command("CMD_RESET_COUNTER", self.handle_response)
 
     def do_notifygoalcomplete(self, arg):
         """Notify user that the goal is completed"""
-        self.send_command("CMD_NOTIFY_GOAL_COMPLETE", lambda r: print(r))
+        self.send_command("CMD_NOTIFY_GOAL_COMPLETE", self.handle_response)
 
     def do_setstepcount(self, arg):
         """Directly set the step count (example: 'setstepcount 1500')"""
         try:
             value = int(arg.strip())
-            self.send_command(f"CMD_SET_STEP_COUNT!{value}", lambda r: print(r))
+            self.send_command(f"CMD_SET_STEP_COUNT!{value}", self.handle_response)
         except ValueError:
             print("*** Invalid number, usage: setstepcount 1500")
 
     def do_incstepcount(self, arg):
         """Increment step count"""
-        self.send_command("CMD_INC_STEP_COUNT", lambda r: print(r))
+        self.send_command("CMD_INC_STEP_COUNT", self.handle_response)
 
     def do_decstepcount(self, arg):
         """Decrement step count"""
-        self.send_command("CMD_DEC_STEP_COUNT", lambda r: print(r))
+        self.send_command("CMD_DEC_STEP_COUNT", self.handle_response)
 
     def do_quit(self, arg):
         """Exit the console"""
@@ -165,6 +165,10 @@ class FitnessMonitorConsole(cmd.Cmd):
         return True
 
     # Non-command functions --------------------------------------------
+
+    def handle_response(self, response):
+        print("Status:", response['status'])
+        #print(response) # Print the whole JSON
 
     def open(self, arg):
         """Open a serial port"""

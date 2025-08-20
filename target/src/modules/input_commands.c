@@ -31,14 +31,16 @@ static const InputCommandMap inputCommandMap[] = {
         .right = { CMD_NEXT_SCREEN, 0 },
         .up    = { CMD_CHANGE_UNITS, 0 },
         .downLong = { CMD_RESET_COUNTER, 0 },
-        .switchOne = { CMD_SET_DEBUG_MODE, 1 },
+        .switchOneUp = { CMD_SET_DEBUG_MODE, 1 },
+        .switchOneDown = { CMD_SET_DEBUG_MODE, 0 },
     }},
     { DISPLAY_STEPS, true, {
         .left  = { CMD_PREV_SCREEN, 0 },
         .right = { CMD_NEXT_SCREEN, 0 },
         .up    = { CMD_INC_STEP_COUNT, DEBUG_STEP_INCREMENT },
         .down  = { CMD_DEC_STEP_COUNT, DEBUG_STEP_DECREMENT },
-        .switchOne = { CMD_SET_DEBUG_MODE, 0 },
+        .switchOneUp = { CMD_SET_DEBUG_MODE, 1 },
+        .switchOneDown = { CMD_SET_DEBUG_MODE, 0 },
     }},
 
     // DISPLAY_DISTANCE
@@ -47,14 +49,16 @@ static const InputCommandMap inputCommandMap[] = {
         .right = { CMD_NEXT_SCREEN, 0 },
         .up    = { CMD_CHANGE_UNITS, 0 },
         .downLong = { CMD_RESET_COUNTER, 0 },
-        .switchOne = { CMD_SET_DEBUG_MODE, 1 },
+        .switchOneUp = { CMD_SET_DEBUG_MODE, 1 },
+        .switchOneDown = { CMD_SET_DEBUG_MODE, 0 },
     }},
     { DISPLAY_DISTANCE, true, {
         .left  = { CMD_PREV_SCREEN, 0 },
         .right = { CMD_NEXT_SCREEN, 0 },
         .up    = { CMD_INC_STEP_COUNT, DEBUG_STEP_INCREMENT },
         .down  = { CMD_DEC_STEP_COUNT, DEBUG_STEP_DECREMENT },
-        .switchOne = { CMD_SET_DEBUG_MODE, 0 },
+        .switchOneUp = { CMD_SET_DEBUG_MODE, 1 },
+        .switchOneDown = { CMD_SET_DEBUG_MODE, 0 },
     }},
 
     // DISPLAY_SET_GOAL
@@ -63,14 +67,16 @@ static const InputCommandMap inputCommandMap[] = {
         .right    = { CMD_NEXT_SCREEN, 0 },
         .up       = { CMD_CHANGE_UNITS, 0 },
         .down     = { CMD_SET_STEP_GOAL_ADC, 0 },
-        .switchOne = { CMD_SET_DEBUG_MODE, 1 },
+        .switchOneUp = { CMD_SET_DEBUG_MODE, 1 },
+        .switchOneDown = { CMD_SET_DEBUG_MODE, 0 },
     }},
     { DISPLAY_SET_GOAL, true, {
         .left     = { CMD_PREV_SCREEN, 0 },
         .right    = { CMD_NEXT_SCREEN, 0 },
         .up    = { CMD_INC_STEP_COUNT, DEBUG_STEP_INCREMENT },
         .down  = { CMD_DEC_STEP_COUNT, DEBUG_STEP_DECREMENT },
-        .switchOne = { CMD_SET_DEBUG_MODE, 0 },
+        .switchOneUp = { CMD_SET_DEBUG_MODE, 1 },
+        .switchOneDown = { CMD_SET_DEBUG_MODE, 0 },
     }},
 };
 
