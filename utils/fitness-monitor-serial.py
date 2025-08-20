@@ -219,13 +219,13 @@ class FitnessMonitorConsole(cmd.Cmd):
         self.do_prevscreen("")
         time.sleep(delay)
 
-        self.do_setstepcount("1500")
+        self.do_setstepcount("100")
         time.sleep(delay)
 
-        self.do_incstepcount("")
+        self.do_incstepcount("100")
         time.sleep(delay)
 
-        self.do_decstepcount("")
+        self.do_decstepcount("10")
         time.sleep(delay)
 
         print("Finished running all commands.")
