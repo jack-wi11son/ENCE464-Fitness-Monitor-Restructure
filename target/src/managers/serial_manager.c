@@ -31,7 +31,7 @@
 //*****************************************************************************
 #define EMPTY_STR 1 // Empty string has length 1 (null terminator, \0)
 #define MS_PER_SECOND 1000
-#define RATE_SERIAL_UPDATE_HZ 50
+#define RATE_SERIAL_UPDATE_HZ 200 // Needs to be high otherwise partial strings can be received
 
 //*****************************************************************************
 // Static variables
