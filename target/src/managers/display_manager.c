@@ -109,9 +109,6 @@ void InitDisplay(void)
 // Update the display, called on a loop
 void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 {
-    // Take the displayMutex for the entire function of display update for a consistant state
-    xSemaphoreTake(displayMutex, portMAX_DELAY);
-
 
     // Check for flash message override
     if (flashTicksReamining != 0) {
@@ -120,8 +117,6 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
         LineDisplay(flashMessage, 1, ALIGN_CENTRE);
         OLEDStringDraw (emptyLine, 0, 2);
         OLEDStringDraw (emptyLine, 0, 3);
-        //Give the displayMutex back early as exiting the function
-        xSemaphoreGive(displayMutex);
         return;
     }
 
@@ -188,9 +183,7 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
             // Optionally handle unexpected values
             break;
     }
-
-    //Give the displayMutex back to allow other tasks to use it
-    xSemaphoreGive(displayMutex);
+    
 }
 
 
@@ -203,7 +196,12 @@ void TaskDisplay(void* args) {
             flashTicksReamining--;
         }
         uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
+        
+        // Take the displayMutex for the entire function of display update for a consistant state
+        xSemaphoreTake(displayMutex, portMAX_DELAY);
         UpdateDisplay(*deviceState, secondsElapsed);
+        xSemaphoreGive(displayMutex);
+
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
         
     }
