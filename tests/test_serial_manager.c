@@ -77,7 +77,7 @@ void test_EchoSerial_should_echo_when_receive_nonempty(void)
 
     // Assert
     TEST_ASSERT_EQUAL(1, SendBlockingSerialHal_fake.call_count);
-    TEST_ASSERT_EQUAL_STRING("test command ", SendBlockingSerialHal_fake.arg0_val);
+    TEST_ASSERT_EQUAL_STRING("test command", SendBlockingSerialHal_fake.arg0_val);
 }
 
 void test_EchoSerial_should_not_echo_when_receive_empty(void)
