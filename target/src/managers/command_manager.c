@@ -38,6 +38,7 @@ static commandStatus_t status; //Unused
 //*****************************************************************************
 // Function prototypes
 //*****************************************************************************
+extern void vAssertCalled(const char * pcFile, unsigned long ulLine);
 static void ResetDeviceHelper(uint32_t param); // Helper function to reset the device state
 
 
@@ -93,6 +94,19 @@ static const bool commandRequiresParam[NUM_CMD_IDS] = {
     [CMD_INC_STEP_COUNT] = true, // Requires a value
     [CMD_DEC_STEP_COUNT] = true, // Requires a value
 };
+
+//*****************************************************************************
+// Assertions for commands
+//*****************************************************************************
+_Static_assert((sizeof(commandFunctions)/sizeof(commandFunctions[0])) == NUM_CMD_IDS,
+              "commandFunctions array size must match the number of commands listed (NUM_CMD_IDS in commandID_t)");
+
+_Static_assert((sizeof(commandNames)/sizeof(commandNames[0])) == NUM_CMD_IDS,
+              "commandNames array size must match the number of commands listed (NUM_CMD_IDS in commandID_t)");
+
+_Static_assert((sizeof(commandRequiresParam)/sizeof(commandRequiresParam[0])) == NUM_CMD_IDS,
+              "commandRequiresParam array size must match the number of commands listed (NUM_CMD_IDS in commandID_t)");
+
 
 //*****************************************************************************
 // StringToIDCommand - Converts a string command to a commandID_t enum and 
@@ -168,12 +182,11 @@ void TaskCommand(void* params) {
 }
 
 void InitCommand(void) {
-    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
+    //commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
     
-    if (commandQueue == NULL) {
-        // Oh no! The queue could not be created.
-        //NextScreenDisplay(0);
-    }
+    // Oh no! The queue could not be created.
+    configASSERT(commandQueue != NULL);
+
 
 }
 

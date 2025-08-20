@@ -5,6 +5,7 @@ add_tiva_executable(fitness-tracker
     HAL/uart_hal_tiva.c
     HAL/switches_hal_tiva.c
     HAL/adc_hal_tiva.c
+    HAL/error_blink_hal_tiva.c
     
     managers/command_manager.c
     managers/serial_manager.c

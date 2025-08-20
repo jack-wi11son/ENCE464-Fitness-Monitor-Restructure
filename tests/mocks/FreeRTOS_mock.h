@@ -58,6 +58,6 @@ DECLARE_FAKE_VALUE_FUNC(BaseType_t, xQueueSemaphoreTake, QueueHandle_t, TickType
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, xQueueGenericSend, QueueHandle_t, const void*, TickType_t, BaseType_t);
 DECLARE_FAKE_VALUE_FUNC(QueueHandle_t, xQueueCreateMutex, uint8_t);
 
-
+DECLARE_FAKE_VOID_FUNC(vAssertCalled, const char*, unsigned long);
 
 #endif // RTOS_MOCK_H_

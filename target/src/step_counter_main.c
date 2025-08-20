@@ -23,6 +23,8 @@
 #include "serial_hal.h"
 #endif
 
+#include "error_blink_hal.h"
+
 #include "accl_manager.h"
 #include "display_manager.h"
 #include "input_manager.h"
@@ -105,7 +107,9 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
 {
     (void)pcFile; // unused
     (void)ulLine; // unused
-    while (true);
+    
+    // Blink LED forever (never returns)
+    ErrorBlinkForever();
 }
 
 void PollAcclAndUpdateSteps(void)
