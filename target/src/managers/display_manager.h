@@ -16,7 +16,6 @@
 //#include "step_counter_main.h"
 #include "device_state.h"
 
-#define DISPLAY_WIDTH 16
 
 typedef enum {
     ALIGN_LEFT = 0,

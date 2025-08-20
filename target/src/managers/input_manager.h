@@ -14,11 +14,10 @@
 // 
 // *******************************************************
 
-#include "device_state.h"
 
 // Init this library
-void InitButton(void);
+void InitInput(void);
 
-void TaskButton(void* args);
+void TaskInput(void* args);
 
 #endif /* INPUT_MANAGER_H_ */

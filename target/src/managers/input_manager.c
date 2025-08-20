@@ -26,7 +26,6 @@
 // Constants and static vars
 //********************************************************
 #define LONG_PRESS_MS 2000 // Long press time in milliseconds
-
 #define MS_PER_SECOND 1000
 #define RATE_BUTTON_HZ 75 // Rate at which the Button task runs, in Hz
 #define LONG_PRESS_CYCLES ((LONG_PRESS_MS * RATE_BUTTON_HZ) / MS_PER_SECOND) // Number of cycles for long press detection
@@ -48,12 +47,24 @@ static inputCMD_t currentCMD;
 
 void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd);
 
+//********************************************************
+// Assertions (compile-time checks)
+//********************************************************
+_Static_assert(RATE_BUTTON_HZ > 0, "Button task rate must be positive");
+_Static_assert(LONG_PRESS_CYCLES > 0, "LONG_PRESS_CYCLES must be at least 1");
+_Static_assert(LONG_PRESS_MS > 0, "LONG_PRESS_MS must be positive");
+_Static_assert(MS_PER_SECOND == 1000, "MS_PER_SECOND should be 1000");
+
+
+_Static_assert(NUM_BUTS > 0, "There must be at least one button defined");
+_Static_assert(sizeof(buttonTrackers)/sizeof(buttonTrackers[0]) == NUM_BUTS,
+               "buttonTrackers array size must match NUM_BUTS");
 
 
 //********************************************************
 // Run at a fixed rate, modifies the device's state depending on button presses
 //********************************************************
-void UpdateStateButton(void)
+void UpdateStateInput(void)
 {
     currentCMD = GetCurrentInputCommands();
     UpdateButtons();
@@ -109,10 +120,10 @@ void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd) {
 //********************************************************
 // TaskButton - Task that processes button and switch inputs
 //********************************************************
-void TaskButton(void* args) {
+void TaskInput(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     while (1) {
-        UpdateStateButton();
+        UpdateStateInput();
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_BUTTON_HZ));
     }
 }
@@ -120,7 +131,7 @@ void TaskButton(void* args) {
 //********************************************************
 // Init buttons and switch I/O handlers
 //********************************************************
-void InitButton(void)
+void InitInput(void)
 {
     InitButtons();
     InitSwitch();

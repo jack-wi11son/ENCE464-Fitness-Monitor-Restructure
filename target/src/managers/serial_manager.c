@@ -36,29 +36,52 @@
 //*****************************************************************************
 // Static variables
 //*****************************************************************************
-// static char sendStr[MAX_SERIAL_STR_LEN];
-// static char receiveBuffer[MAX_SERIAL_STR_LEN];
 static SemaphoreHandle_t serialMutex;
+
+//*****************************************************************************
+// Assertions (compile-time checks)
+//*****************************************************************************
+_Static_assert(MS_PER_SECOND == 1000, "MS_PER_SECOND should be 1000");
+_Static_assert(RATE_SERIAL_UPDATE_HZ > 0, "RATE_SERIAL_UPDATE_HZ must be positive");
+
+_Static_assert(MAX_SERIAL_STR_LEN > EMPTY_STR, "MAX_SERIAL_STR_LEN must be larger than EMPTY_STR");
+_Static_assert(MAX_SERIAL_STR_LEN > 10, "MAX_SERIAL_STR_LEN is suspiciously small; must hold commands plus parameters");
+
 
 
 //*****************************************************************************
-// EchoSerial - Receives a string over UART and echoes it back
+// EchoSerial - Receives a string over serial and echoes it back
 //*****************************************************************************
 void EchoSerial(void) {
     char receiveBuffer[MAX_SERIAL_STR_LEN] = {0};
-    // Receive a string over UART
+    // Receive a string over serial
 
     // Take the displayMutex for the entire function of display update for a consistant state 
     xSemaphoreTake(serialMutex, portMAX_DELAY);
 
      if (ReceiveNonBlockingSerialHal(receiveBuffer, MAX_SERIAL_STR_LEN) > 0) {
-        // Echo the received string back over UART
+        // Echo the received string back over serial
         SendBlockingSerialHal(receiveBuffer);
      }
 
     //Give the displayMutex back to allow other tasks to use it 
     xSemaphoreGive(serialMutex);
     
+}
+
+//*****************************************************************************
+// SendSerial - Sends a string over serial
+//*****************************************************************************
+void SendSerial(const char* buffer)
+{
+    // Take the serialMutex for the entire function of sending a string
+    xSemaphoreTake(serialMutex, portMAX_DELAY);
+
+    // Send the string over serial
+    SendBlockingSerialHal(buffer);
+
+    // Give the serialMutex back to allow other tasks to use it 
+    xSemaphoreGive(serialMutex);
 }
 
 //*****************************************************************************
@@ -175,14 +198,16 @@ void CommandSerial(void)
 // TaskSerial - Main task for processing serial commands
 // 
 //*****************************************************************************
-void TaskSerial(void* params)
+void TaskSerial(void* args)
 {
     vTaskDelay(pdMS_TO_TICKS(100));
+    TickType_t lastWakeTime = xTaskGetTickCount();
     while (1) {
         xSemaphoreTake(serialMutex, portMAX_DELAY);
         CommandSerial();
         xSemaphoreGive(serialMutex);
-        vTaskDelay(pdMS_TO_TICKS(MS_PER_SECOND/RATE_SERIAL_UPDATE_HZ)); // Adjust delay as needed
+        
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_SERIAL_UPDATE_HZ));
 
         #ifdef UNIT_TEST
         break;
@@ -191,26 +216,12 @@ void TaskSerial(void* params)
 
 }
 
-void SendSerial(const char* buffer)
-{
-    // Take the serialMutex for the entire function of sending a string
-    xSemaphoreTake(serialMutex, portMAX_DELAY);
-
-    // Send the string over UART
-    SendBlockingSerialHal(buffer);
-
-    // Give the serialMutex back to allow other tasks to use it 
-    xSemaphoreGive(serialMutex);
-}
-
-
-
 
 //*****************************************************************************
-// InitUartManager - Initializes the UART manager
+// InitSerial - Initializes the serial manager
 //******************************************************************************
 void InitSerial(void) {
-    // Initialize the UART hardware abstraction layer
+    // Initialize the serial hardware abstraction layer
     InitSerialHal();
     serialMutex = xSemaphoreCreateMutex();
 }

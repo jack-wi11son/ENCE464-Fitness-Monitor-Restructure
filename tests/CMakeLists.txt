@@ -55,20 +55,28 @@ target_include_directories(test_average PRIVATE
 )
 
 # adc_read module (uncomment below when using)
-add_unity_test(test_new_goal_reader 
-    test_new_goal_reader.c
-    ${SRC_DIR}/modules/new_goal_reader.c
+add_unity_test(test_goal_manager 
+    test_goal_manager.c
+    ${MOCKS_DIR}/FreeRTOS_mock.c
+    ${SRC_DIR}/managers/goal_manager.c
     ${SRC_DIR}/HAL/adc_hal_tiva.c
     ${MOCKS_DIR}/tiva_mocks/adc_mock.c
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
-    ${MOCKS_DIR}/average_mock.c)
-    # ${MOCKS_DIR}/adc_hal_mock.c)
-target_include_directories(test_new_goal_reader PRIVATE 
+    ${MOCKS_DIR}/average_mock.c
+)
+
+target_include_directories(test_goal_manager PRIVATE 
     ${SRC_DIR} 
-    ${HAL_DIR}
-    ${MODULES_DIR}
+    ${HAL_DIR} 
+    ${MODULES_DIR} 
+    ${MANAGERS_DIR} 
     ${MOCKS_DIR} 
-    ${TIVAWARE_DIR}
+    ${LIBS_DIR} 
+    ${TIVAWARE_DIR} 
+    ${TARGET_DIR} 
+    ${FREERTOS_PORTABLE_DIR} 
+    ${FREERTOS_INCLUDE_DIR} 
+    ${UTILS_DIR}
 )
 
 
@@ -76,15 +84,17 @@ target_include_directories(test_new_goal_reader PRIVATE
 add_unity_test(test_command_manager 
     test_command_manager.c
     ${SRC_DIR}/managers/command_manager.c
+    ${SRC_DIR}/managers/goal_manager.c
     ${SRC_DIR}/modules/get_response.c
+    ${SRC_DIR}/managers/serial_manager.c
+    ${SRC_DIR}/HAL/adc_hal_tiva.c
     ${UTILS_DIR}/ustdlib.c
     ${MOCKS_DIR}/FreeRTOS_mock.c
-    ${LIBS_DIR}/freertos/include/FreeRTOS.h
-    ${LIBS_DIR}/freertos/include/queue.h
-    ${LIBS_DIR}/freertos/include/task.h
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/display_manager_mock.c
     ${MOCKS_DIR}/serial_hal_mock.c
+    ${MOCKS_DIR}/average_mock.c
+    ${MOCKS_DIR}/tiva_mocks/adc_mock.c
 )
 target_include_directories(test_command_manager PRIVATE 
     ${SRC_DIR} 
@@ -107,8 +117,6 @@ add_unity_test(test_serial_manager
     ${SRC_DIR}/managers/serial_manager.c
     ${UTILS_DIR}/ustdlib.c
     ${MOCKS_DIR}/FreeRTOS_mock.c
-    ${LIBS_DIR}/freertos/include/FreeRTOS.h
-    ${LIBS_DIR}/freertos/include/task.h
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/serial_hal_mock.c
     ${MOCKS_DIR}/command_manager_mock.c

@@ -19,6 +19,7 @@
 
 #include "display_manager.h"
 #include "accl_manager.h"
+#include "goal_manager.h"
 #include "get_response.h"
 
 
@@ -38,6 +39,7 @@ static commandStatus_t status; //Unused
 //*****************************************************************************
 // Function prototypes
 //*****************************************************************************
+extern void vAssertCalled(const char * pcFile, unsigned long ulLine);
 static void ResetDeviceHelper(uint32_t param); // Helper function to reset the device state
 
 
@@ -47,14 +49,15 @@ typedef void (*commandFunc_t)(uint32_t param);
 
 // Array of command functions indexed by commandID_t
 // ALL OF THESE FUNCTIONS SHOULD ACCEPT A PARAMETER OF TYPE uint32_t
+// Eg. void NextScreenDisplay(uint32_t param) { ... }
 static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
     [get] = SendGetResponse,
     [CMD_NEXT_SCREEN] = NextScreenDisplay,
     [CMD_PREV_SCREEN] = PrevScreenDisplay,
     [CMD_CHANGE_UNITS] = ChangeUnitsDisplay,
     [CMD_SET_DEBUG_MODE] = SetDebugModeDisplay,
-    // [CMD_SET_STEP_GOAL_VAL] = SetStepGoalVal,
-    // [CMD_SET_STEP_GOAL_ADC] = SetStepGoalADC,
+    [CMD_SET_STEP_GOAL_VAL] = SetNewValueGoal,
+    [CMD_SET_STEP_GOAL_ADC] = SetNewADCGoal,
     [CMD_RESET_COUNTER] = ResetDeviceHelper,                // Helper function needed as multiple functions called
     [CMD_NOTIFY_GOAL_COMPLETE] = NotifyGoalCompleteDisplay,
     // [CMD_SET_STEP_COUNT] = SetStepCountStepCounter,
@@ -93,6 +96,23 @@ static const bool commandRequiresParam[NUM_CMD_IDS] = {
     [CMD_INC_STEP_COUNT] = true, // Requires a value
     [CMD_DEC_STEP_COUNT] = true, // Requires a value
 };
+
+//*****************************************************************************
+// Assertions for commands
+//*****************************************************************************
+_Static_assert((sizeof(commandFunctions)/sizeof(commandFunctions[0])) == NUM_CMD_IDS,
+              "commandFunctions array size must match the number of commands listed (NUM_CMD_IDS in commandID_t)");
+
+_Static_assert((sizeof(commandNames)/sizeof(commandNames[0])) == NUM_CMD_IDS,
+              "commandNames array size must match the number of commands listed (NUM_CMD_IDS in commandID_t)");
+
+_Static_assert((sizeof(commandRequiresParam)/sizeof(commandRequiresParam[0])) == NUM_CMD_IDS,
+              "commandRequiresParam array size must match the number of commands listed (NUM_CMD_IDS in commandID_t)");
+
+_Static_assert(COMMAND_QUEUE_LENGTH > 0, "COMMAND_QUEUE_LENGTH must be positive");
+_Static_assert(COMMAND_QUEUE_LENGTH <= 10, "COMMAND_QUEUE_LENGTH unnecessarily large, consider reducing it");
+
+
 
 //*****************************************************************************
 // StringToIDCommand - Converts a string command to a commandID_t enum and 
@@ -145,7 +165,7 @@ commandStatus_t SendCommand(command_t cmd) {
 // TaskCommand - Task that processes commands from the queue
 // This task should be created in the main function or initialization code
 //*****************************************************************************
-void TaskCommand(void* params) {
+void TaskCommand(void* args) {
     command_t cmd;
     while (1) {
         if (commandQueue != NULL) {
@@ -157,9 +177,9 @@ void TaskCommand(void* params) {
             }
             status = CMD_QUEUE_EMPTY; // Queue is empty, no command to process
         } else {
-            // If queue is NULL or command processing fails
+            // If queue is NULL something went wrong
             status = CMD_QUEUE_ERROR;
-            vTaskDelay(pdMS_TO_TICKS(100)); // Wait before retrying
+            configASSERT(0);
         }
         #ifdef UNIT_TEST
         break; // Break after processing one command for unit tests
@@ -167,16 +187,22 @@ void TaskCommand(void* params) {
     }
 }
 
+//*****************************************************************************
+// InitCommand - Initializes the command manager and creates the command queue
+//*****************************************************************************
 void InitCommand(void) {
     commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
     
-    if (commandQueue == NULL) {
-        // Oh no! The queue could not be created.
-        //NextScreenDisplay(0);
-    }
+    // Oh no! The queue could not be created.
+    configASSERT(commandQueue != NULL);
+
 
 }
 
+//*****************************************************************************
+// ResetDeviceHelper - Helper function to reset the device state
+// This function is called by the CMD_RESET_COUNTER command
+//*****************************************************************************
 static void ResetDeviceHelper(uint32_t param) {
     // Reset the device state, e.g., steps taken, current goal, and flash screen
     //ResetStepCouter();

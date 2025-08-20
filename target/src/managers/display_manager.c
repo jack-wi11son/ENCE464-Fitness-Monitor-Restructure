@@ -16,7 +16,7 @@
 
 #include "display_manager.h"
 #include "step_counter_main.h"
-#include "new_goal_reader.h"
+#include "goal_manager.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
@@ -35,8 +35,9 @@ typedef enum {
 #define TIME_UNIT_SCALE 60
 #define MS_PER_SECOND 1000
 #define RATE_DISPLAY_UPDATE_HZ 5
-#define RATE_SYSTICK_HZ 1000
+#define RTOS_TICK_HZ configTICK_RATE_HZ
 #define FLASH_MESSAGE_TIME 2 // seconds
+#define DISPLAY_WIDTH 16
 #define MAX_STR_LEN 16
 
 
@@ -46,6 +47,7 @@ typedef enum {
 /*******************************************
  *      Local prototypes
  *******************************************/
+extern void vAssertCalled(const char * pcFile, unsigned long ulLine);
 static void LineDisplay(char* inStr, uint8_t row, textAlignment_t alignment);
 static void ValueDisplay(char* prefix, char* suffix, int32_t value, uint8_t row, textAlignment_t alignment, bool thousandsFormatting);
 static void TimeDisplay(char* prefix, uint16_t time, uint8_t row, textAlignment_t alignment);
@@ -81,6 +83,38 @@ static const char* debugModeStrs[2] = {
 };
 
 
+//*****************************************************************************
+// Assertions (compile-time checks)
+//*****************************************************************************
+//*****************************************************************************
+// Compile-time assertions
+//*****************************************************************************
+
+// Ensure your unit and display lookup tables match the enum sizes
+_Static_assert(sizeof(stepUnitStrs)/sizeof(stepUnitStrs[0]) == UNITS_NUM_TYPES, 
+               "stepUnitStrs array size must match UNITS_NUM_TYPES");
+
+_Static_assert(sizeof(distUnitStrs)/sizeof(distUnitStrs[0]) == UNITS_NUM_TYPES, 
+               "distUnitStrs array size must match UNITS_NUM_TYPES");
+
+_Static_assert(sizeof(modeStrs)/sizeof(modeStrs[0]) == DISPLAY_NUM_STATES, 
+               "modeStrs array size must match DISPLAY_NUM_STATES");
+
+_Static_assert(sizeof(debugModeStrs)/sizeof(debugModeStrs[0]) == 2, 
+               "debugModeStrs array size must be 2");
+
+// Ensure display width constants are reasonable
+_Static_assert(DISPLAY_WIDTH > 0 && MAX_STR_LEN <= DISPLAY_WIDTH, 
+               "DISPLAY_WIDTH must be positive and <= MAX_STR_LEN");
+
+// Ensure conversion constants are sane
+_Static_assert(KM_TO_MILES == 62/100, "KM_TO_MILES conversion should be approximately 0.6215");
+_Static_assert(MS_TO_KMH == 36/10, "MS_TO_KMH is a constant (3.6)");
+
+// Ensure update rates are positive
+_Static_assert(RATE_DISPLAY_UPDATE_HZ > 0, "RATE_DISPLAY_UPDATE_HZ must be positive");
+_Static_assert(MS_PER_SECOND == 1000, "Im pretty sure theres 1000ms in a second :)");
+
 
 /*******************************************
  *      Global functions
@@ -97,11 +131,8 @@ void InitDisplay(void)
     flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
     displayMutex = xSemaphoreCreateMutex();
 
-    if (flashMessage == NULL) {
-        // Handle memory allocation failure
-        OLEDStringDraw("Error: No mem", 0, 0);
-        while(1); 
-    }
+    configASSERT(flashMessage != NULL); // Ensure memory allocation was successful
+
 
 }
 
@@ -123,6 +154,7 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
 
     uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
+    uint32_t currentGoal = GetCurrentGoal();
 
     switch (displayMode) {
         case DISPLAY_STEPS:
@@ -130,7 +162,7 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
             if (displayUnits == UNITS_SI) {
                 ValueDisplay("", "steps", deviceState.stepsTaken, 1, ALIGN_CENTRE, false);
             } else {
-                ValueDisplay("", "% of goal", deviceState.stepsTaken * 100 / deviceState.currentGoal, 1, ALIGN_CENTRE, false);
+                ValueDisplay("", "% of goal", deviceState.stepsTaken * 100 / currentGoal, 1, ALIGN_CENTRE, false);
             }
             TimeDisplay("Time:", secondsElapsed, 2, ALIGN_CENTRE);
             break;
@@ -157,7 +189,7 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
             break;
         case DISPLAY_SET_GOAL:
             LineDisplay("Set goal:", 0, ALIGN_CENTRE);
-            ValueDisplay("Current:", "", deviceState.currentGoal, 2, ALIGN_CENTRE, false);
+            ValueDisplay("Current:", "", currentGoal, 2, ALIGN_CENTRE, false);
 
             // Display the step/distance preview
             char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
@@ -196,7 +228,7 @@ void TaskDisplay(void* args) {
         if (flashTicksReamining > 0) {
             flashTicksReamining--;
         }
-        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
+        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RTOS_TICK_HZ;
         
         // Take the displayMutex for the entire function of display update for a consistant state
         xSemaphoreTake(displayMutex, portMAX_DELAY);
@@ -214,7 +246,7 @@ void TaskDisplay(void* args) {
 // Draw a line to the OLED screen, with the specified alignment
 static void LineDisplay(char* inStr, uint8_t row, textAlignment_t alignment)
 {
-    // Get the length of the string, but prevent it from being more than 16 chars long
+    // Get the length of the string, but prevent it from being more than DISPLAY_WIDTH chars long
     uint8_t inStrLength = 0;
     while (inStr[inStrLength] != '\0' && inStrLength < DISPLAY_WIDTH) {
         inStrLength++;

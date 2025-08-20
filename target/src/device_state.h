@@ -22,7 +22,7 @@
 
 typedef struct {
     uint32_t stepsTaken;
-    uint32_t currentGoal;       // Goal the user is aiming for
+    //uint32_t currentGoal;       // Goal the user is aiming for
     //bool debugMode;             // Is enable/disable debug functionality
     // displayMode_t displayMode;
     // displayUnits_t displayUnits;

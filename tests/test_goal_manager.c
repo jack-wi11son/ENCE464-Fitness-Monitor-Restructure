@@ -1,5 +1,5 @@
 #include "unity.h"
-#include "new_goal_reader.h"
+#include "goal_manager.h"
 
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
@@ -7,6 +7,7 @@ DEFINE_FFF_GLOBALS;
 #include "tiva_mocks/adc_mock.h"
 #include "tiva_mocks/sysctl_mock.h"
 #include "average_mock.h"
+#include "FreeRTOS_mock.h"
 //#include "device_state_mock.h"
 
 #define FAKE_ADC_VALUE 0xADC // MAX 12 bit for the adc input
@@ -17,6 +18,7 @@ void reset_fff(void)
     FFF_ADC_FAKES_LIST(RESET_FAKE);
     FFF_SYSCTL_FAKES_LIST(RESET_FAKE);
     FFF_AVERAGE_FAKES_LIST(RESET_FAKE);
+    FFF_RTOS_FAKES_LIST(RESET_FAKE);
     FFF_RESET_HISTORY();
     // This is required so we don't get stuck in an infinite loop
     SysCtlPeripheralReady_fake.return_val = true;
@@ -162,7 +164,7 @@ void test_goal_poll_triggers_adc(void)
 {
     // Act
     InitGoal();
-    UpdateGoal();
+    TaskGoal(NULL);
     // Assert
     TEST_ASSERT_EQUAL(1, ADCProcessorTrigger_fake.call_count);
     TEST_ASSERT_EQUAL(ADC0_BASE, ADCProcessorTrigger_fake.arg0_val);
@@ -220,7 +222,7 @@ void test_goal_ReadADC_with_hal_callback(void)
 
     // Simulate the HAL calling the registered callback with a fake ADC value
     handler_ptr();
-    UpdateGoal();
+    TaskGoal(NULL);
 
     // Act
     uint32_t value = AddValueAverage_fake.arg1_val;
@@ -240,7 +242,7 @@ void test_goal_uses_correct_average_object(void)
     reset_fff(); // Reset call history so we only see calls from ReadADC
     TEST_ASSERT_EQUAL(0, CreateAverage_fake.call_count);
     // Act
-    UpdateGoal();
+    TaskGoal(NULL);
 
     printf("expected_buffer:           %p\n", (void*)test_buffer);
     printf("AddValueAverage_fake:    %p\n", (void*)AddValueAverage_fake.arg0_val);
