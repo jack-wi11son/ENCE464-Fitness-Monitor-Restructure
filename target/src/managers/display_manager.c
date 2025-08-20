@@ -188,7 +188,7 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 void TaskDisplay(void* args) {
     deviceStateInfo_t *deviceState = GetDeviceState();
     TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
+    while (1) {
         if (flashTicksReamining > 0) {
             flashTicksReamining--;
         }

@@ -185,6 +185,4 @@ void InitSerial(void) {
     // Initialize the UART hardware abstraction layer
     InitSerialHal();
     
-    // MOVE THIS TO MAIN FUNCTION WHEN CREATING TASKS
-    xTaskCreate(TaskSerial, "Serial_Task", 512, NULL, tskIDLE_PRIORITY + 1, NULL);
 }

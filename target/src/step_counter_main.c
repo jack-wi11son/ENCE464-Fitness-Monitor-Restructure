@@ -156,11 +156,10 @@ void PollAcclAndUpdateSteps(void)
  * Task functions
  ***********************************************************/
 
-// IO Task
+// IO Task ///////////////////////////// REMOVE AFTER STEP MANAGER
 void TaskIO(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     for (;;) {
-        UpdateStateButton();
         UpdateGoal();
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_IO_HZ));
     }
@@ -202,6 +201,7 @@ void TaskSerial(void* args) {
 
 int main(void)
 {
+    // Fitness Monitor 2.0 initialisation
 
     // Device state
     deviceState = GetDeviceState();
@@ -231,11 +231,14 @@ int main(void)
     average_z = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
     stepHigh = false;
     
-    // Fitness Monitor 1.0 initialisation
-    // ...
+    
     xTaskCreate(TaskIO, "TaskIO", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
-    xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+    xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL); // Priority may need increased to ensure constant delta t for polling
     xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+
+    xTaskCreate(TaskSerial, "Serial_Task", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+    xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, 1, NULL);
+    xTaskCreate(TaskButton, "TaskButton", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
 
 
     // Eventually remove this!!!
