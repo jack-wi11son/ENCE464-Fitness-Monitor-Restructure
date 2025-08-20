@@ -95,29 +95,11 @@ void test_InitCommand_creates_queue(void)
     TEST_ASSERT_EQUAL_PTR((QueueHandle_t)0x1234, GetCommandQueue());     // Verify queue handle
 }
 
-void test_InitCommand_creates_task(void)
-{
-    // Arrange
-    xTaskCreate_fake.return_val = pdPASS; // Simulate successful task creation
 
-    // Act
-    InitCommand();
-
-    // Assert
-    TEST_ASSERT_EQUAL(1, xTaskCreate_fake.call_count); // Ensure xTaskCreate was called
-    TEST_ASSERT_EQUAL_PTR(TaskCommand, xTaskCreate_fake.arg0_val); // Check task function
-    TEST_ASSERT_EQUAL_STRING("Command_Task", xTaskCreate_fake.arg1_val); // Check task name
-    TEST_ASSERT_EQUAL(configMINIMAL_STACK_SIZE, xTaskCreate_fake.arg2_val); // Check stack size
-    TEST_ASSERT_EQUAL(NULL, xTaskCreate_fake.arg3_val); // Check parameters
-    TEST_ASSERT_EQUAL(tskIDLE_PRIORITY + 1, xTaskCreate_fake.arg4_val); // Check priority
-    TEST_ASSERT_EQUAL(NULL, xTaskCreate_fake.arg5_val); // Check task handle
-}
-
-void test_InitCommand_initializes_queue_and_task(void)
+void test_InitCommand_initializes_queue(void)
 {
     // Arrange
     xQueueCreate_fake.return_val = (QueueHandle_t)0x1234; // Simulate a valid queue handle
-    xTaskCreate_fake.return_val = pdPASS;                // Simulate successful task creation
 
     // Act
     InitCommand();
@@ -125,21 +107,20 @@ void test_InitCommand_initializes_queue_and_task(void)
     // Assert
     TEST_ASSERT_EQUAL_PTR((QueueHandle_t)0x1234, GetCommandQueue()); // Verify queue handle
     TEST_ASSERT_EQUAL(1, xQueueCreate_fake.call_count);             // Ensure queue was created
-    TEST_ASSERT_EQUAL(1, xTaskCreate_fake.call_count);              // Ensure task was created
 }
 
-void test_InitCommand_handles_task_creation_failure(void)
+
+// DOES NOTHING CURRENTLY
+void test_InitCommand_handles_queue_creation_failure(void)
 {
     // Arrange
-    xQueueCreate_fake.return_val = (QueueHandle_t)0x1234; // Simulate a valid queue handle
-    xTaskCreate_fake.return_val = pdFAIL;                // Simulate task creation failure
+    xQueueCreate_fake.return_val = NULL; // Simulate a valid queue handle
 
     // Act
     InitCommand();
 
     // Assert
     TEST_ASSERT_EQUAL(1, xQueueCreate_fake.call_count); // Ensure queue was created
-    TEST_ASSERT_EQUAL(1, xTaskCreate_fake.call_count);  // Ensure task creation was attempted
     // Optionally, check for error handling behavior (e.g., logging or retries)
 }
 

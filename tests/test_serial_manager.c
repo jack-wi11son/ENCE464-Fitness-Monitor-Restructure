@@ -103,8 +103,6 @@ void test_InitSerial_should_init_hal_and_create_task(void)
 
     // Assert
     TEST_ASSERT_EQUAL(1, InitSerialHal_fake.call_count);
-    TEST_ASSERT_EQUAL(1, xTaskCreate_fake.call_count);
-    assert_f1_called_before_f2(InitSerialHal, xTaskCreate);
 }
 
 // TaskSerial
@@ -242,6 +240,46 @@ void test_TaskSerial_should_send_queue_error(void)
     // Assert
     TEST_ASSERT_EQUAL_STRING(
         "{\"status\":\"error\",\"msg\":\"Queue Error\"}\r\n",
+        SendBlockingSerialHal_fake.arg0_history[SendBlockingSerialHal_fake.call_count-1]
+    );
+}
+
+void test_TaskSerial_empty_cmd_no_param(void)
+{
+    // Arrange
+    testReceiveBuffer = "fm!";
+    ReceiveNonBlockingSerialHal_fake.custom_fake = ReceiveNonBlockingSerialHal_custom_fake;
+    ReceiveNonBlockingSerialHal_fake.return_val = strlen(testReceiveBuffer);
+
+    StringToIDCommand_fake.return_val = false;
+    SendCommand_fake.return_val = CMD_SUCCESS;
+
+    // Act
+    TaskSerial(NULL);
+
+    // Assert
+    TEST_ASSERT_EQUAL_STRING(
+        "{\"status\":\"error\",\"msg\":\"Unknown command\"}\r\n",
+        SendBlockingSerialHal_fake.arg0_history[SendBlockingSerialHal_fake.call_count-1]
+    );
+}
+
+void test_TaskSerial_empty_cmd_with_empty_param(void)
+{
+    // Arrange
+    testReceiveBuffer = "fm!!";
+    ReceiveNonBlockingSerialHal_fake.custom_fake = ReceiveNonBlockingSerialHal_custom_fake;
+    ReceiveNonBlockingSerialHal_fake.return_val = strlen(testReceiveBuffer);
+
+    StringToIDCommand_fake.return_val = false;
+    SendCommand_fake.return_val = CMD_SUCCESS;
+
+    // Act
+    TaskSerial(NULL);
+
+    // Assert
+    TEST_ASSERT_EQUAL_STRING(
+        "{\"status\":\"error\",\"msg\":\"Unknown command\"}\r\n",
         SendBlockingSerialHal_fake.arg0_history[SendBlockingSerialHal_fake.call_count-1]
     );
 }

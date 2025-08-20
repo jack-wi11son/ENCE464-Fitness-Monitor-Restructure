@@ -87,12 +87,6 @@ void CommandSerial(void)
                 *paramStr = '\0';   // terminate command string
                 paramStr++;         // move to param
 
-                // If nothing after the '!', fail the command
-                if (*paramStr == '\0') {
-                    SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Parameter missing\"}\r\n");
-                    return;
-                }
-
                 param = (uint32_t)atoi(paramStr);
                 hasParam = true;
             }
@@ -111,6 +105,14 @@ void CommandSerial(void)
             if (StringToIDCommand(cmdStr, &cmd) == false) {
                 SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Unknown command\"}\r\n");
                 return;
+            }
+
+            if (hasParam) {
+                // If nothing after the '!', fail the command
+                if (*paramStr == '\0') {
+                    SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Parameter missing\"}\r\n");
+                    return;
+                }
             }
 
 
