@@ -15,27 +15,11 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include <stdlib.h>
-#include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
-#include "inc/hw_ints.h"
-#include "driverlib/gpio.h"
 #include "driverlib/sysctl.h"
-#include "driverlib/systick.h"
-#include "driverlib/debug.h"
-#include "driverlib/pin_map.h"
-#include "utils/ustdlib.h"
-#include "stdio.h"
-#include "stdlib.h"
-#include "utils/ustdlib.h"
-#include "acc.h"
-#include "math.h"
-#include "new_goal_reader.h"
-#include "average.h"
 #include "FreeRTOS.h"
 #include "task.h"
 
-#ifdef UNIT_TEST
+#ifdef SERIAL_PLOTTING_ENABLED
 #include "serial_hal.h"
 #endif
 
@@ -45,8 +29,13 @@
 #include "serial_manager.h"
 #include "command_manager.h"
 
+// REMOVE THESE IN FINAL VERSION
+#include "math.h"
+#include "new_goal_reader.h"
+#include "average.h"
 #include "device_state.h"
 
+// This should get disolved
 #include "step_counter_main.h"
 
 /**********************************************************
@@ -62,7 +51,6 @@
 #endif // SERIAL_PLOTTING_ENABLED
 
 #define MS_PER_SECOND 1000
-#define RATE_DISPLAY_UPDATE_HZ 5
 
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
@@ -74,14 +62,6 @@
 #define TASK_STACK_SIZE_DEFAULT 512
 #define TASK_STACK_SIZE_SERIAL 256
 
-/*******************************************
- *      Local prototypes
- *******************************************/
-void InitClock (void);
-//void initSysTick (void);
-//void initDisplay (void);
-//void initAccl (void);
-//vector3_t GetDataAccl (void);
 
 
 /*******************************************

@@ -36,6 +36,7 @@ typedef enum {
 #define RATE_DISPLAY_UPDATE_HZ 5
 #define RATE_SYSTICK_HZ 1000
 #define FLASH_MESSAGE_TIME 2 // seconds
+#define MAX_STR_LEN 16
 
 
 // static displayMode_t displayMode = DISPLAY_STEPS;
