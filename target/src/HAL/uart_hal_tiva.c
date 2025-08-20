@@ -1,30 +1,21 @@
-/*
- * serial_sender.c
- *
- * UART HAL for the TIVAWARE Tiva C series
- *
- *  Created on: 23/03/2022
- *      Author: Matt Suter
- *      Modified by: Jack Willson 13/8/2025
- *
- *  
- */
+// *******************************************************
+// uart_hal_tiva.c
+// 
+// UART HAL for the TIVAWARE Tiva C series
+//
+// Matt Suter, Jack Willson
+// Last modified: 13/08/25
+//
+// *******************************************************
 
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include "inc/hw_memmap.h"
-// #include "inc/hw_types.h"
-// #include "inc/hw_ints.h"
 #include "driverlib/gpio.h"
 #include "driverlib/uart.h"
 #include "driverlib/sysctl.h"
-// #include "driverlib/systick.h"
-// #include "driverlib/debug.h"
 #include "driverlib/pin_map.h"
-// #include "utils/ustdlib.h"
-// #include "stdio.h"
-// #include "stdlib.h"
 #include "utils/ustdlib.h"
 
 

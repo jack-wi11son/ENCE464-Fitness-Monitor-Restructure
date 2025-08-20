@@ -4,8 +4,8 @@
 //
 // Module to read values from the Orbit Board toggle switches
 //
-// Daniel Rabbidge
-// Last modified: 21/4/22
+// Daniel Rabbidge, Mae Cradock
+// Last modified: 13/08/25
 // 
 // *******************************************************
 
