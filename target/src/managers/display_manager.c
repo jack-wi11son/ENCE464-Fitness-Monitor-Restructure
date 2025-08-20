@@ -120,6 +120,8 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
         LineDisplay(flashMessage, 1, ALIGN_CENTRE);
         OLEDStringDraw (emptyLine, 0, 2);
         OLEDStringDraw (emptyLine, 0, 3);
+        //Give the displayMutex back early as exiting the function
+        xSemaphoreGive(displayMutex);
         return;
     }
 
