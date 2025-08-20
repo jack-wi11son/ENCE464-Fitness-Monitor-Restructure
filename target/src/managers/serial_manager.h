@@ -24,6 +24,8 @@ void InitSerial(void);
 
 void EchoSerial(void);
 
+void TaskSerial(void* params);
+
 #ifdef UNIT_TEST
 
 #endif // UNIT_TEST

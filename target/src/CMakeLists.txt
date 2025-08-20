@@ -13,10 +13,11 @@ add_tiva_executable(fitness-tracker
     modules/input_commands.c
     modules/new_goal_reader.c
     modules/average.c
+    modules/get_response.c
 
     accl_manager.c
     device_state.c
-    get_response.c
+    
 )
 
 target_include_directories(fitness-tracker PRIVATE

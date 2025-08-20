@@ -29,6 +29,8 @@
 // Constants
 //*****************************************************************************
 #define EMPTY_STR 1 // Empty string has length 1 (null terminator, \0)
+#define MS_PER_SECOND 1000
+#define RATE_SERIAL_UPDATE_HZ 50
 
 //*****************************************************************************
 // Static variables
@@ -54,11 +56,9 @@ void EchoSerial(void) {
 // CommandSerial - Processes serial commands
 // This function should be called by a task that continuously checks for serial commands
 //*****************************************************************************
-void TaskSerial(void* params)
+void CommandSerial(void)
 {
-    vTaskDelay(pdMS_TO_TICKS(100));
-    while (1) {
-        char receiveBuffer[MAX_SERIAL_STR_LEN] = {0};
+    char receiveBuffer[MAX_SERIAL_STR_LEN] = {0};
         if (ReceiveNonBlockingSerialHal(receiveBuffer, MAX_SERIAL_STR_LEN) > EMPTY_STR)
         {
             #ifdef DEBUG
@@ -71,7 +71,7 @@ void TaskSerial(void* params)
             if (ustrncmp(receiveBuffer, "fm!", 3) != 0)
             {
                 SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Command Prefix Error\"}\r\n");
-                continue;
+                return;
             }
 
             // Find command and optional parameter
@@ -90,7 +90,7 @@ void TaskSerial(void* params)
                 // If nothing after the '!', fail the command
                 if (*paramStr == '\0') {
                     SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Parameter missing\"}\r\n");
-                    continue;
+                    return;
                 }
 
                 param = (uint32_t)atoi(paramStr);
@@ -110,7 +110,7 @@ void TaskSerial(void* params)
             // Map string to commandID_t, if it fails, send error
             if (StringToIDCommand(cmdStr, &cmd) == false) {
                 SendBlockingSerialHal("{\"status\":\"error\",\"msg\":\"Unknown command\"}\r\n");
-                continue;
+                return;
             }
 
 
@@ -144,7 +144,7 @@ void TaskSerial(void* params)
             char response[MAX_SERIAL_STR_LEN];
             if (status == CMD_SUCCESS) {
                 if (cmd.ID == get) {
-                    continue; // Don't send a response here, as it's handled in the SendGetResponse function
+                    return; // Don't send a response here, as it's handled in the SendGetResponse function
                 }
 
                 usprintf(response, "{\"status\":\"ok\"}\r\n");
@@ -157,7 +157,22 @@ void TaskSerial(void* params)
 
             SendBlockingSerialHal(response);
         }
-        vTaskDelay(pdMS_TO_TICKS(5)); // Adjust delay as needed
+}
+
+//*****************************************************************************
+// TaskSerial - Main task for processing serial commands
+// 
+//*****************************************************************************
+void TaskSerial(void* params)
+{
+    vTaskDelay(pdMS_TO_TICKS(100));
+    while (1) {
+        CommandSerial();
+        vTaskDelay(pdMS_TO_TICKS(MS_PER_SECOND/RATE_SERIAL_UPDATE_HZ)); // Adjust delay as needed
+
+        #ifdef UNIT_TEST
+        break;
+        #endif // UNIT_TEST
     }
 
 }
