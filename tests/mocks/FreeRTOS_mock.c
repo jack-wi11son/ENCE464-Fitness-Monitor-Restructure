@@ -11,6 +11,8 @@ DEFINE_FAKE_VALUE_FUNC(BaseType_t, xTaskCreate, TaskFunction_t, const char*, uin
 DEFINE_FAKE_VOID_FUNC(vTaskDelay, TickType_t);
 DEFINE_FAKE_VOID_FUNC(vTaskStartScheduler);
 DEFINE_FAKE_VOID_FUNC(vTaskDelayUntil, TickType_t*, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, xTaskDelayUntil, TickType_t*, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(TickType_t, xTaskGetTickCount);
 
 // Semaphore mocks
 DEFINE_FAKE_VALUE_FUNC(BaseType_t, xSemaphoreTake, SemaphoreHandle_t, TickType_t);

@@ -148,6 +148,10 @@ void TaskGoal(void* args)
         UpdateGoal();
         PollADC(); // Trigger ADC conversion for the next cycle
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_GOAL_HZ));
+
+        #ifdef UNIT_TEST
+        break;
+        #endif // UNIT_TEST
     }
 }
 
