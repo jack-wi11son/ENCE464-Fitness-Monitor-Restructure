@@ -100,15 +100,15 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
         case DISPLAY_STEPS:
             LineDisplay("", 0, ALIGN_CENTRE); // Clear the top line
             if (displayUnits == UNITS_SI) {
-                ValueDisplay("", "steps", deviceState.stepsTaken, 1, ALIGN_CENTRE, false);
+                ValueDisplay("", "steps", StepCounter_GetSteps(), 1, ALIGN_CENTRE, false);
             } else {
-                ValueDisplay("", "% of goal", deviceState.stepsTaken * 100 / deviceState.currentGoal, 1, ALIGN_CENTRE, false);
+                ValueDisplay("", "% of goal", StepCounter_GetSteps() * 100 / deviceState.currentGoal, 1, ALIGN_CENTRE, false);
             }
             TimeDisplay("Time:", secondsElapsed, 2, ALIGN_CENTRE);
             break;
         case DISPLAY_DISTANCE:
             TimeDisplay("Time:", secondsElapsed, 1, ALIGN_CENTRE);
-            mTravelled = deviceState.stepsTaken * M_PER_STEP;
+            mTravelled = StepCounter_GetSteps() * M_PER_STEP;
 
             // Protection against division by zero
             uint16_t speed;

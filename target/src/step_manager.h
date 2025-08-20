@@ -5,9 +5,9 @@
 #include "accl_manager.h"
 
 void StepCounter_Init(void);
-void StepCounter_UpdateFromAccl(vector3_t acc);
-uint32_t StepCounter_GetSteps(void);
 void StepCounter_Reset(void);
+uint32_t StepCounter_GetSteps(void);
+void TaskStepCounter(void* args);
 
 int16_t StepCounter_GetX(void);
 int16_t StepCounter_GetY(void);

@@ -138,16 +138,7 @@ void TaskIO(void* args) {
     }
 }
 
-// Accelerometer Task
-void TaskAccl(void* args) {
-    TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
-        vector3_t acc = GetAccl();
-        StepCounter_UpdateFromAccl(acc);
 
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_ACCL_HZ));
-    }
-}
 
 
 
@@ -182,6 +173,8 @@ int main(void)
     InitCommand();
     InitSerial();
     StepCounter_Init();
+    StepCounter_Init();
+
 
 
     // Allocate shared resources
@@ -189,8 +182,8 @@ int main(void)
     // Fitness Monitor 1.0 initialisation
     // ...
     xTaskCreate(TaskIO, "TaskIO", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
-    xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
     xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+    xTaskCreate(TaskStepCounter, "TaskStepCounter", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
 
 
     // Eventually remove this!!!
