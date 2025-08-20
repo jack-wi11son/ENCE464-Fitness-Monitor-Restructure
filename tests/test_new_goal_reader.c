@@ -17,6 +17,7 @@ void reset_fff(void)
     FFF_ADC_FAKES_LIST(RESET_FAKE);
     FFF_SYSCTL_FAKES_LIST(RESET_FAKE);
     FFF_AVERAGE_FAKES_LIST(RESET_FAKE);
+    FFF_RTOS_FAKES_LIST(RESET_FAKE);
     FFF_RESET_HISTORY();
     // This is required so we don't get stuck in an infinite loop
     SysCtlPeripheralReady_fake.return_val = true;

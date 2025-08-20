@@ -4,6 +4,7 @@
 #include "fff.h"
 #include "..\target\libs\freertos\include\FreeRTOS.h"
 #include "..\target\libs\freertos\include\queue.h"
+#include "..\target\libs\freertos\include\semphr.h"
 
 
 // #ifndef TickType_t
@@ -13,6 +14,10 @@
 #undef xQueueCreate
 #undef xQueueSend 
 #undef vTaskDelayUntil
+
+#undef xSemaphoreTake
+#undef xSemaphoreGive
+#undef xSemaphoreCreateMutex
 
 /**
  * This is a macro that allows us to perform
@@ -28,7 +33,10 @@
     FUNC(xTaskCreate)                \
     FUNC(vTaskDelay)               \
     FUNC(vTaskStartScheduler)          \
-    FUNC(vTaskDelayUntil)                
+    FUNC(vTaskDelayUntil)               \
+    FUNC(xSemaphoreTake)               \
+    FUNC(xSemaphoreGive)               \
+    FUNC(xSemaphoreCreateMutex)          \
 
 // Queue mocks
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, xQueueSend, QueueHandle_t, const void*, TickType_t);
@@ -41,7 +49,15 @@ DECLARE_FAKE_VOID_FUNC(vTaskDelay, TickType_t);
 DECLARE_FAKE_VOID_FUNC(vTaskStartScheduler);
 DECLARE_FAKE_VOID_FUNC(vTaskDelayUntil, TickType_t*, TickType_t);
 
-// TickType_t test_tick;
-// TickType_t* test_tick_ptr;
+// Semaphore mocks
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, xSemaphoreTake, SemaphoreHandle_t, TickType_t);
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, xSemaphoreGive, SemaphoreHandle_t);
+DECLARE_FAKE_VALUE_FUNC(SemaphoreHandle_t, xSemaphoreCreateMutex);
+
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, xQueueSemaphoreTake, QueueHandle_t, TickType_t);
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, xQueueGenericSend, QueueHandle_t, const void*, TickType_t, BaseType_t);
+DECLARE_FAKE_VALUE_FUNC(QueueHandle_t, xQueueCreateMutex, uint8_t);
+
+
 
 #endif // RTOS_MOCK_H_

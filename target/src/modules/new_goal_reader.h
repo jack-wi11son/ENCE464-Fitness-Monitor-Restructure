@@ -14,6 +14,9 @@
 
 #include <stdint.h>
 
+#ifdef UNIT_TEST
+#include "FreeRTOS_mock.h"
+#endif
 
 void InitGoal (void);
 

@@ -60,15 +60,26 @@ add_unity_test(test_new_goal_reader
     ${SRC_DIR}/modules/new_goal_reader.c
     ${SRC_DIR}/HAL/adc_hal_tiva.c
     ${MOCKS_DIR}/tiva_mocks/adc_mock.c
+    ${MOCKS_DIR}/FreeRTOS_mock.c
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
-    ${MOCKS_DIR}/average_mock.c)
-    # ${MOCKS_DIR}/adc_hal_mock.c)
+    ${MOCKS_DIR}/average_mock.c
+    ${LIBS_DIR}/freertos/include/FreeRTOS.h
+    ${LIBS_DIR}/freertos/include/semphr.h
+    ${LIBS_DIR}/freertos/include/queue.h
+)
+
 target_include_directories(test_new_goal_reader PRIVATE 
     ${SRC_DIR} 
-    ${HAL_DIR}
-    ${MODULES_DIR}
+    ${HAL_DIR} 
+    ${MODULES_DIR} 
+    ${MANAGERS_DIR} 
     ${MOCKS_DIR} 
-    ${TIVAWARE_DIR}
+    ${LIBS_DIR} 
+    ${TIVAWARE_DIR} 
+    ${TARGET_DIR} 
+    ${FREERTOS_PORTABLE_DIR} 
+    ${FREERTOS_INCLUDE_DIR} 
+    ${UTILS_DIR}
 )
 
 
@@ -77,6 +88,7 @@ add_unity_test(test_command_manager
     test_command_manager.c
     ${SRC_DIR}/managers/command_manager.c
     ${SRC_DIR}/modules/get_response.c
+    ${SRC_DIR}/managers/serial_manager.c
     ${UTILS_DIR}/ustdlib.c
     ${MOCKS_DIR}/FreeRTOS_mock.c
     ${LIBS_DIR}/freertos/include/FreeRTOS.h
