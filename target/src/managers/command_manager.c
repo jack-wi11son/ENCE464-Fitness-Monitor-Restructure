@@ -19,6 +19,7 @@
 
 #include "display_manager.h"
 #include "accl_manager.h"
+#include "goal_manager.h"
 #include "get_response.h"
 
 
@@ -48,14 +49,15 @@ typedef void (*commandFunc_t)(uint32_t param);
 
 // Array of command functions indexed by commandID_t
 // ALL OF THESE FUNCTIONS SHOULD ACCEPT A PARAMETER OF TYPE uint32_t
+// Eg. void NextScreenDisplay(uint32_t param) { ... }
 static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
     [get] = SendGetResponse,
     [CMD_NEXT_SCREEN] = NextScreenDisplay,
     [CMD_PREV_SCREEN] = PrevScreenDisplay,
     [CMD_CHANGE_UNITS] = ChangeUnitsDisplay,
     [CMD_SET_DEBUG_MODE] = SetDebugModeDisplay,
-    // [CMD_SET_STEP_GOAL_VAL] = SetStepGoalVal,
-    // [CMD_SET_STEP_GOAL_ADC] = SetStepGoalADC,
+    [CMD_SET_STEP_GOAL_VAL] = SetNewValueGoal,
+    [CMD_SET_STEP_GOAL_ADC] = SetNewADCGoal,
     [CMD_RESET_COUNTER] = ResetDeviceHelper,                // Helper function needed as multiple functions called
     [CMD_NOTIFY_GOAL_COMPLETE] = NotifyGoalCompleteDisplay,
     // [CMD_SET_STEP_COUNT] = SetStepCountStepCounter,
@@ -163,7 +165,7 @@ commandStatus_t SendCommand(command_t cmd) {
 // TaskCommand - Task that processes commands from the queue
 // This task should be created in the main function or initialization code
 //*****************************************************************************
-void TaskCommand(void* params) {
+void TaskCommand(void* args) {
     command_t cmd;
     while (1) {
         if (commandQueue != NULL) {

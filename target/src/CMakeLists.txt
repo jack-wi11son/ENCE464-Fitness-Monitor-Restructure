@@ -11,8 +11,8 @@ add_tiva_executable(fitness-tracker
     managers/serial_manager.c
     managers/input_manager.c
     managers/display_manager.c
+    managers/goal_manager.c
     modules/input_commands.c
-    modules/new_goal_reader.c
     modules/average.c
     modules/get_response.c
 

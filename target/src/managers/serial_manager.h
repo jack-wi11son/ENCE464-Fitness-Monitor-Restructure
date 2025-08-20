@@ -24,7 +24,7 @@ void InitSerial(void);
 
 void EchoSerial(void);
 
-void TaskSerial(void* params);
+void TaskSerial(void* args);
 
 void SendSerial(const char* buffer);
 

@@ -198,7 +198,7 @@ void CommandSerial(void)
 // TaskSerial - Main task for processing serial commands
 // 
 //*****************************************************************************
-void TaskSerial(void* params)
+void TaskSerial(void* args)
 {
     vTaskDelay(pdMS_TO_TICKS(100));
     TickType_t lastWakeTime = xTaskGetTickCount();

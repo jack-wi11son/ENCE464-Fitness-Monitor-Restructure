@@ -56,7 +56,7 @@ bool StringToIDCommand(const char* str, command_t* cmd);
 commandStatus_t SendCommand(command_t cmd);
 
 // Processes commands from the command queue
-void TaskCommand(void* params);
+void TaskCommand(void* args);
 
 // Initializes the command manager, creating necessary queues and tasks
 void InitCommand(void);

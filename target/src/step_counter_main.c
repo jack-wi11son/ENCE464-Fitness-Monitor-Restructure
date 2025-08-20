@@ -33,7 +33,7 @@
 
 // REMOVE THESE IN FINAL VERSION
 #include "math.h"
-#include "new_goal_reader.h"
+#include "goal_manager.h"
 #include "average.h"
 #include "device_state.h"
 
@@ -44,7 +44,6 @@
  * Constants and types
  **********************************************************/
 
-#define RATE_IO_HZ 75
 #define RATE_ACCL_HZ 200
 
 
@@ -150,14 +149,6 @@ void PollAcclAndUpdateSteps(void)
  * Task functions
  ***********************************************************/
 
-// IO Task ///////////////////////////// REMOVE AFTER STEP MANAGER
-void TaskIO(void* args) {
-    TickType_t lastWakeTime = xTaskGetTickCount();
-    while (1) {
-        UpdateGoal();
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_IO_HZ));
-    }
-}
 
 // Accelerometer Task
 void TaskAccl(void* args) {
@@ -201,7 +192,6 @@ int main(void)
     deviceState = GetDeviceState();
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
     deviceState->stepsTaken = 0;
-    deviceState->currentGoal = TARGET_DISTANCE_DEFAULT;
     //deviceState->debugMode = false;
     deviceState->workoutStartTick = 0;
     //deviceState->flashTicksLeft = 0;
@@ -225,14 +215,14 @@ int main(void)
     average_z = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
     stepHigh = false;
     
-    
-    xTaskCreate(TaskIO, "TaskIO", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
+
     xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT + 1, NULL); // Priority may need increased to ensure constant delta t for polling
     xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
 
     xTaskCreate(TaskSerial, "Serial_Task", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
     xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, TASK_PRIORITY_DEFAULT, NULL);
     xTaskCreate(TaskInput, "TaskButton", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
+    xTaskCreate(TaskGoal, "TaskGoal", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
 
 
     // Eventually remove this!!!
