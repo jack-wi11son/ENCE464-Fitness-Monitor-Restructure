@@ -17,8 +17,9 @@
 #include "display_manager.h"
 // #include "step_counter_manager.h"
 
-#include "serial_hal.h"
+#include "serial_manager.h"
 
+#define MAX_SERIAL_STR_LEN 128
 
 void SendGetResponse(uint32_t param) {
     // Collect device data
@@ -57,5 +58,5 @@ void SendGetResponse(uint32_t param) {
     );
     
     // Send response over serial
-    SendBlockingSerialHal(response);
+    SendSerial(response);
 }

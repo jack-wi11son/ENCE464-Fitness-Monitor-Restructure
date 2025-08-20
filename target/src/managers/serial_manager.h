@@ -24,6 +24,8 @@ void InitSerial(void);
 
 void EchoSerial(void);
 
+void SendSerial(const char* buffer);
+
 #ifdef UNIT_TEST
 
 #endif // UNIT_TEST

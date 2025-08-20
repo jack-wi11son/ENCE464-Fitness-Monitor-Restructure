@@ -12,6 +12,8 @@
 #include <stdbool.h>
 #include "adc_hal.h"
 #include "average.h"
+#include "FreeRTOS.h"
+#include "semphr.h"
 
 //*****************************************************************************
 // Constants
@@ -29,7 +31,7 @@ static uint32_t adcValue;
 static average_t* potentiometerBuffer;
 static int16_t averagePotValue;
 static uint32_t newGoal = 0;           // Value from the potentiometer, processed to give a new goal
-
+static SemaphoreHandle_t newGoalMutex;
 
 //*****************************************************************************
 // PollADC - Starts the ADC conversion for the potentiometer
@@ -45,7 +47,8 @@ void PollADC(void)
 //*****************************************************************************
 // CallbackADC - Callback function to handle ADC conversion completion
 //*****************************************************************************
-void CallbackADC(uint32_t value) {
+void CallbackADC(uint32_t value) 
+{
     adcValue = value; // Store as a global variable
 }
 
@@ -53,7 +56,8 @@ void CallbackADC(uint32_t value) {
 //*****************************************************************************
 // ReadADC - Reads the ADC value from the potentiometer and processes it
 //*****************************************************************************
-uint32_t ReadADC() {
+uint32_t ReadADC() 
+{
     AddValueAverage(potentiometerBuffer, adcValue);
     averagePotValue = AvgRunningAverage(potentiometerBuffer);
     return averagePotValue;
@@ -68,18 +72,25 @@ void UpdateGoal(void)
 
     PollADC();
     
+    xSemaphoreTake(newGoalMutex, portMAX_DELAY);
     newGoal = ReadADC() * POT_SCALE_COEFF;
     newGoal = (newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING;
     if (newGoal == 0) {
         newGoal = STEP_GOAL_ROUNDING;
     }
+    xSemaphoreGive(newGoalMutex);
 }
 
 //*****************************************************************************
 // GetNewGoal - Returns the new goal value
 //*****************************************************************************
-uint32_t GetNewGoal(void) {
-    return newGoal; // Return the processed new goal value
+uint32_t GetNewGoal(void) 
+{
+
+    xSemaphoreTake(newGoalMutex, portMAX_DELAY);
+    uint32_t currentGoal = newGoal;
+    xSemaphoreGive(newGoalMutex);
+    return currentGoal; // Return the processed new goal value
 }
 
 
@@ -90,7 +101,7 @@ void InitGoal (void)
 {
     InitHalADC();
     RegisterHalADC(CallbackADC);
-
+    newGoalMutex = xSemaphoreCreateMutex();
     // Create the average buffer for the potentiometer
     potentiometerBuffer = CreateAverage(POTENTIOMETER_AVERAGE_BUF_SIZE);
 
