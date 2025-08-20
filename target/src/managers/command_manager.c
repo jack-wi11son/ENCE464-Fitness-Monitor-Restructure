@@ -107,6 +107,10 @@ _Static_assert((sizeof(commandNames)/sizeof(commandNames[0])) == NUM_CMD_IDS,
 _Static_assert((sizeof(commandRequiresParam)/sizeof(commandRequiresParam[0])) == NUM_CMD_IDS,
               "commandRequiresParam array size must match the number of commands listed (NUM_CMD_IDS in commandID_t)");
 
+_Static_assert(COMMAND_QUEUE_LENGTH > 0, "COMMAND_QUEUE_LENGTH must be positive");
+_Static_assert(COMMAND_QUEUE_LENGTH <= 10, "COMMAND_QUEUE_LENGTH unnecessarily large, consider reducing it");
+
+
 
 //*****************************************************************************
 // StringToIDCommand - Converts a string command to a commandID_t enum and 

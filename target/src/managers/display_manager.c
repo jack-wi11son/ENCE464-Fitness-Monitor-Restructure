@@ -35,8 +35,9 @@ typedef enum {
 #define TIME_UNIT_SCALE 60
 #define MS_PER_SECOND 1000
 #define RATE_DISPLAY_UPDATE_HZ 5
-#define RATE_SYSTICK_HZ 1000
+#define RTOS_TICK_HZ configTICK_RATE_HZ
 #define FLASH_MESSAGE_TIME 2 // seconds
+#define DISPLAY_WIDTH 16
 #define MAX_STR_LEN 16
 
 
@@ -81,6 +82,38 @@ static const char* debugModeStrs[2] = {
     "Test Mode",        // true (1)
 };
 
+
+//*****************************************************************************
+// Assertions (compile-time checks)
+//*****************************************************************************
+//*****************************************************************************
+// Compile-time assertions
+//*****************************************************************************
+
+// Ensure your unit and display lookup tables match the enum sizes
+_Static_assert(sizeof(stepUnitStrs)/sizeof(stepUnitStrs[0]) == UNITS_NUM_TYPES, 
+               "stepUnitStrs array size must match UNITS_NUM_TYPES");
+
+_Static_assert(sizeof(distUnitStrs)/sizeof(distUnitStrs[0]) == UNITS_NUM_TYPES, 
+               "distUnitStrs array size must match UNITS_NUM_TYPES");
+
+_Static_assert(sizeof(modeStrs)/sizeof(modeStrs[0]) == DISPLAY_NUM_STATES, 
+               "modeStrs array size must match DISPLAY_NUM_STATES");
+
+_Static_assert(sizeof(debugModeStrs)/sizeof(debugModeStrs[0]) == 2, 
+               "debugModeStrs array size must be 2");
+
+// Ensure display width constants are reasonable
+_Static_assert(DISPLAY_WIDTH > 0 && MAX_STR_LEN <= DISPLAY_WIDTH, 
+               "DISPLAY_WIDTH must be positive and <= MAX_STR_LEN");
+
+// Ensure conversion constants are sane
+_Static_assert(KM_TO_MILES == 62/100, "KM_TO_MILES conversion should be approximately 0.6215");
+_Static_assert(MS_TO_KMH == 36/10, "MS_TO_KMH is a constant (3.6)");
+
+// Ensure update rates are positive
+_Static_assert(RATE_DISPLAY_UPDATE_HZ > 0, "RATE_DISPLAY_UPDATE_HZ must be positive");
+_Static_assert(MS_PER_SECOND == 1000, "Im pretty sure theres 1000ms in a second :)");
 
 
 /*******************************************
@@ -194,7 +227,7 @@ void TaskDisplay(void* args) {
         if (flashTicksReamining > 0) {
             flashTicksReamining--;
         }
-        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RATE_SYSTICK_HZ;
+        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RTOS_TICK_HZ;
         
         // Take the displayMutex for the entire function of display update for a consistant state
         xSemaphoreTake(displayMutex, portMAX_DELAY);
@@ -212,7 +245,7 @@ void TaskDisplay(void* args) {
 // Draw a line to the OLED screen, with the specified alignment
 static void LineDisplay(char* inStr, uint8_t row, textAlignment_t alignment)
 {
-    // Get the length of the string, but prevent it from being more than 16 chars long
+    // Get the length of the string, but prevent it from being more than DISPLAY_WIDTH chars long
     uint8_t inStrLength = 0;
     while (inStr[inStrLength] != '\0' && inStrLength < DISPLAY_WIDTH) {
         inStrLength++;

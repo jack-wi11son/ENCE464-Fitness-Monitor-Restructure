@@ -63,7 +63,17 @@
 
 #define TASK_STACK_SIZE_DEFAULT 512
 #define TASK_STACK_SIZE_SERIAL 256
+#define TASK_PRIORITY_DEFAULT 1
 
+
+//*****************************************************************************
+// Assertions (compile-time sanity checks)
+//*****************************************************************************
+_Static_assert(TASK_STACK_SIZE_DEFAULT >= configMINIMAL_STACK_SIZE, "Default task stack too small");
+
+_Static_assert(DEFAULT_AVERAGE_ACCELEROMETER_SIZE > 0, "Average buffer size must be positive");
+
+_Static_assert(MS_PER_SECOND == 1000, "Im pretty sure theres 1000ms in a second :)");
 
 
 /*******************************************
@@ -216,18 +226,18 @@ int main(void)
     stepHigh = false;
     
     
-    xTaskCreate(TaskIO, "TaskIO", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
-    xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL); // Priority may need increased to ensure constant delta t for polling
-    xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+    xTaskCreate(TaskIO, "TaskIO", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
+    xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT + 1, NULL); // Priority may need increased to ensure constant delta t for polling
+    xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
 
-    xTaskCreate(TaskSerial, "Serial_Task", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
-    xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, 1, NULL);
-    xTaskCreate(TaskButton, "TaskButton", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+    xTaskCreate(TaskSerial, "Serial_Task", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
+    xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, TASK_PRIORITY_DEFAULT, NULL);
+    xTaskCreate(TaskButton, "TaskButton", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
 
 
     // Eventually remove this!!!
     #ifdef SERIAL_PLOTTING_ENABLED
-    xTaskCreate(TaskSerialPlot, "TaskSerialPlot", TASK_STACK_SIZE_SERIAL, NULL, 1, NULL);
+    xTaskCreate(TaskSerialPlot, "TaskSerialPlot", TASK_STACK_SIZE_SERIAL, NULL, TASK_PRIORITY_DEFAULT, NULL);
     #endif // SERIAL_PLOTTING_ENABLED
 
 
