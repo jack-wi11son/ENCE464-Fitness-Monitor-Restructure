@@ -11,7 +11,7 @@
 // 
 // *******************************************************
 
-#define DEBUG
+//#define DEBUG
 
 #include <stdint.h>
 #include <stdlib.h>

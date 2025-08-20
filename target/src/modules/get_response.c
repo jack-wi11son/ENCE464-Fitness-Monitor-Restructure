@@ -38,6 +38,7 @@ void SendGetResponse(uint32_t param) {
     char response[MAX_SERIAL_STR_LEN];
     usprintf(response,
         "{"
+            "\"status\":\"ok\","
             "\"steps\":%u,"
             "\"dist\":%u,"
             "\"goal\":%u,"

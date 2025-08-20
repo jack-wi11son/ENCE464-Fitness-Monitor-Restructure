@@ -79,7 +79,7 @@ class FitnessMonitorConsole(cmd.Cmd):
             print(response)
         self.send_command(arg, handle_response)          
 
-    def do_getdata(self, arg):
+    def do_get(self, arg):
         """
         Send a "get data" message to a connected Fitness Monitor 
         and print the response. The expected response is a JSON
@@ -88,11 +88,76 @@ class FitnessMonitorConsole(cmd.Cmd):
         '{"status": "ok", "steps": 123, "goal": 1000}'
         """
         def handle_data(data):
-            if data['status'] == "ok":
+            if data.get('status') == "ok":
+                print(f"Status: {data['status']}")
                 print(f"Steps: {data['steps']}")
-                print(f"Goal: {data['goal']}")
                 print(f"Distance: {data['dist']}")
-        self.send_command("get", handle_data)  
+                print(f"Goal: {data['goal']}")
+                print(f"Step Unit: {data['stepUnit']}")
+                print(f"Distance Unit: {data['distUnit']}")
+                print(f"Screen: {data['screen']}")
+                print(f"Mode: {data['mode']}")
+                print(f"Milliseconds Since Reset: {data['msSinceReset']}")
+
+        self.send_command("get", handle_data)
+
+    def do_nextscreen(self, arg):
+        """Tell the device to go to the next screen"""
+        self.send_command("CMD_NEXT_SCREEN", lambda r: print(r))
+
+    def do_prevscreen(self, arg):
+        """Tell the device to go to the previous screen"""
+        self.send_command("CMD_PREV_SCREEN", lambda r: print(r))
+
+    def do_changeunits(self, arg):
+        """Toggle between metric/imperial units"""
+        self.send_command("CMD_CHANGE_UNITS", lambda r: print(r))
+
+    def do_setdebugmode(self, arg):
+        """Enable or disable debug mode (example: 'setdebugmode on' or 'off')"""
+        mode = arg.strip().lower()
+        if mode == "on":
+            self.send_command(f"CMD_SET_DEBUG_MODE!1", lambda r: print(r))
+        elif mode == "off":
+            self.send_command(f"CMD_SET_DEBUG_MODE!0", lambda r: print(r))
+        else:
+            print("*** Invalid usage, must be 'on' or 'off'")
+
+    def do_setgoalval(self, arg):
+        """Set a new step goal (example: 'setgoal_val 5000')"""
+        try:
+            value = int(arg.strip())
+            self.send_command(f"CMD_SET_STEP_GOAL_VAL!{value}", lambda r: print(r))
+        except ValueError:
+            print("*** Invalid number, usage: setgoal_val 5000")
+
+    def do_setgoaladc(self, arg):
+        """Set a new step goal using ADC value (example: 'setgoal_adc 1023')"""
+        self.send_command(f"CMD_SET_STEP_GOAL_ADC", lambda r: print(r))
+
+    def do_resetcounter(self, arg):
+        """Reset device state/data"""
+        self.send_command("CMD_RESET_COUNTER", lambda r: print(r))
+
+    def do_notifygoalcomplete(self, arg):
+        """Notify user that the goal is completed"""
+        self.send_command("CMD_NOTIFY_GOAL_COMPLETE", lambda r: print(r))
+
+    def do_setstepcount(self, arg):
+        """Directly set the step count (example: 'setstepcount 1500')"""
+        try:
+            value = int(arg.strip())
+            self.send_command(f"CMD_SET_STEP_COUNT!{value}", lambda r: print(r))
+        except ValueError:
+            print("*** Invalid number, usage: setstepcount 1500")
+
+    def do_incstepcount(self, arg):
+        """Increment step count"""
+        self.send_command("CMD_INC_STEP_COUNT", lambda r: print(r))
+
+    def do_decstepcount(self, arg):
+        """Decrement step count"""
+        self.send_command("CMD_DEC_STEP_COUNT", lambda r: print(r))
 
     def do_quit(self, arg):
         """Exit the console"""
