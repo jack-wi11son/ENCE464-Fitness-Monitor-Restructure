@@ -159,6 +159,77 @@ class FitnessMonitorConsole(cmd.Cmd):
         """Decrement step count"""
         self.send_command("CMD_DEC_STEP_COUNT", self.handle_response)
 
+    def do_demo(self, arg):
+        """Run all available commands in sequence with a short delay between"""
+        import time
+
+        delay = 1  # seconds between commands
+
+        self.do_get("")
+        time.sleep(delay)
+
+        self.do_nextscreen("")
+        time.sleep(delay)
+
+        self.do_nextscreen("")
+        time.sleep(delay)
+
+        self.do_nextscreen("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_changeunits("")
+        time.sleep(delay)
+
+        self.do_changeunits("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_changeunits("")
+        time.sleep(delay)
+
+        self.do_changeunits("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_setgoalval("5000")
+        time.sleep(delay)
+
+        self.do_setgoaladc("")
+        time.sleep(delay)
+
+        self.do_resetcounter("")
+        time.sleep(delay * 3)
+
+        self.do_notifygoalcomplete("")
+        time.sleep(delay * 3)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_setstepcount("1500")
+        time.sleep(delay)
+
+        self.do_incstepcount("")
+        time.sleep(delay)
+
+        self.do_decstepcount("")
+        time.sleep(delay)
+
+        print("Finished running all commands.")
+
     def do_quit(self, arg):
         """Exit the console"""
         self.close()
