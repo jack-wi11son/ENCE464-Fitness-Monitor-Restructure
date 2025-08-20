@@ -2,9 +2,9 @@
 #define RTOS_MOCK_H_
 
 #include "fff.h"
-#include "..\target\libs\freertos\include\FreeRTOS.h"
-#include "..\target\libs\freertos\include\queue.h"
-#include "..\target\libs\freertos\include\semphr.h"
+#include "../target/libs/freertos/include/FreeRTOS.h"
+#include "../target/libs/freertos/include/queue.h"
+#include "../target/libs/freertos/include/semphr.h"
 
 
 // #ifndef TickType_t

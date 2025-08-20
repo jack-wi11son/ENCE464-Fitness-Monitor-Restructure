@@ -18,7 +18,7 @@
 #include <stdbool.h>
 
 #ifdef UNIT_TEST
-#include "freertos_mock.h"
+#include "FreeRTOS_mock.h"
 #endif
 
 typedef enum {

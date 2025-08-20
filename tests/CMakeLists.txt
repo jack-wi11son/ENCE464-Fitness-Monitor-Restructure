@@ -63,9 +63,6 @@ add_unity_test(test_new_goal_reader
     ${MOCKS_DIR}/FreeRTOS_mock.c
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/average_mock.c
-    ${LIBS_DIR}/freertos/include/FreeRTOS.h
-    ${LIBS_DIR}/freertos/include/semphr.h
-    ${LIBS_DIR}/freertos/include/queue.h
 )
 
 target_include_directories(test_new_goal_reader PRIVATE 
@@ -91,9 +88,6 @@ add_unity_test(test_command_manager
     ${SRC_DIR}/managers/serial_manager.c
     ${UTILS_DIR}/ustdlib.c
     ${MOCKS_DIR}/FreeRTOS_mock.c
-    ${LIBS_DIR}/freertos/include/FreeRTOS.h
-    ${LIBS_DIR}/freertos/include/queue.h
-    ${LIBS_DIR}/freertos/include/task.h
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/display_manager_mock.c
     ${MOCKS_DIR}/serial_hal_mock.c
@@ -119,8 +113,6 @@ add_unity_test(test_serial_manager
     ${SRC_DIR}/managers/serial_manager.c
     ${UTILS_DIR}/ustdlib.c
     ${MOCKS_DIR}/FreeRTOS_mock.c
-    ${LIBS_DIR}/freertos/include/FreeRTOS.h
-    ${LIBS_DIR}/freertos/include/task.h
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/serial_hal_mock.c
     ${MOCKS_DIR}/command_manager_mock.c
