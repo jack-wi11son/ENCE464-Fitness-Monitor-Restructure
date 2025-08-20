@@ -211,7 +211,7 @@ int main(void)
     // Init libs
     InitClock();
     InitDisplay();
-    InitButton();
+    InitInput();
     InitAccl();
     InitGoal();
     
@@ -232,7 +232,7 @@ int main(void)
 
     xTaskCreate(TaskSerial, "Serial_Task", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
     xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, TASK_PRIORITY_DEFAULT, NULL);
-    xTaskCreate(TaskButton, "TaskButton", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
+    xTaskCreate(TaskInput, "TaskButton", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
 
 
     // Eventually remove this!!!

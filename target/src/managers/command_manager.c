@@ -175,9 +175,9 @@ void TaskCommand(void* params) {
             }
             status = CMD_QUEUE_EMPTY; // Queue is empty, no command to process
         } else {
-            // If queue is NULL or command processing fails
+            // If queue is NULL something went wrong
             status = CMD_QUEUE_ERROR;
-            vTaskDelay(pdMS_TO_TICKS(100)); // Wait before retrying
+            configASSERT(0);
         }
         #ifdef UNIT_TEST
         break; // Break after processing one command for unit tests
@@ -185,6 +185,9 @@ void TaskCommand(void* params) {
     }
 }
 
+//*****************************************************************************
+// InitCommand - Initializes the command manager and creates the command queue
+//*****************************************************************************
 void InitCommand(void) {
     commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
     
@@ -194,6 +197,10 @@ void InitCommand(void) {
 
 }
 
+//*****************************************************************************
+// ResetDeviceHelper - Helper function to reset the device state
+// This function is called by the CMD_RESET_COUNTER command
+//*****************************************************************************
 static void ResetDeviceHelper(uint32_t param) {
     // Reset the device state, e.g., steps taken, current goal, and flash screen
     //ResetStepCouter();

@@ -201,11 +201,13 @@ void CommandSerial(void)
 void TaskSerial(void* params)
 {
     vTaskDelay(pdMS_TO_TICKS(100));
+    TickType_t lastWakeTime = xTaskGetTickCount();
     while (1) {
         xSemaphoreTake(serialMutex, portMAX_DELAY);
         CommandSerial();
         xSemaphoreGive(serialMutex);
-        vTaskDelay(pdMS_TO_TICKS(MS_PER_SECOND/RATE_SERIAL_UPDATE_HZ)); // Adjust delay as needed
+        
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_SERIAL_UPDATE_HZ));
 
         #ifdef UNIT_TEST
         break;

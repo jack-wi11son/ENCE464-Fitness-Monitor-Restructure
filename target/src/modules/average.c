@@ -27,7 +27,18 @@ struct AverageStruct {
 average_t* CreateAverage(uint16_t sizeLimit)
 {
     average_t* average = calloc(1, sizeof(average_t));
+
+    if (average == NULL) {
+        return NULL; // Memory allocation failed
+    }
+
     average->values = calloc(sizeLimit, sizeof(int16_t));
+
+    if (average->values == NULL) {
+        free(average); // Free the average struct if allocation fails
+        return NULL; // Memory allocation failed
+    }
+    
     average->index = 0;
     average->fullBuffer = false;
     average->sizeLimit = sizeLimit;

@@ -64,7 +64,7 @@ _Static_assert(sizeof(buttonTrackers)/sizeof(buttonTrackers[0]) == NUM_BUTS,
 //********************************************************
 // Run at a fixed rate, modifies the device's state depending on button presses
 //********************************************************
-void UpdateStateButton(void)
+void UpdateStateInput(void)
 {
     currentCMD = GetCurrentInputCommands();
     UpdateButtons();
@@ -120,10 +120,10 @@ void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd) {
 //********************************************************
 // TaskButton - Task that processes button and switch inputs
 //********************************************************
-void TaskButton(void* args) {
+void TaskInput(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     while (1) {
-        UpdateStateButton();
+        UpdateStateInput();
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_BUTTON_HZ));
     }
 }
@@ -131,7 +131,7 @@ void TaskButton(void* args) {
 //********************************************************
 // Init buttons and switch I/O handlers
 //********************************************************
-void InitButton(void)
+void InitInput(void)
 {
     InitButtons();
     InitSwitch();
