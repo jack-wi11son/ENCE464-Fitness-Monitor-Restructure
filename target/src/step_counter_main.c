@@ -139,7 +139,7 @@ void PollAcclAndUpdateSteps(void)
 // IO Task ///////////////////////////// REMOVE AFTER STEP MANAGER
 void TaskIO(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
+    while (1) {
         UpdateGoal();
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_IO_HZ));
     }
@@ -148,7 +148,7 @@ void TaskIO(void* args) {
 // Accelerometer Task
 void TaskAccl(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
+    while (1) {
         PollAcclAndUpdateSteps();
 
         if (deviceState->stepsTaken == 0) {
@@ -162,9 +162,9 @@ void TaskAccl(void* args) {
 
 // Serial Task (if enabled)
 #ifdef SERIAL_PLOTTING_ENABLED
-void TaskSerial(void* args) {
+void TaskSerialPlot(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
+    while (1) {
         PlotSerial(deviceState->stepsTaken, x, y, z);
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_SERIAL_PLOT_HZ));
     }
@@ -223,7 +223,7 @@ int main(void)
 
     // Eventually remove this!!!
     #ifdef SERIAL_PLOTTING_ENABLED
-    xTaskCreate(TaskSerial, "TaskSerial", TASK_STACK_SIZE_SERIAL, NULL, 1, NULL);
+    xTaskCreate(TaskSerialPlot, "TaskSerialPlot", TASK_STACK_SIZE_SERIAL, NULL, 1, NULL);
     #endif // SERIAL_PLOTTING_ENABLED
 
 
