@@ -13,6 +13,8 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "FreeRTOS.h"
+#include "task.h"
 #include "input_manager.h"
 #include "input_commands.h"
 
@@ -23,7 +25,11 @@
 //********************************************************
 // Constants and static vars
 //********************************************************
-#define LONG_PRESS_CYCLES 150
+#define LONG_PRESS_MS 2000 // Long press time in milliseconds
+
+#define MS_PER_SECOND 1000
+#define RATE_BUTTON_HZ 75 // Rate at which the Button task runs, in Hz
+#define LONG_PRESS_CYCLES ((LONG_PRESS_MS * RATE_BUTTON_HZ) / MS_PER_SECOND) // Number of cycles for long press detection
 
 typedef enum butNames button_t;
 
@@ -100,7 +106,16 @@ void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd) {
     }
 }
 
-
+//********************************************************
+// TaskButton - Task that processes button and switch inputs
+//********************************************************
+void TaskButton(void* args) {
+    TickType_t lastWakeTime = xTaskGetTickCount();
+    while (1) {
+        UpdateStateButton();
+        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_BUTTON_HZ));
+    }
+}
 
 //********************************************************
 // Init buttons and switch I/O handlers

@@ -19,7 +19,6 @@
 // Init this library
 void InitButton(void);
 
-// Run at a fixed rate, modifies the device state according to the user's button and switch inputs
-void UpdateStateButton(void);
+void TaskButton(void* args);
 
 #endif /* INPUT_MANAGER_H_ */

@@ -15,27 +15,11 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include <stdlib.h>
-#include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
-#include "inc/hw_ints.h"
-#include "driverlib/gpio.h"
 #include "driverlib/sysctl.h"
-#include "driverlib/systick.h"
-#include "driverlib/debug.h"
-#include "driverlib/pin_map.h"
-#include "utils/ustdlib.h"
-#include "stdio.h"
-#include "stdlib.h"
-#include "utils/ustdlib.h"
-#include "acc.h"
-#include "math.h"
-#include "new_goal_reader.h"
-#include "average.h"
 #include "FreeRTOS.h"
 #include "task.h"
 
-#ifdef UNIT_TEST
+#ifdef SERIAL_PLOTTING_ENABLED
 #include "serial_hal.h"
 #endif
 
@@ -45,8 +29,13 @@
 #include "serial_manager.h"
 #include "command_manager.h"
 
+// REMOVE THESE IN FINAL VERSION
+#include "math.h"
+#include "new_goal_reader.h"
+#include "average.h"
 #include "device_state.h"
 
+// This should get disolved
 #include "step_counter_main.h"
 
 /**********************************************************
@@ -62,7 +51,6 @@
 #endif // SERIAL_PLOTTING_ENABLED
 
 #define MS_PER_SECOND 1000
-#define RATE_DISPLAY_UPDATE_HZ 5
 
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
@@ -74,14 +62,6 @@
 #define TASK_STACK_SIZE_DEFAULT 512
 #define TASK_STACK_SIZE_SERIAL 256
 
-/*******************************************
- *      Local prototypes
- *******************************************/
-void InitClock (void);
-//void initSysTick (void);
-//void initDisplay (void);
-//void initAccl (void);
-//vector3_t GetDataAccl (void);
 
 
 /*******************************************
@@ -156,11 +136,10 @@ void PollAcclAndUpdateSteps(void)
  * Task functions
  ***********************************************************/
 
-// IO Task
+// IO Task ///////////////////////////// REMOVE AFTER STEP MANAGER
 void TaskIO(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
-        UpdateStateButton();
+    while (1) {
         UpdateGoal();
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_IO_HZ));
     }
@@ -169,7 +148,7 @@ void TaskIO(void* args) {
 // Accelerometer Task
 void TaskAccl(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
+    while (1) {
         PollAcclAndUpdateSteps();
 
         if (deviceState->stepsTaken == 0) {
@@ -183,9 +162,9 @@ void TaskAccl(void* args) {
 
 // Serial Task (if enabled)
 #ifdef SERIAL_PLOTTING_ENABLED
-void TaskSerial(void* args) {
+void TaskSerialPlot(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
+    while (1) {
         PlotSerial(deviceState->stepsTaken, x, y, z);
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_SERIAL_PLOT_HZ));
     }
@@ -202,6 +181,7 @@ void TaskSerial(void* args) {
 
 int main(void)
 {
+    // Fitness Monitor 2.0 initialisation
 
     // Device state
     deviceState = GetDeviceState();
@@ -231,16 +211,19 @@ int main(void)
     average_z = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
     stepHigh = false;
     
-    // Fitness Monitor 1.0 initialisation
-    // ...
+    
     xTaskCreate(TaskIO, "TaskIO", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
-    xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+    xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL); // Priority may need increased to ensure constant delta t for polling
     xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+
+    xTaskCreate(TaskSerial, "Serial_Task", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
+    xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, 1, NULL);
+    xTaskCreate(TaskButton, "TaskButton", TASK_STACK_SIZE_DEFAULT, NULL, 1, NULL);
 
 
     // Eventually remove this!!!
     #ifdef SERIAL_PLOTTING_ENABLED
-    xTaskCreate(TaskSerial, "TaskSerial", TASK_STACK_SIZE_SERIAL, NULL, 1, NULL);
+    xTaskCreate(TaskSerialPlot, "TaskSerialPlot", TASK_STACK_SIZE_SERIAL, NULL, 1, NULL);
     #endif // SERIAL_PLOTTING_ENABLED
 
 

@@ -21,7 +21,7 @@
  * obvious use for this is reseting the fake 
  * objects all together in the setUp function.
  */
-#define FFF_COMMAND_FAKES_LIST(FUNC) \
+#define FFF_RTOS_FAKES_LIST(FUNC) \
     FUNC(xQueueSend)               \
     FUNC(xQueueReceive)          \
     FUNC(xQueueCreate)                \

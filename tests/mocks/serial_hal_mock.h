@@ -8,7 +8,7 @@
  * obvious use for this is reseting the fake 
  * objects all together in the setUp function.
  */
-#define FFF_AVERAGE_FAKES_LIST(FUNC) \
+#define FFF_SERIAL_HAL_FAKES_LIST(FUNC) \
     FUNC(InitSerialHal)               \
     FUNC(SendBlockingSerialHal)               \
     FUNC(SendNonBlockingSerialHal)              \

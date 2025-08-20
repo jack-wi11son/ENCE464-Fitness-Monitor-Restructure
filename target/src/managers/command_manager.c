@@ -175,8 +175,6 @@ void InitCommand(void) {
         //NextScreenDisplay(0);
     }
 
-    // MOVE THIS TO MAIN FUNCTION WHEN CREATING TASKS
-    xTaskCreate(TaskCommand, "Command_Task", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
 }
 
 static void ResetDeviceHelper(uint32_t param) {

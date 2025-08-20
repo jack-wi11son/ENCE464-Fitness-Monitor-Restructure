@@ -37,6 +37,7 @@ typedef enum {
 #define RATE_DISPLAY_UPDATE_HZ 5
 #define RATE_SYSTICK_HZ 1000
 #define FLASH_MESSAGE_TIME 2 // seconds
+#define MAX_STR_LEN 16
 
 
 // static displayMode_t displayMode = DISPLAY_STEPS;
@@ -191,7 +192,7 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 void TaskDisplay(void* args) {
     deviceStateInfo_t *deviceState = GetDeviceState();
     TickType_t lastWakeTime = xTaskGetTickCount();
-    while (1){
+    while (1) {
         if (flashTicksReamining > 0) {
             flashTicksReamining--;
         }

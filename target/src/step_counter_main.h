@@ -10,17 +10,12 @@
 #ifndef STEP_COUNTER_MAIN_H_
 #define STEP_COUNTER_MAIN_H_
 
-#define M_PER_STEP 9/10
-#define MAX_STR_LEN 16
+#define M_PER_STEP 9/10 // Move to step manager
 
 
 
-void FlashMessage(char* toShow);
 void vAssertCalled( const char * pcFile, unsigned long ulLine );
 
-void TaskIO(void* args);
-void TaskAccl(void* args);
-void TaskDisplay(void* args);
 
 #ifdef SERIAL_PLOTTING_ENABLED
 void TaskSerial(void* args);
