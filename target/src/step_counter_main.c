@@ -25,17 +25,13 @@
 
 #include "error_blink_hal.h"
 
-#include "accl_manager.h"
 #include "display_manager.h"
 #include "input_manager.h"
 #include "serial_manager.h"
 #include "command_manager.h"
-
-// REMOVE THESE IN FINAL VERSION
-#include "math.h"
+#include "step_manager.h"
 #include "goal_manager.h"
-#include "average.h"
-#include "device_state.h"
+
 
 // This should get disolved
 #include "step_counter_main.h"
@@ -75,21 +71,6 @@ _Static_assert(DEFAULT_AVERAGE_ACCELEROMETER_SIZE > 0, "Average buffer size must
 _Static_assert(MS_PER_SECOND == 1000, "Im pretty sure theres 1000ms in a second :)");
 
 
-/*******************************************
- *      Globals
- *******************************************/
-
-static average_t* average_x;
-static average_t* average_y;
-static average_t* average_z;
-static int16_t x, y, z;
-static uint8_t stepHigh;
-
-static deviceStateInfo_t* deviceState; // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-
-
-
-
 
 /***********************************************************
  * Initialisation functions
@@ -121,56 +102,13 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
     ErrorBlinkForever();
 }
 
-void PollAcclAndUpdateSteps(void)
-{
-    vector3_t acc = GetAccl();
-    AddValueAverage(average_x, acc.x);
-    AddValueAverage(average_y, acc.y);
-    AddValueAverage(average_z, acc.z);
-    x = AvgRunningAverage(average_x);
-    y = AvgRunningAverage(average_y);
-    z = AvgRunningAverage(average_z);
-
-    uint16_t combined = sqrt(x*x + y*y + z*z);
-
-    if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
-        stepHigh = true;
-        deviceState->stepsTaken++;
-        // if (deviceState->stepsTaken == deviceState->currentGoal && deviceState->flashTicksLeft == 0) {
-        //     FlashMessage("Goal reached!");
-        // }
-    } else if (combined <= STEP_THRESHOLD_LOW) {
-        stepHigh = false;
-    }
-}
-
-
-/***********************************************************
- * Task functions
- ***********************************************************/
-
-
-// Accelerometer Task
-void TaskAccl(void* args) {
-    TickType_t lastWakeTime = xTaskGetTickCount();
-    while (1) {
-        PollAcclAndUpdateSteps();
-
-        if (deviceState->stepsTaken == 0) {
-            deviceState->workoutStartTick = xTaskGetTickCount();
-        }
-        vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_ACCL_HZ));
-    }
-}
-
-
 
 // Serial Task (if enabled)
 #ifdef SERIAL_PLOTTING_ENABLED
 void TaskSerialPlot(void* args) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     while (1) {
-        PlotSerial(deviceState->stepsTaken, x, y, z);
+        PlotSerial(StepCounter_GetSteps(), StepCounter_GetX(), StepCounter_GetY(), StepCounter_GetZ());
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_SERIAL_PLOT_HZ));
     }
 }
@@ -187,17 +125,6 @@ void TaskSerialPlot(void* args) {
 int main(void)
 {
     // Fitness Monitor 2.0 initialisation
-
-    // Device state
-    deviceState = GetDeviceState();
-    // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    deviceState->stepsTaken = 0;
-    //deviceState->debugMode = false;
-    deviceState->workoutStartTick = 0;
-    //deviceState->flashTicksLeft = 0;
-    //deviceState->flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
-
-
     // Init libs
     InitClock();
     InitDisplay();
@@ -207,16 +134,10 @@ int main(void)
     
     InitCommand();
     InitSerial();
-
-
-    // Allocate shared resources
-    average_x = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_y = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    average_z = CreateAverage(DEFAULT_AVERAGE_ACCELEROMETER_SIZE);
-    stepHigh = false;
+    StepCounter_Init();
     
 
-    xTaskCreate(TaskAccl, "TaskAccl", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT + 1, NULL); // Priority may need increased to ensure constant delta t for polling
+    xTaskCreate(TaskStepCounter, "TaskStepCounter", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT + 1, NULL); // Priority may need increased to ensure constant delta t for polling
     xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
 
     xTaskCreate(TaskSerial, "Serial_Task", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
