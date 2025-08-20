@@ -1,13 +1,16 @@
-/*
- * UART_HAL.h
- *
- * Sends comma-separated values over serial to a plotter
- *
- *  Created on: 23/03/2022
- *      Author: Matt Suter
- *
- *  FitnessThur9-1
- */
+// *******************************************************
+// serial_hal.h
+//
+// HAL for serial communication using UART
+// 
+// 
+//
+// Jack Willson
+// Last modified:  13/08/25
+// 
+// *******************************************************
+
+
 
 #ifndef UART_HAL_H_
 #define UART_HAL_H_

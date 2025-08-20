@@ -67,8 +67,7 @@ stateDiagram-v2
 
    1.1. When powered on or reset the OLED should display the _Steps_ screen
 
-   1.2. When the LEFT button or RIGHT button is pressed the displayed screen 
-        should change as shown below:
+   1.2. When the LEFT button or RIGHT button is pressed weither it is short or long press the displayed screen should change as shown below:
 
    | Current Screen   | Button  | Next Screen   |
    | ---              | ---     | ---           |
@@ -132,7 +131,6 @@ stateDiagram-v2
         the _step goal_ should be set to the displayed _new step goal_ 
 
 5. Reset
-
    | Stored Value   | Default   |
    | ---            | ---       |
    | steps          | 0         |
@@ -146,41 +144,21 @@ stateDiagram-v2
        when the DOWN button is pressed for a "long" duration the stored step 
        and distance values should be reset to their defaults.
 
-> [!warning]
-> The duration of "long" and "short" are _To Be Determined_ deadlines.
-> They should be determined and clearly specified in your finished spec.
-> The nature of the "feedback" is also poorly defined here, and should
-> be made more clear in your spec.
-
 6. While in _Operational Mode_, when the DOWN button is pressed the display 
    should provide feedback to the user that distinguishes between "long" and 
    "short" presses.
 
 7. While in _Test mode_:
 
-   7.1. When the UP button is pressed the step count should increment by 100
+   7.1. When the UP button is pressed no matter what duration the step count should increment by 100
         and the distance should increment by 0.09 km.
 
-   7.2. When the DOWN button is pressed the step count should decrement by 500 
-        and the distance should decrement by 0.45 km.
+   7.2. When the DOWN button is pressed no matter what duration the step count should decrement by 500 and the distance should decrement by 0.45 km.
 
 ## Qualities
 
-> [!warning]
-> The terms "reliably" and "in real time" are not well defined in the specs
-> listed below. You may want to give some thought to what these specs are
-> really asking for.
->
-> - The term "reliably" implies a low rate of failure to respond. But how
->   low is "low"?
-> - The term "real time" suggests some kind of deadline for responses. But
->   what would be a reasonable deadline? And should it be the same for every
->   kind of user input?
-
-1. The software should respond reliably to button presses 
-   and the ScrollWheel.
-
-2. The software should respond in real time button presses 
-   and the ScrollWheel.
+1. The software should respond to 99.9%, of valid button and scrollwheel events under normal operating conditions. If missed detections occur this would be considered a fault.
+   
+2. The software should respond to all button and scrollwheel events within 200ms of the pyhsical input occuring. This is so it occurs before the screen refreshes. This is applied to all user inputs.
 
 

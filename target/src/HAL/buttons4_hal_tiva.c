@@ -10,8 +10,9 @@
 // Note that pin PF0 (the pin for the RIGHT pushbutton - SW2 on
 //  the Tiva board) needs special treatment - See PhilsNotesOnTiva.rtf.
 //
-// P.J. Bones UCECE
-// Last modified:  7.2.2018
+// P.J. Bones UCECE, Mae Cradock
+// Last modified:  13/08/25
+// 
 // 
 // *******************************************************
 
