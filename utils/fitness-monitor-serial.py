@@ -74,12 +74,12 @@ class FitnessMonitorConsole(cmd.Cmd):
         the response. The response is expected to be interpretable as
         JSON, and should contain a "status" field: '{"status": "ok"}' 
         """
-        def handle_response(response):
+        def handle_response1(response):
             print(response['status'])
             print(response)
-        self.send_command(arg, handle_response)          
+        self.send_command(arg, handle_response1)          
 
-    def do_getdata(self, arg):
+    def do_get(self, arg):
         """
         Send a "get data" message to a connected Fitness Monitor 
         and print the response. The expected response is a JSON
@@ -88,11 +88,147 @@ class FitnessMonitorConsole(cmd.Cmd):
         '{"status": "ok", "steps": 123, "goal": 1000}'
         """
         def handle_data(data):
-            if data['status'] == "ok":
+            if data.get('status') == "ok":
+                print(f"Status: {data['status']}")
                 print(f"Steps: {data['steps']}")
-                print(f"Goal: {data['goal']}")
                 print(f"Distance: {data['dist']}")
-        self.send_command("get", handle_data)  
+                print(f"Goal: {data['goal']}")
+                print(f"Step Unit: {data['stepUnit']}")
+                print(f"Distance Unit: {data['distUnit']}")
+                print(f"Screen: {data['screen']}")
+                print(f"Mode: {data['mode']}")
+                print(f"Milliseconds Since Reset: {data['msSinceReset']}")
+
+        self.send_command("get", handle_data)
+
+    def do_nextscreen(self, arg):
+        """Tell the device to go to the next screen"""
+        self.send_command("CMD_NEXT_SCREEN", self.handle_response)
+
+    def do_prevscreen(self, arg):
+        """Tell the device to go to the previous screen"""
+        self.send_command("CMD_PREV_SCREEN", self.handle_response)
+
+    def do_changeunits(self, arg):
+        """Toggle between metric/imperial units"""
+        self.send_command("CMD_CHANGE_UNITS", self.handle_response)
+
+    def do_setdebugmode(self, arg):
+        """Enable or disable debug mode (example: 'setdebugmode on' or 'off')"""
+        mode = arg.strip().lower()
+        if mode == "on":
+            self.send_command(f"CMD_SET_DEBUG_MODE!1", self.handle_response)
+        elif mode == "off":
+            self.send_command(f"CMD_SET_DEBUG_MODE!0", self.handle_response)
+        else:
+            print("*** Invalid usage, must be 'on' or 'off'")
+
+    def do_setgoalval(self, arg):
+        """Set a new step goal (example: 'setgoal_val 5000')"""
+        try:
+            value = int(arg.strip())
+            self.send_command(f"CMD_SET_STEP_GOAL_VAL!{value}", self.handle_response)
+        except ValueError:
+            print("*** Invalid number, usage: setgoal_val 5000")
+
+    def do_setgoaladc(self, arg):
+        """Set a new step goal using ADC value (example: 'setgoal_adc 1023')"""
+        self.send_command(f"CMD_SET_STEP_GOAL_ADC", self.handle_response)
+
+    def do_resetcounter(self, arg):
+        """Reset device state/data"""
+        self.send_command("CMD_RESET_COUNTER", self.handle_response)
+
+    def do_notifygoalcomplete(self, arg):
+        """Notify user that the goal is completed"""
+        self.send_command("CMD_NOTIFY_GOAL_COMPLETE", self.handle_response)
+
+    def do_setstepcount(self, arg):
+        """Directly set the step count (example: 'setstepcount 1500')"""
+        try:
+            value = int(arg.strip())
+            self.send_command(f"CMD_SET_STEP_COUNT!{value}", self.handle_response)
+        except ValueError:
+            print("*** Invalid number, usage: setstepcount 1500")
+
+    def do_incstepcount(self, arg):
+        """Increment step count"""
+        self.send_command("CMD_INC_STEP_COUNT", self.handle_response)
+
+    def do_decstepcount(self, arg):
+        """Decrement step count"""
+        self.send_command("CMD_DEC_STEP_COUNT", self.handle_response)
+
+    def do_demo(self, arg):
+        """Run all available commands in sequence with a short delay between"""
+        import time
+
+        delay = 1  # seconds between commands
+
+        self.do_get("")
+        time.sleep(delay)
+
+        self.do_nextscreen("")
+        time.sleep(delay)
+
+        self.do_nextscreen("")
+        time.sleep(delay)
+
+        self.do_nextscreen("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_changeunits("")
+        time.sleep(delay)
+
+        self.do_changeunits("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_changeunits("")
+        time.sleep(delay)
+
+        self.do_changeunits("")
+        time.sleep(delay)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_setgoalval("5000")
+        time.sleep(delay)
+
+        self.do_setgoaladc("")
+        time.sleep(delay)
+
+        self.do_resetcounter("")
+        time.sleep(delay * 3)
+
+        self.do_notifygoalcomplete("")
+        time.sleep(delay * 3)
+
+        self.do_prevscreen("")
+        time.sleep(delay)
+
+        self.do_setstepcount("100")
+        time.sleep(delay)
+
+        self.do_incstepcount("100")
+        time.sleep(delay)
+
+        self.do_decstepcount("10")
+        time.sleep(delay)
+
+        print("Finished running all commands.")
 
     def do_quit(self, arg):
         """Exit the console"""
@@ -100,6 +236,10 @@ class FitnessMonitorConsole(cmd.Cmd):
         return True
 
     # Non-command functions --------------------------------------------
+
+    def handle_response(self, response):
+        print("Status:", response['status'])
+        #print(response) # Print the whole JSON
 
     def open(self, arg):
         """Open a serial port"""

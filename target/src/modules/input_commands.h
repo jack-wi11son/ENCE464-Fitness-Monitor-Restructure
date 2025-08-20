@@ -27,8 +27,10 @@ typedef struct inputCommandStruct {
     command_t rightLong;
     command_t upLong;
     command_t downLong;
-    command_t switchOne;
-    command_t switchTwo;
+    command_t switchOneUp;
+    command_t switchOneDown;
+    command_t switchTwoUp;
+    command_t switchTwoDown;
 } inputCMD_t;
 
 inputCMD_t GetCurrentInputCommands(void);

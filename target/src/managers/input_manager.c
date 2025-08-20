@@ -73,7 +73,13 @@ void UpdateStateInput(void)
     // Enable/Disable test mode
     if (IsUpSwitch() != switchOneUp) {
         switchOneUp = IsUpSwitch();
-        SendCommand(currentCMD.switchOne);
+        if (switchOneUp) {
+            // Switch moved up, enable test mode
+            SendCommand(currentCMD.switchOneUp);
+        } else {
+            // Switch moved down, disable test mode
+            SendCommand(currentCMD.switchOneDown);
+        }
     }
 
     // Handle each button
