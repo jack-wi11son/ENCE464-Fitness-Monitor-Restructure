@@ -47,7 +47,7 @@ The mode is determined by the state of the SW1 input.
 
 ```mermaid
 ---
-Fitness Monitor Modes
+title: Fitness Monitor Modes
 ---
 stateDiagram-v2
    SW1 -> Low
