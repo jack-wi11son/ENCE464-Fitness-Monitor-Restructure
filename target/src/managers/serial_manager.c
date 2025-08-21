@@ -52,7 +52,8 @@ _Static_assert(MAX_SERIAL_STR_LEN > 10, "MAX_SERIAL_STR_LEN is suspiciously smal
 //*****************************************************************************
 // EchoSerial - Receives a string over serial and echoes it back
 //*****************************************************************************
-void EchoSerial(void) {
+void EchoSerial(void) 
+{
     char receiveBuffer[MAX_SERIAL_STR_LEN] = {0};
     // Receive a string over serial
 
@@ -220,7 +221,8 @@ void TaskSerial(void* args)
 //*****************************************************************************
 // InitSerial - Initializes the serial manager
 //******************************************************************************
-void InitSerial(void) {
+void InitSerial(void) 
+{
     // Initialize the serial hardware abstraction layer
     InitSerialHal();
     serialMutex = xSemaphoreCreateMutex();

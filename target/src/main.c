@@ -1,5 +1,5 @@
 /*
- * Step_Counter_Main.c
+ * Main.c
  *
  *  Created on: 23/03/2022
  *      Authors: Matthew Suter, Daniel Rabbidge, Timothy Preston-Marshall
@@ -25,16 +25,15 @@
 
 #include "error_blink_hal.h"
 
-#include "display_manager.h"
 #include "input_manager.h"
 #include "serial_manager.h"
 #include "command_manager.h"
+#include "display_manager.h"
 #include "step_manager.h"
 #include "goal_manager.h"
 
-
 // This should get disolved
-#include "step_counter_main.h"
+#include "main.h"
 
 /**********************************************************
  * Constants and types
@@ -129,15 +128,14 @@ int main(void)
     InitClock();
     InitDisplay();
     InitInput();
-    InitAccl();
     InitGoal();
     
     InitCommand();
     InitSerial();
-    StepCounter_Init();
+    InitStep();
     
 
-    xTaskCreate(TaskStepCounter, "TaskStepCounter", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT + 1, NULL); // Priority may need increased to ensure constant delta t for polling
+    xTaskCreate(TaskStep, "TaskStep", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT + 1, NULL); // Priority may need increased to ensure constant delta t for polling
     xTaskCreate(TaskDisplay, "TaskDisplay", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);
 
     xTaskCreate(TaskSerial, "Serial_Task", TASK_STACK_SIZE_DEFAULT, NULL, TASK_PRIORITY_DEFAULT, NULL);

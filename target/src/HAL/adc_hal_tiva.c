@@ -43,7 +43,8 @@ void IntHandlerADC(void)
     }
 }
 
-void RegisterHalADC(adcCompleteCallback_t callback) {
+void RegisterHalADC(adcCompleteCallback_t callback) 
+{
     registeredCallback = callback;
     // Register the ISR with TivaWare as usual
     ADCIntRegister(ADC0_BASE, 3, IntHandlerADC);

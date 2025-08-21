@@ -159,6 +159,7 @@ uint8_t CheckButton(uint8_t butName)
 }
 
 // Function which returns current button state. Abstracts GPIO function calls for other modules
-bool IsDownButton(uint8_t butName) {
+bool IsDownButton(uint8_t butName) 
+{
     return (stateButton[butName] != normalButton[butName]);
 }

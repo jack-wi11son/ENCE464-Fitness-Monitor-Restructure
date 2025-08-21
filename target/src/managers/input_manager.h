@@ -17,7 +17,6 @@
 
 // Init this library
 void InitInput(void);
-
 void TaskInput(void* args);
 
 #endif /* INPUT_MANAGER_H_ */

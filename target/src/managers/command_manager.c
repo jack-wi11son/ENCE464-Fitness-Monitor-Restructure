@@ -18,8 +18,8 @@
 #include "task.h"
 
 #include "display_manager.h"
-#include "accl_manager.h"
 #include "goal_manager.h"
+#include "step_manager.h"
 #include "get_response.h"
 
 
@@ -60,9 +60,9 @@ static const commandFunc_t commandFunctions[NUM_CMD_IDS] = {
     [CMD_SET_STEP_GOAL_ADC] = SetNewADCGoal,
     [CMD_RESET_COUNTER] = ResetDeviceHelper,                // Helper function needed as multiple functions called
     [CMD_NOTIFY_GOAL_COMPLETE] = NotifyGoalCompleteDisplay,
-    // [CMD_SET_STEP_COUNT] = SetStepCountStepCounter,
-    // [CMD_INC_STEP_COUNT] = IncrementStepCounter,
-    // [CMD_DEC_STEP_COUNT] = DecrementStepCounter,
+    [CMD_SET_STEP_COUNT] = SetStepCountStep,
+    [CMD_INC_STEP_COUNT] = IncrementStep,
+    [CMD_DEC_STEP_COUNT] = DecrementStep,
 };
 
 // Array of strings indexed by enum values
@@ -119,7 +119,8 @@ _Static_assert(COMMAND_QUEUE_LENGTH <= 10, "COMMAND_QUEUE_LENGTH unnecessarily l
 // fills the command_t struct with the ID and parameter.
 // Returns true if the command was successfully converted, false otherwise.
 //*****************************************************************************
-bool StringToIDCommand(const char* str, command_t* cmd) {
+bool StringToIDCommand(const char* str, command_t* cmd) 
+{
     // Split param if needed
     char cmdCopy[MAX_COMMAND_STR_LEN];
     ustrncpy(cmdCopy, str, ustrlen(str) + 1);
@@ -142,7 +143,8 @@ bool StringToIDCommand(const char* str, command_t* cmd) {
 // SendCommand - Sends a command to the command queue, called by various sources
 // Returns CMD_SUCCESS if the command was successfully sent, or an error code otherwise
 //*****************************************************************************
-commandStatus_t SendCommand(command_t cmd) {
+commandStatus_t SendCommand(command_t cmd) 
+{
     if (commandQueue != NULL) {
         if (cmd.ID < NUM_CMD_IDS && commandFunctions[cmd.ID] != CMD_NULL) {
 
@@ -165,7 +167,8 @@ commandStatus_t SendCommand(command_t cmd) {
 // TaskCommand - Task that processes commands from the queue
 // This task should be created in the main function or initialization code
 //*****************************************************************************
-void TaskCommand(void* args) {
+void TaskCommand(void* args) 
+{
     command_t cmd;
     while (1) {
         if (commandQueue != NULL) {
@@ -188,24 +191,14 @@ void TaskCommand(void* args) {
 }
 
 //*****************************************************************************
-// InitCommand - Initializes the command manager and creates the command queue
-//*****************************************************************************
-void InitCommand(void) {
-    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
-    
-    // Oh no! The queue could not be created.
-    configASSERT(commandQueue != NULL);
-
-
-}
-
-//*****************************************************************************
 // ResetDeviceHelper - Helper function to reset the device state
 // This function is called by the CMD_RESET_COUNTER command
 //*****************************************************************************
-static void ResetDeviceHelper(uint32_t param) {
+static void ResetDeviceHelper(uint32_t param) 
+{
     // Reset the device state, e.g., steps taken, current goal, and flash screen
-    //ResetStepCouter();
+    ResetStep();
+    ResetGoal();
     NotifyResetDisplay(param);
 }
 
@@ -213,12 +206,27 @@ static void ResetDeviceHelper(uint32_t param) {
 // Unit Test Functions
 //*****************************************************************************
 #ifdef UNIT_TEST
-QueueHandle_t GetCommandQueue(void) {
+QueueHandle_t GetCommandQueue(void) 
+{
     return commandQueue;
 }
 
-void ResetCommandQueue(void) {
+void ResetCommandQueue(void) 
+{
     commandQueue = NULL;
 }
 
 #endif // UNIT_TEST
+
+//*****************************************************************************
+// InitCommand - Initializes the command manager and creates the command queue
+//*****************************************************************************
+void InitCommand(void) 
+{
+    commandQueue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_t));
+    
+    // Oh no! The queue could not be created.
+    configASSERT(commandQueue != NULL);
+
+
+}

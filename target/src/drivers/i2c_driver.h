@@ -8,9 +8,11 @@
 // Support for communicating with peripherals
 //
 // Mae Cradock
-// Last modified:  
+// Last modified:  18/8/25
 // 
 // *******************************************************
+
+
 /*
  * I2C Control
  */
@@ -27,5 +29,6 @@
 void DelayMsI2C(void);
 char GenTransmitI2C(char * pbData, int32_t cSize, bool fRW, char bAddr);
 bool GenIsNotIdleI2C();
+
 
 #endif /* I2C_DRIVER_H_ */

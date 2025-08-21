@@ -94,7 +94,8 @@ void UpdateStateInput(void)
 //********************************************************
 // Handle button press logic for short and long presses
 //********************************************************
-void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd) {
+void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd) 
+{
     buttonPressTracker_t* tracker = &buttonTrackers[button];
 
     if (IsDownButton(button)) {
@@ -126,7 +127,8 @@ void HandleButtonPress(button_t button, command_t shortCmd, command_t longCmd) {
 //********************************************************
 // TaskButton - Task that processes button and switch inputs
 //********************************************************
-void TaskInput(void* args) {
+void TaskInput(void* args) 
+{
     TickType_t lastWakeTime = xTaskGetTickCount();
     while (1) {
         UpdateStateInput();

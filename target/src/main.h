@@ -7,8 +7,8 @@
  *  FitnessThur9-1
  */
 
-#ifndef STEP_COUNTER_MAIN_H_
-#define STEP_COUNTER_MAIN_H_
+#ifndef MAIN_H_
+#define MAIN_H_
 
  
 
@@ -22,4 +22,4 @@ void TaskSerial(void* args);
 #endif
 
 
-#endif /* STEP_COUNTER_MAIN_H_ */
+#endif /* MAIN_H_ */

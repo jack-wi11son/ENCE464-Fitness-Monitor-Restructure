@@ -1,11 +1,12 @@
 add_tiva_executable(fitness-tracker
-    step_counter_main.c
+    main.c
     drivers/i2c_driver.c
     HAL/buttons4_hal_tiva.c
     HAL/uart_hal_tiva.c
     HAL/switches_hal_tiva.c
     HAL/adc_hal_tiva.c
     HAL/error_blink_hal_tiva.c
+    HAL/accl_hal_tiva.c
     
     managers/command_manager.c
     managers/serial_manager.c
@@ -17,8 +18,6 @@ add_tiva_executable(fitness-tracker
     modules/average.c
     modules/get_response.c
 
-    accl_manager.c
-    device_state.c
     
 )
 

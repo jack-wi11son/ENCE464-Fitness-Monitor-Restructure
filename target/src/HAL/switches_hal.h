@@ -2,6 +2,8 @@
 #define SWITCHES_H_
 
 // *******************************************************
+// switches_hal.h
+//
 // Header file for switch reading module
 // 
 // Daniel Rabbidge, Mae Cradock

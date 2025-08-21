@@ -1,18 +1,29 @@
 #ifndef STEP_COUNTER_H_
 #define STEP_COUNTER_H_
 
+// *******************************************************
+// 
+// step_manager.h
+//
+// Handles all the step inputs using an accelerometer. 
+//
+//
+// Ollie Saxton, Mae Cradock
+// Last modified:  21/08/25
+// 
+// *******************************************************
+
 #include <stdint.h>
-#include "accl_manager.h"
 
 #define M_PER_STEP 9/10
 
-void StepCounter_Init(void);
-void StepCounter_Reset(void);
-uint32_t StepCounter_GetSteps(void);
-void TaskStepCounter(void* args);
-
-int16_t StepCounter_GetX(void);
-int16_t StepCounter_GetY(void);
-int16_t StepCounter_GetZ(void);
+void InitStep(void);
+void ResetStep(void);
+uint32_t GetStep(void);
+void TaskStep(void* args);
+uint32_t DistanceStep(void);
+void SetStepCountStep(uint32_t step);
+void IncrementStep(uint32_t step);
+void DecrementStep(uint32_t step);
 
 #endif

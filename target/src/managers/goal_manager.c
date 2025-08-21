@@ -124,6 +124,13 @@ uint32_t GetNewGoal(void)
     return tempGoal; // Return the live ADC value processed into a goal
 }
 
+void ResetGoal(void)
+{
+    xSemaphoreTake(newGoalMutex, portMAX_DELAY);
+    currentGoal = INITIAL_GOAL;
+    xSemaphoreGive(newGoalMutex);
+}
+
 //*****************************************************************************
 // UpdateGoal - Reads the potentiometer value and updates the new goal in device state
 //*****************************************************************************

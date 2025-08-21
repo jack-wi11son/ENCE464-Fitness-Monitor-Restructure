@@ -3,7 +3,7 @@
 
 //*****************************************************************************
 //
-// goal_manager.c - interrupt-driven ADC interface that creates a new step goal
+// goal_manager.h - interrupt-driven ADC interface that creates a new step goal
 // and stores a current goal.
 //
 // Adapted from ADCdemo1.c by P.J. Bones (UCECE)
@@ -24,6 +24,8 @@ void TaskGoal(void* args);
 uint32_t GetCurrentGoal(void);
 
 uint32_t GetNewGoal(void);
+
+void ResetGoal(void);
 
 void SetNewADCGoal(uint32_t param);
 

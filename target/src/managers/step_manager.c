@@ -1,9 +1,24 @@
+// *******************************************************
+// 
+// step_manager.c
+//
+// Handles all the step inputs using an accelerometer. 
+//
+//
+// Ollie Saxton, Mae Cradock
+// Last modified:  21/08/25
+// 
+// *******************************************************
+
 #include "step_manager.h"
 #include "average.h"
 #include <math.h>
 #include "FreeRTOS.h"
 #include "task.h"
-#include "accl_manager.h"
+#include "semphr.h"
+#include "accl_hal.h"
+#include "command_manager.h"
+#include "goal_manager.h"
 
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
@@ -16,30 +31,17 @@ static average_t* average_y;
 static average_t* average_z;
 static int16_t x, y, z;
 static uint8_t stepHigh;
+
 static uint32_t stepsTaken;
-static uint32_t workoutStartTick;
+static uint32_t mStepped; // metres
+static SemaphoreHandle_t stepMutex; 
+static bool goalReached;
 
-void StepCounter_Init(void) {
-    average_x = CreateAverage(DEFAULT_AVG_SIZE);
-    average_y = CreateAverage(DEFAULT_AVG_SIZE);
-    average_z = CreateAverage(DEFAULT_AVG_SIZE);
-    stepHigh = 0;
-    stepsTaken = 0;
-    workoutStartTick = 0;
-}
 
-void StepCounter_Reset(void) {
-    stepsTaken = 0;
-    workoutStartTick = 0;
-}
-
-uint32_t StepCounter_GetSteps(void) {
-    return stepsTaken;
-}
-
-void TaskStepCounter(void* args) {
+void TaskStep(void* args) 
+{
     TickType_t lastWakeTime = xTaskGetTickCount();
-    for (;;) {
+    while (1) {
         vector3_t acc = GetAccl();
         // Step logic:
         AddValueAverage(average_x, acc.x);
@@ -53,7 +55,20 @@ void TaskStepCounter(void* args) {
 
         if (combined >= STEP_THRESHOLD_HIGH && stepHigh == 0) {
             stepHigh = 1;
+            xSemaphoreTake(stepMutex, portMAX_DELAY);
             stepsTaken++;
+            uint32_t currentGoal = GetCurrentGoal(); 
+            if (stepsTaken < currentGoal) {
+                goalReached = false;
+            } else if (stepsTaken == currentGoal && !goalReached) {
+                goalReached = true;
+                command_t cmd = {CMD_NOTIFY_GOAL_COMPLETE, 0};
+                SendCommand(cmd);
+            } else {
+                goalReached = true;
+            }
+            xSemaphoreGive(stepMutex);
+            
         } else if (combined <= STEP_THRESHOLD_LOW) {
             stepHigh = 0;
         }
@@ -62,6 +77,65 @@ void TaskStepCounter(void* args) {
     }
 }
 
-int16_t StepCounter_GetX(void) { return x; }
-int16_t StepCounter_GetY(void) { return y; }
-int16_t StepCounter_GetZ(void) { return z; }
+void ResetStep(void) 
+{
+    xSemaphoreTake(stepMutex, portMAX_DELAY);
+    stepsTaken = 0;
+    xSemaphoreGive(stepMutex);
+}
+
+uint32_t GetStep(void) 
+{
+    xSemaphoreTake(stepMutex, portMAX_DELAY);
+    uint32_t tempStep = stepsTaken;
+    xSemaphoreGive(stepMutex);
+    return tempStep;
+}
+
+uint32_t DistanceStep(void) 
+{
+    xSemaphoreTake(stepMutex, portMAX_DELAY);
+    mStepped = stepsTaken * M_PER_STEP;
+    xSemaphoreGive(stepMutex);
+    return mStepped;
+}
+
+void SetStepCountStep(uint32_t step)
+{
+    xSemaphoreTake(stepMutex, portMAX_DELAY);
+    stepsTaken = step;
+    xSemaphoreGive(stepMutex);
+}
+
+void IncrementStep(uint32_t step)
+{
+    xSemaphoreTake(stepMutex, portMAX_DELAY);
+    stepsTaken += step;
+    xSemaphoreGive(stepMutex);
+}
+
+void DecrementStep(uint32_t step)
+{
+    xSemaphoreTake(stepMutex, portMAX_DELAY);
+    if (step > stepsTaken) {
+        stepsTaken = 0;
+    } else {
+        stepsTaken -= step;
+    }
+    
+    xSemaphoreGive(stepMutex);
+}
+
+
+void InitStep(void) 
+{
+    InitAccl();
+    average_x = CreateAverage(DEFAULT_AVG_SIZE);
+    average_y = CreateAverage(DEFAULT_AVG_SIZE);
+    average_z = CreateAverage(DEFAULT_AVG_SIZE);
+    stepHigh = 0;
+    stepsTaken = 0;
+    goalReached = false;
+    stepMutex = xSemaphoreCreateMutex();
+    configASSERT(stepMutex != NULL);
+}

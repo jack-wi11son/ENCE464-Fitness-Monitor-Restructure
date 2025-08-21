@@ -4,8 +4,8 @@
 //
 // Handles drawing to the device's screen, given its current state
 //
-//
-// Mae Cradock
+// Revised from, Matthew Suter, Daniel Rabbidge, Timothy Preston-Marshall
+// Mae Cradock, Ollie Saxton, Jack Willson
 // Last modified:  20/08/25
 // 
 // *******************************************************
@@ -13,14 +13,16 @@
 #include "stdlib.h"
 #include "OrbitOLED/OrbitOLEDInterface.h"
 #include "utils/ustdlib.h"
-
-#include "display_manager.h"
-#include "step_counter_main.h"
-#include "goal_manager.h"
-#include "step_manager.h"
+#include <stdbool.h>
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
+
+
+#include "main.h"
+#include "goal_manager.h"
+#include "step_manager.h"
+#include "display_manager.h"
 
 typedef enum {
     UNITS_SI = 0,       // Steps  /km
@@ -58,6 +60,7 @@ static displayUnits_t displayUnits;
 static bool debugMode;
 static unsigned long flashTicksReamining;
 static char *flashMessage;
+static int workoutStartTick = 0;
 static SemaphoreHandle_t displayMutex;
 
 // String lookup tables
@@ -117,30 +120,8 @@ _Static_assert(RATE_DISPLAY_UPDATE_HZ > 0, "RATE_DISPLAY_UPDATE_HZ must be posit
 _Static_assert(MS_PER_SECOND == 1000, "Im pretty sure theres 1000ms in a second :)");
 
 
-/*******************************************
- *      Global functions
- *******************************************/
-// Init the screen library
-void InitDisplay(void)
-{
-    OLEDInitialise();
-
-    displayMode = DISPLAY_STEPS;
-    displayUnits = UNITS_SI;
-    debugMode = false;
-    flashTicksReamining = 0;
-    flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
-    displayMutex = xSemaphoreCreateMutex();
-
-    configASSERT(flashMessage != NULL); // Ensure memory allocation was successful
-
-
-}
-
-
-
 // Update the display, called on a loop
-void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
+void UpdateDisplay (uint16_t secondsElapsed)
 {
 
     // Check for flash message override
@@ -156,20 +137,21 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
     uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
     uint32_t currentGoal = GetCurrentGoal();
+    uint32_t currentStep = GetStep();
 
     switch (displayMode) {
         case DISPLAY_STEPS:
             LineDisplay("", 0, ALIGN_CENTRE); // Clear the top line
             if (displayUnits == UNITS_SI) {
-                ValueDisplay("", "steps", StepCounter_GetSteps(), 1, ALIGN_CENTRE, false);
+                ValueDisplay("", "steps", currentStep, 1, ALIGN_CENTRE, false);
             } else {
-                ValueDisplay("", "% of goal", StepCounter_GetSteps() * 100 / currentGoal, 1, ALIGN_CENTRE, false);
+                ValueDisplay("", "% of goal", currentStep * 100 / currentGoal, 1, ALIGN_CENTRE, false);
             }
             TimeDisplay("Time:", secondsElapsed, 2, ALIGN_CENTRE);
             break;
         case DISPLAY_DISTANCE:
             TimeDisplay("Time:", secondsElapsed, 1, ALIGN_CENTRE);
-            mTravelled = StepCounter_GetSteps() * M_PER_STEP;
+            mTravelled = DistanceStep();
 
             // Protection against division by zero
             uint16_t speed;
@@ -222,18 +204,18 @@ void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
 
 // Display Task
-void TaskDisplay(void* args) {
-    deviceStateInfo_t *deviceState = GetDeviceState();
+void TaskDisplay(void* args) 
+{
     TickType_t lastWakeTime = xTaskGetTickCount();
     while (1) {
         if (flashTicksReamining > 0) {
             flashTicksReamining--;
         }
-        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState->workoutStartTick) / RTOS_TICK_HZ;
+        uint16_t secondsElapsed = (xTaskGetTickCount() - workoutStartTick) / RTOS_TICK_HZ;
         
         // Take the displayMutex for the entire function of display update for a consistant state
         xSemaphoreTake(displayMutex, portMAX_DELAY);
-        UpdateDisplay(*deviceState, secondsElapsed);
+        UpdateDisplay(secondsElapsed);
         xSemaphoreGive(displayMutex);
 
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));
@@ -471,4 +453,21 @@ char* GetDebugModeStrDisplay(void)
     bool currentDebugMode = debugMode;
     xSemaphoreGive(displayMutex);
     return (char*)debugModeStrs[currentDebugMode ? 1 : 0];
+}
+
+// Init the screen library
+void InitDisplay(void)
+{
+    OLEDInitialise();
+
+    displayMode = DISPLAY_STEPS;
+    displayUnits = UNITS_SI;
+    debugMode = false;
+    flashTicksReamining = 0;
+    flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+    displayMutex = xSemaphoreCreateMutex();
+
+    configASSERT(flashMessage != NULL); // Ensure memory allocation was successful
+
+
 }
