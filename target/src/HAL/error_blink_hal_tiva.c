@@ -9,6 +9,7 @@
 #define ERROR_LED_PERIPH   SYSCTL_PERIPH_GPIOF
 #define ERROR_LED_PORT     GPIO_PORTF_BASE
 #define ERROR_LED_PIN      GPIO_PIN_1   // On TivaC Launchpad: PF1 = Red LED
+#define BLINK_PERIOD_MS    500
 // =======================================
 
 // crude busy-wait delay in milliseconds using SysCtlDelay
@@ -32,7 +33,6 @@ void ErrorBlinkForever(void)
 {
     ErrorBlinkInit();
 
-    const uint32_t blink_ms = 500; // 500 ms blink period
 
     while(1) {
         // Toggle LED
@@ -40,6 +40,6 @@ void ErrorBlinkForever(void)
         GPIOPinWrite(ERROR_LED_PORT, ERROR_LED_PIN, state ? 0 : ERROR_LED_PIN);
 
         // Delay for blink_ms
-        BusyDelayMs(blink_ms);
+        BusyDelayMs(BLINK_PERIOD_MS);
     }
 }
