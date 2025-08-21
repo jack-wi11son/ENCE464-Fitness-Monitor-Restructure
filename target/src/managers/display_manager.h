@@ -13,9 +13,8 @@
 // 
 // *******************************************************
 
-//#include "step_counter_main.h"
-#include "device_state.h"
-
+#include <stdint.h>
+#include <stdbool.h>
 
 typedef enum {
     ALIGN_LEFT = 0,
@@ -38,7 +37,7 @@ typedef enum {
 } displayMode_t;
 
 void InitDisplay(void); // Initalize the display
-void UpdateDisplay(deviceStateInfo_t deviceState, uint16_t secondsElapsed); // Update the display, given the device's state and the length of the current workout
+void UpdateDisplay(uint16_t secondsElapsed); // Update the display, given the device's state and the length of the current workout
 void TaskDisplay(void* args);
 
 

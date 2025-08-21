@@ -95,6 +95,7 @@ add_unity_test(test_command_manager
     ${MOCKS_DIR}/serial_hal_mock.c
     ${MOCKS_DIR}/average_mock.c
     ${MOCKS_DIR}/tiva_mocks/adc_mock.c
+    ${MOCKS_DIR}/step_manager_mock.c
 )
 target_include_directories(test_command_manager PRIVATE 
     ${SRC_DIR} 

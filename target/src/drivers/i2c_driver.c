@@ -15,6 +15,7 @@
 // 
 // *******************************************************
 
+
 #include <stdint.h>
 #include <stdbool.h>
 #include "i2c_driver.h"
@@ -53,7 +54,8 @@ void DelayMsI2C(void)
 **      it works.
 **
 */
-char GenTransmitI2C(char * pbData, int32_t cSize, bool fRW, char bAddr) {
+char GenTransmitI2C(char * pbData, int32_t cSize, bool fRW, char bAddr) 
+{
 
     int32_t i;
     char *pbTemp;
@@ -203,8 +205,8 @@ char GenTransmitI2C(char * pbData, int32_t cSize, bool fRW, char bAddr) {
 **      Returns TRUE if the bus is not idle
 **
 */
-bool GenIsNotIdleI2C() {
-
+bool GenIsNotIdleI2C() 
+{
     return !I2CMasterBusBusy(I2C0_BASE);
 
 }

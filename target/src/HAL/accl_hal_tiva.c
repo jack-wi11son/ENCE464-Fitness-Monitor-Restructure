@@ -11,6 +11,7 @@
 // 
 // *******************************************************
 
+
 #include <stdint.h>
 #include <stdbool.h>
 #include "inc/hw_memmap.h"
@@ -19,9 +20,9 @@
 #include "driverlib/sysctl.h"
 #include "driverlib/pin_map.h"
 #include "acc.h"
-#include "i2c_driver.h"
-#include "accl_manager.h"
 
+#include "i2c_driver.h"
+#include "accl_hal.h"
 
 
 //********************************************************
@@ -46,7 +47,6 @@ void InitAccl(void)
 }
 
 
-
 // Run periodically to store acceleration
 // void ProcessAccl(void)
 // {
@@ -59,7 +59,6 @@ vector3_t GetAccl(void)
     vector3_t acceleration = GetDataAccl();
     return acceleration;
 }
-
 
 
 /*******************************************

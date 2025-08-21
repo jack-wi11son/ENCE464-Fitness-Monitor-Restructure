@@ -1,3 +1,12 @@
+// *******************************************************
+// 
+// error_blink_hal_tive.c
+//
+// Jack Willson
+// Last modified:  20/08/25
+// 
+// *******************************************************
+
 #include "error_blink_hal.h"
 #include <stdint.h>
 #include <stdbool.h>

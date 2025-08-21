@@ -86,6 +86,7 @@ void UpdateSwitch (void)
 
 
 //A function that returns the switch state in order to abstract GPIO functions in other modules
-bool IsUpSwitch(void) {
+bool IsUpSwitch(void) 
+{
     return swState;
 }

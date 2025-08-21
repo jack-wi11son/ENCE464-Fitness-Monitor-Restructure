@@ -3,11 +3,9 @@
 
 // *******************************************************
 // 
-// command_manager.c
+// command_manager.h
 //
 // An interface for managing commands from vaious sources.
-//
-// 
 //
 // Jack Willson
 // Last modified:  12/08/2025

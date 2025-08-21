@@ -1,3 +1,6 @@
+#ifndef UART_HAL_H_
+#define UART_HAL_H_
+
 // *******************************************************
 // serial_hal.h
 //
@@ -9,11 +12,6 @@
 // Last modified:  13/08/25
 // 
 // *******************************************************
-
-
-
-#ifndef UART_HAL_H_
-#define UART_HAL_H_
 
 #include <stdint.h>
 
