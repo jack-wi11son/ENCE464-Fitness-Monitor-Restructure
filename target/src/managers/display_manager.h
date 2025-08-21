@@ -37,7 +37,7 @@ typedef enum {
 } displayMode_t;
 
 void InitDisplay(void); // Initalize the display
-void UpdateDisplay(uint16_t secondsElapsed); // Update the display, given the device's state and the length of the current workout
+//void UpdateDisplay(uint16_t secondsElapsed); // Update the display, given the device's state and the length of the current workout
 void TaskDisplay(void* args);
 
 
