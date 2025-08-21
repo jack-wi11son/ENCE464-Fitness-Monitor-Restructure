@@ -7,6 +7,7 @@ DEFINE_FFF_GLOBALS;
 #include "tiva_mocks/sysctl_mock.h"
 #include "FreeRTOS_mock.h"
 #include "display_manager_mock.h"
+#include "step_manager_mock.h"
 
 #define COMMAND_QUEUE_LENGTH 5
 

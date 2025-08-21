@@ -1,7 +1,7 @@
 #include "fff.h"
 #include "step_manager.h"
 
-#define FFF_DISPLAY_FAKES_LIST(FUNC) \
+#define FFF_STEP_FAKES_LIST(FUNC) \
     FUNC(InitStep)               \
     FUNC(ResetStep)               \
     FUNC(GetStep)              \

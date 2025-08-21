@@ -87,7 +87,6 @@ add_unity_test(test_command_manager
     ${SRC_DIR}/managers/goal_manager.c
     ${SRC_DIR}/modules/get_response.c
     ${SRC_DIR}/managers/serial_manager.c
-    ${SRC_DIR}/managers/step_manager.c
     ${SRC_DIR}/HAL/adc_hal_tiva.c
     ${UTILS_DIR}/ustdlib.c
     ${MOCKS_DIR}/FreeRTOS_mock.c
@@ -96,6 +95,7 @@ add_unity_test(test_command_manager
     ${MOCKS_DIR}/serial_hal_mock.c
     ${MOCKS_DIR}/average_mock.c
     ${MOCKS_DIR}/tiva_mocks/adc_mock.c
+    ${MOCKS_DIR}/step_manager_mock.c
 )
 target_include_directories(test_command_manager PRIVATE 
     ${SRC_DIR} 
