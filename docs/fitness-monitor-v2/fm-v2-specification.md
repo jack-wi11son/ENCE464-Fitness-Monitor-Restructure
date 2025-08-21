@@ -35,6 +35,8 @@ See [Python UART tool](../../utils/fitness-monitor-serial.py) and the [README](.
 | Increment Step Count   | CMD_INC_STEP_COUNT `val`      | Increment step count (manual/test input or debug) |
 | Decrement Step Count   | CMD_DEC_STEP_COUNT `val`      | Decrement step count (manual/test input or debug) |
 
+UART command string format: `fm!CMD_SET_STEP_COUNT!25` (the second `!val` is optional for commands that dont require a parameter)
+
 ## Outputs
 
 The output is an OLED display located on the Orbit board. From the perspective of the Fitness Monitor software the interface to the OLED is the

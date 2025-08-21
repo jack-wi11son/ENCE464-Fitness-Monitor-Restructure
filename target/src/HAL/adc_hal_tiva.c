@@ -43,6 +43,7 @@ void IntHandlerADC(void)
     }
 }
 
+// Registers a callback for ADC conversion complete and sets up the interrupt
 void RegisterHalADC(adcCompleteCallback_t callback) 
 {
     registeredCallback = callback;
@@ -53,7 +54,7 @@ void RegisterHalADC(adcCompleteCallback_t callback)
     ADCIntEnable(ADC0_BASE, 3);
 }
 
-
+// Initializes the ADC hardware and configures sequence 3
 void InitHalADC(void)
 {
     // The ADC0 peripheral must be enabled for configuration and use.

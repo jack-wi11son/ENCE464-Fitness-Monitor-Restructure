@@ -121,7 +121,7 @@ _Static_assert(MS_PER_SECOND == 1000, "Im pretty sure theres 1000ms in a second 
 
 
 // Update the display, called on a loop
-void UpdateDisplay (uint16_t secondsElapsed)
+void UpdateDisplay ()
 {
 
     // Check for flash message override
@@ -138,6 +138,13 @@ void UpdateDisplay (uint16_t secondsElapsed)
     uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
     uint32_t currentGoal = GetCurrentGoal();
     uint32_t currentStep = GetStep();
+
+    TickType_t currentTick = xTaskGetTickCount();
+    if (currentStep == 0) {
+        workoutStartTick = currentTick;
+    }
+    uint16_t secondsElapsed = (currentTick - workoutStartTick) / RTOS_TICK_HZ;
+    
 
     switch (displayMode) {
         case DISPLAY_STEPS:
@@ -211,11 +218,10 @@ void TaskDisplay(void* args)
         if (flashTicksReamining > 0) {
             flashTicksReamining--;
         }
-        uint16_t secondsElapsed = (xTaskGetTickCount() - workoutStartTick) / RTOS_TICK_HZ;
         
         // Take the displayMutex for the entire function of display update for a consistant state
         xSemaphoreTake(displayMutex, portMAX_DELAY);
-        UpdateDisplay(secondsElapsed);
+        UpdateDisplay();
         xSemaphoreGive(displayMutex);
 
         vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(MS_PER_SECOND / RATE_DISPLAY_UPDATE_HZ));

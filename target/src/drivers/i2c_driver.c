@@ -27,6 +27,7 @@
  ********************************************************/
 #define MS_PER_SECOND 1000
 
+// Busy-wait delay for I2C timing
 void DelayMsI2C(void)
 {
     int16_t i = 0;

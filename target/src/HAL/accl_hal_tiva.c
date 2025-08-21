@@ -40,7 +40,7 @@ vector3_t GetDataAccl(void);
 /*******************************************
  *      Global functions
  *******************************************/
-// Init the library
+// Initializes the accelerometer module
 void InitAccl(void)
 {
     InitAcclChip(); // Init the chip over I2C
@@ -53,7 +53,7 @@ void InitAccl(void)
 //     acceleration = GetDataAccl();
 // }
 
-// Return the acceleration
+// Return the acceleration vector
 vector3_t GetAccl(void)
 {
     vector3_t acceleration = GetDataAccl();
@@ -126,7 +126,7 @@ void InitAcclChip(void)
 
 
 
-// Read the accl chip
+// Reads the raw accl data from the accl chip
 vector3_t GetDataAccl(void)
 {
     char    fromAccl[] = {0, 0, 0, 0, 0, 0, 0}; // starting address, placeholders for data to be read.
