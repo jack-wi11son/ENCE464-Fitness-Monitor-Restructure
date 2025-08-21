@@ -15,7 +15,8 @@
 #include "utils/ustdlib.h"
 
 #include "display_manager.h"
-// #include "step_counter_manager.h"
+#include "step_manager.h"
+#include "goal_manager.h"
 
 #include "serial_manager.h"
 
@@ -23,9 +24,9 @@
 
 void SendGetResponse(uint32_t param) {
     // Collect device data
-    uint32_t steps = 190;//GetStepsStepCounter();
-    uint32_t distMeters = 200;//GetDistStepCounter(); // meters
-    uint32_t stepGoal = 1000;//GetGoalStepCounter();
+    uint32_t steps = GetStep();
+    uint32_t distMeters = DistanceStep(); // meters
+    uint32_t stepGoal = GetCurrentGoal();
 
     char* stepUnit = GetStepUnitStrDisplay();
     char* distUnit = GetDistUnitStrDisplay();
